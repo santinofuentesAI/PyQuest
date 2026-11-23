@@ -9,6 +9,11 @@ import {
 
 export const dynamic = "force-dynamic";
 
+const MAX_BODY_BYTES = 32_768;
+const RATE_WINDOW_MS = 60_000;
+const RATE_MAX_REQUESTS = 30;
+const buckets = new Map<string, number[]>();
+
 type Body = {
   action?: "models" | "chat";
   provider?: string;
@@ -22,10 +27,53 @@ function fail(status: number, error: string) {
   return Response.json({ error }, { status });
 }
 
+function sameOrigin(request: Request): boolean {
+  const origin = request.headers.get("origin");
+  if (!origin) return true;
+  try {
+    const reqUrl = new URL(request.url);
+    const originUrl = new URL(origin);
+    return originUrl.host === reqUrl.host;
+  } catch {
+    return false;
+  }
+}
+
+function rateLimited(request: Request): boolean {
+  const forwarded = request.headers.get("x-forwarded-for")?.split(",")[0]?.trim();
+  const key = forwarded || request.headers.get("x-real-ip") || "local";
+  const now = Date.now();
+  const recent = (buckets.get(key) ?? []).filter((ts) => now - ts < RATE_WINDOW_MS);
+  if (recent.length >= RATE_MAX_REQUESTS) {
+    buckets.set(key, recent);
+    return true;
+  }
+  recent.push(now);
+  buckets.set(key, recent);
+  if (buckets.size > 500) {
+    for (const [k, list] of buckets) {
+      if (list.every((ts) => now - ts >= RATE_WINDOW_MS)) buckets.delete(k);
+    }
+  }
+  return false;
+}
+
 export async function POST(request: Request) {
+  if (!sameOrigin(request)) {
+    return fail(403, "Solicitud rechazada por origen no permitido.");
+  }
+  if (rateLimited(request)) {
+    return fail(429, "Demasiadas consultas en poco tiempo. Espera un momento.");
+  }
+  const declaredLen = Number(request.headers.get("content-length") ?? "0");
+  if (Number.isFinite(declaredLen) && declaredLen > MAX_BODY_BYTES) {
+    return fail(413, "El mensaje es demasiado largo.");
+  }
   let body: Body;
   try {
-    body = (await request.json()) as Body;
+    const raw = await request.text();
+    if (raw.length > MAX_BODY_BYTES) return fail(413, "El mensaje es demasiado largo.");
+    body = JSON.parse(raw) as Body;
   } catch {
     return fail(400, "El pedido no se pudo leer.");
   }

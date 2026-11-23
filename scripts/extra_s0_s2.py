@@ -43,7 +43,7 @@ def u1(h):
                             ("c", "Todo programa necesita un comentario antes"),
                         ],
                         "a",
-                        "Sin comillas, Python interpreta Hola como el nombre de una variable.",
+                        "Una variable es un nombre pegado a un dato. Sin comillas, Python interpreta Hola como el nombre de una variable. Si nadie creó ese nombre, el programa falla.",
                     ),
                 ],
                 level=2,
@@ -59,7 +59,7 @@ def u1(h):
                         "",
                         ["mensaje == 'Listo'"],
                         "mensaje = 'Listo'\nprint('Inicio')\nprint(mensaje)",
-                        "Las instrucciones se ejecutan de arriba abajo y print puede recibir texto literal o variables.",
+                        "Una variable es un nombre pegado a un dato. Las instrucciones se ejecutan de arriba abajo y print puede recibir texto literal o variables.",
                         expected_stdout="Inicio\nListo",
                     ),
                     h["mc"](
@@ -133,7 +133,7 @@ def u1(h):
                             {"id": "c", "code": "print(tarea)"},
                         ],
                         ["a", "b", "c"],
-                        "La variable debe existir antes de usarla; el comentario puede documentar ese momento.",
+                        "Una variable es un nombre pegado a un dato. La variable debe existir antes de usarla; el comentario puede documentar ese momento.",
                     ),
                     h["predict"](
                         "u1-l4-e4",

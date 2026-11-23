@@ -324,7 +324,7 @@ def s0_u1():
                             ("c", "Falta un punto y coma al final"),
                         ],
                         "a",
-                        "Sin comillas, Python busca una variable llamada Hola. Un string va entre comillas.",
+                        "Una variable es un nombre pegado a un dato. Sin comillas, Python busca una variable llamada Hola. Un string va entre comillas.",
                         starter="print(Hola)",
                     ),
                     mc(

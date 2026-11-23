@@ -32,49 +32,70 @@ export function TopBar() {
   const until = msUntilNextHeart({ ...progress, heartsUpdatedAt: progress.heartsUpdatedAt }, now);
   const pct = Math.min(100, Math.round((lvl.into / Math.max(1, lvl.needed)) * 100));
 
+  const isLanding = pathname === "/";
+
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-3xl items-center justify-between gap-2 px-3">
-        <Link href="/learn" className="flex items-center gap-2 font-heading text-base font-bold tracking-tight">
+      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-4">
+        <Link href="/" className="flex items-center gap-2 font-heading text-base font-bold tracking-tight">
           <Pybot size="xs" />
           <span>PyQuest<span className="hidden text-primary sm:inline">.</span></span>
         </Link>
-        <div className="flex items-center gap-1 sm:gap-2">
-          <Meter
-            href="/shop"
-            icon={<Heart className="size-4 fill-rose-500 text-rose-500" />}
-            value={heartSlotLabel(progress.hearts)}
-            label={
-              progress.hearts < MAX_HEARTS
-                ? `Siguiente corazón en ${Math.max(1, Math.ceil(until / 60000))} min · recarga en la tienda`
-                : "Corazones llenos"
-            }
-            className="text-rose-600 dark:text-rose-400"
-          />
-          <Meter
-            href="/shop"
-            icon={<Gem className="size-4 text-cyan-600 dark:text-cyan-400" />}
-            value={String(progress.gems)}
-            label="Gemas · abrir tienda"
-            className="text-cyan-700 dark:text-cyan-300"
-          />
-          <Meter
-            icon={<StreakFlame />}
-            value={String(progress.streak)}
-            label={`Racha de ${progress.streak} día${progress.streak === 1 ? "" : "s"}. Vuelve mañana para mantenerla.`}
-            className={cn("streak-meter text-orange-600 dark:text-orange-400", progress.streak > 0 && "streak-live")}
-          />
-          <Meter
-            icon={<Star className="size-4 fill-amber-400 text-amber-500" />}
-            value={`${progress.xp} XP`}
-            label={`Nivel ${lvl.level} · ${pct}% hacia el siguiente`}
-            className="hidden text-amber-700 sm:inline-flex dark:text-amber-300"
-          />
+        {isLanding ? (
+          <div className="flex items-center gap-2">
+            <Link
+              href="/playground"
+              className="hidden h-9 items-center rounded-xl px-3 text-sm font-semibold text-muted-foreground transition hover:bg-muted hover:text-foreground sm:inline-flex"
+            >
+              Laboratorio
+            </Link>
+            <Link
+              href="/learn"
+              className="inline-flex h-9 items-center rounded-xl bg-primary px-3.5 text-sm font-bold text-primary-foreground transition hover:opacity-95"
+            >
+              Ir a clases
+            </Link>
+          </div>
+        ) : (
+          <div className="flex items-center gap-1 sm:gap-2">
+            <Meter
+              href="/shop"
+              icon={<Heart className="size-4 fill-rose-500 text-rose-500" />}
+              value={heartSlotLabel(progress.hearts)}
+              label={
+                progress.hearts < MAX_HEARTS
+                  ? `Corazones: vidas en clase. Siguiente en ${Math.max(1, Math.ceil(until / 60000))} min · recarga en tienda`
+                  : "Corazones: tus vidas para cometer errores en clase (5/5)"
+              }
+              className="text-rose-600 dark:text-rose-400"
+            />
+            <Meter
+              href="/shop"
+              icon={<Gem className="size-4 text-cyan-600 dark:text-cyan-400" />}
+              value={String(progress.gems)}
+              label="Gemas: se ganan al completar lecciones · úsalas en la tienda"
+              className="text-cyan-700 dark:text-cyan-300"
+            />
+            <Meter
+              icon={<StreakFlame />}
+              value={String(progress.streak)}
+              label={`Racha: ${progress.streak} día${progress.streak === 1 ? "" : "s"} practicando seguidos.`}
+              className={cn("streak-meter text-orange-600 dark:text-orange-400", progress.streak > 0 && "streak-live")}
+            />
+            <Meter
+              icon={<Star className="size-4 fill-amber-400 text-amber-500" />}
+              value={`${progress.xp} XP`}
+              label={`Nivel ${lvl.level} · ${pct}% hacia el siguiente`}
+              className="hidden text-amber-700 sm:inline-flex dark:text-amber-300"
+            />
+          </div>
+        )}
+      </div>
+      {!isLanding && (
+        <div className="h-1 bg-muted">
+          <div className="h-full bg-gradient-to-r from-violet-500 to-cyan-400 transition-all" style={{ width: `${pct}%` }} />
         </div>
-      </div>
-      <div className="h-1 bg-muted">
-        <div className="h-full bg-gradient-to-r from-violet-500 to-cyan-400 transition-all" style={{ width: `${pct}%` }} />
-      </div>
+      )}
     </header>
   );
 }

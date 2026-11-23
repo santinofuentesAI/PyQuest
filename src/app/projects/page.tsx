@@ -1,144 +1,135 @@
 "use client";
 
 import Link from "next/link";
-import { Briefcase, Check, Lock, Play, Wallet } from "lucide-react";
+import { Check, Lock, Play, Wallet } from "lucide-react";
 import { SECTIONS } from "@/lib/curriculum";
 import {
   isJobUnlocked,
-  isSectionCoreComplete,
   JOB_PROJECTS,
   projectPayout,
   projectsForSection,
 } from "@/lib/job-projects";
 import { useProgress } from "@/lib/progress-store";
-import { hasFullUnlock } from "@/lib/redeem-codes";
 import { buttonVariants } from "@/components/ui/button";
 import { cn, pageWrap } from "@/lib/utils";
-import { PybotCoach } from "@/components/pybot";
 
 export default function ProjectsPage() {
   const progress = useProgress();
 
   if (!progress.hydrated) {
-    return <p className="px-6 py-16 text-sm text-muted-foreground">Cargando encargos…</p>;
+    return <p className="px-6 py-16 text-sm text-muted-foreground">Cargando proyectos…</p>;
   }
 
   const career = progress.jobUsd ?? 0;
   const doneCount = JOB_PROJECTS.filter((p) => progress.jobProjects?.[p.id]?.completed).length;
 
+  const unlockedJobs = JOB_PROJECTS.filter((job) => isJobUnlocked(job, progress));
+  const lockedSections = SECTIONS.map((section) => ({
+    section,
+    jobs: projectsForSection(section.id).filter((job) => !isJobUnlocked(job, progress)),
+  })).filter((group) => group.jobs.length > 0);
+
   return (
     <div className={pageWrap}>
-      <p className="text-sm font-semibold tracking-wide text-primary uppercase">Oficina</p>
-      <h1 className="font-heading mt-1 text-3xl font-extrabold tracking-tight">Proyectos</h1>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Los encargos de oficina pertenecen al curso Python para IA. En análisis de datos y agentes
-        llegarán proyectos propios; por ahora puedes practicar estos o volver al mapa de tu curso.
-      </p>
-      <PybotCoach className="mt-5" mood="wave" title="De aprender a construir">Lee el encargo, prueba tu código y revisa sus resultados. Cada entrega aceptada pasa a tu portafolio.</PybotCoach>
-
-      <div className="mt-4 flex items-center justify-between rounded-2xl border bg-card px-4 py-3">
+      <div className="flex flex-wrap items-end justify-between gap-3">
         <div>
-          <p className="text-xs font-bold tracking-wider text-muted-foreground uppercase">
-            Salario cobrado
+          <h1 className="font-heading text-2xl font-extrabold tracking-tight sm:text-3xl">Proyectos</h1>
+          <p className="mt-1 max-w-xl text-sm text-muted-foreground">
+            Retos tipo trabajo real. Al entregarlos se guardan en tu portafolio y ganas salario ficticio para la tienda.
           </p>
-          <p className="font-heading text-2xl font-black tabular-nums">${career}</p>
         </div>
-        <p className="text-sm text-muted-foreground">
-          {doneCount}/{JOB_PROJECTS.length} entregas
-        </p>
+        <div className="flex items-center gap-2 text-xs font-bold">
+          <span className="inline-flex items-center gap-1 rounded-full border bg-card px-3 py-1.5 tabular-nums">
+            <Wallet className="size-3.5 text-emerald-600" />
+            ${career}
+          </span>
+          <span className="rounded-full border bg-card px-3 py-1.5 text-muted-foreground tabular-nums">
+            {doneCount}/{JOB_PROJECTS.length} listos
+          </span>
+        </div>
       </div>
 
-      {SECTIONS.map((section) => {
-        const jobs = projectsForSection(section.id);
-        const sectionOpen =
-          section.id === "s0" ||
-          hasFullUnlock(progress) ||
-          isSectionCoreComplete(section.id, progress);
-        return (
-          <section key={section.id} className="mt-8">
-            <div className="mb-3">
-              <p className="text-xs font-bold tracking-widest uppercase" style={{ color: section.color }}>
-                Sección {section.index + 1} · {section.title}
-              </p>
-              <p className="text-sm text-muted-foreground">
-                {sectionOpen
-                  ? "2 encargos desbloqueados"
-                  : "Completa las lecciones esenciales de esta sección para abrir los encargos."}
-              </p>
-            </div>
-            <ul className="grid gap-3 sm:grid-cols-2">
-              {jobs.map((job) => {
-                const unlocked = isJobUnlocked(job, progress);
-                const state = progress.jobProjects?.[job.id];
-                const paid = state?.completed
-                  ? state.paidUsd
-                  : projectPayout(job, state?.hintsUsed ?? 0, state?.walletHints ?? 0);
-                return (
-                  <li key={job.id}>
-                    {unlocked ? (
-                      <Link
-                        href={`/projects/${job.id}`}
-                        className="quest-card block rounded-2xl p-4"
-                      >
-                        <div className="flex items-start justify-between gap-3">
-                          <div>
-                            <p className="text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-                              {job.company}
-                            </p>
-                            <h2 className="font-heading mt-0.5 text-base font-bold">{job.title}</h2>
-                            <p className="mt-1 text-sm text-muted-foreground">{job.summary}</p>
-                          </div>
-                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/15 px-2.5 py-1 text-sm font-black tabular-nums text-emerald-700 dark:text-emerald-300">
-                            <Wallet className="size-3.5" />
-                            ${job.salaryUsd}
-                          </span>
-                        </div>
-                        <div className="mt-3 flex items-center justify-between">
-                          {state?.completed ? (
-                            <span className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-600">
-                              <Check className="size-4" />
-                              Cobraste ${paid}
-                            </span>
-                          ) : (
-                            <span className={cn(buttonVariants({ size: "sm" }), "h-9 rounded-xl font-bold")}>
-                              <Play className="size-3.5" />
-                              Iniciar
-                            </span>
-                          )}
-                          <span className="text-xs text-muted-foreground">Pista ${job.hintCostUsd}</span>
-                        </div>
-                      </Link>
+      <section className="mt-6" aria-labelledby="open-projects-heading">
+        <h2 id="open-projects-heading" className="text-sm font-bold text-muted-foreground">
+          Disponibles ahora ({unlockedJobs.length})
+        </h2>
+        <ul className="mt-3 grid gap-3 sm:grid-cols-2">
+          {unlockedJobs.map((job) => {
+            const state = progress.jobProjects?.[job.id];
+            const paid = state?.completed
+              ? state.paidUsd
+              : projectPayout(job, state?.hintsUsed ?? 0, state?.walletHints ?? 0);
+            return (
+              <li key={job.id}>
+                <Link href={`/projects/${job.id}`} className="quest-card flex h-full flex-col rounded-2xl p-4">
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0">
+                      <p className="text-xs font-semibold text-muted-foreground">{job.company}</p>
+                      <h3 className="font-heading mt-0.5 text-base font-extrabold">{job.title}</h3>
+                      <p className="mt-1 text-sm leading-relaxed text-muted-foreground">{job.summary}</p>
+                    </div>
+                    <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-emerald-500/12 px-2.5 py-1 text-xs font-extrabold tabular-nums text-emerald-700 dark:text-emerald-300">
+                      ${job.salaryUsd}
+                    </span>
+                  </div>
+                  <div className="mt-4 flex items-center justify-between border-t pt-3">
+                    {state?.completed ? (
+                      <span className="inline-flex items-center gap-1 text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+                        <Check className="size-4" />
+                        Entregado · ${paid}
+                      </span>
                     ) : (
-                      <div className="rounded-2xl border border-dashed bg-muted/40 p-4 opacity-80">
-                        <div className="flex items-start justify-between gap-3">
-                          <div>
-                            <p className="inline-flex items-center gap-1 text-[11px] font-bold tracking-wider text-muted-foreground uppercase">
-                              <Lock className="size-3" />
-                              {job.company}
-                            </p>
-                            <h2 className="font-heading mt-0.5 text-base font-bold">{job.title}</h2>
-                            <p className="mt-1 text-sm text-muted-foreground">
-                              Se abre al terminar {section.title}.
-                            </p>
-                          </div>
-                          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-muted px-2.5 py-1 text-sm font-black tabular-nums text-muted-foreground">
-                            ${job.salaryUsd}
-                          </span>
-                        </div>
-                      </div>
+                      <span className={cn(buttonVariants({ size: "sm" }), "h-9 rounded-xl font-bold")}>
+                        <Play className="size-3.5 fill-current" />
+                        Abrir proyecto
+                      </span>
                     )}
-                  </li>
-                );
-              })}
-            </ul>
-          </section>
-        );
-      })}
+                    <span className="text-xs text-muted-foreground">Pista: ${job.hintCostUsd}</span>
+                  </div>
+                </Link>
+              </li>
+            );
+          })}
+        </ul>
+      </section>
 
-      <p className="mt-10 inline-flex items-center gap-2 text-xs text-muted-foreground">
-        <Briefcase className="size-3.5" />
-        Los encargos no sustituyen los proyectos del mapa: son el trabajo de oficina de cada módulo.
-      </p>
+      {lockedSections.length > 0 && (
+        <details className="quest-disclosure mt-6">
+          <summary>
+            Próximos proyectos por desbloquear ({JOB_PROJECTS.length - unlockedJobs.length})
+          </summary>
+          <div className="space-y-5 px-4 pb-4">
+            <p className="text-xs text-muted-foreground">
+              Se abren automáticamente al terminar las clases esenciales de cada sección en <strong>Python para IA</strong>.
+            </p>
+            {lockedSections.map(({ section, jobs }) => (
+              <div key={section.id}>
+                <p className="mb-2 text-xs font-bold" style={{ color: section.color }}>
+                  Sección {section.index + 1} · {section.title}
+                </p>
+                <ul className="grid gap-2.5 sm:grid-cols-2">
+                  {jobs.map((job) => (
+                    <li key={job.id} className="rounded-xl border border-dashed bg-muted/35 p-3.5">
+                      <div className="flex items-start justify-between gap-2">
+                        <div className="min-w-0">
+                          <p className="inline-flex items-center gap-1 text-xs font-semibold text-muted-foreground">
+                            <Lock className="size-3" />
+                            {job.company}
+                          </p>
+                          <p className="mt-0.5 text-sm font-bold">{job.title}</p>
+                        </div>
+                        <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-bold tabular-nums text-muted-foreground">
+                          ${job.salaryUsd}
+                        </span>
+                      </div>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
+        </details>
+      )}
     </div>
   );
 }

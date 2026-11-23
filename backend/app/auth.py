@@ -1,12 +1,16 @@
 from __future__ import annotations
 
+import logging
 import os
 from datetime import datetime, timedelta, timezone
 
 from jose import jwt
 from passlib.context import CryptContext
 
-SECRET = os.getenv("JWT_SECRET", "pyquest-dev-secret-change-me")
+_DEFAULT_SECRET = "pyquest-dev-secret-change-me"
+SECRET = os.getenv("JWT_SECRET", _DEFAULT_SECRET)
+if SECRET == _DEFAULT_SECRET:
+    logging.getLogger(__name__).warning("Using default JWT_SECRET; set JWT_SECRET in production.")
 ALGO = "HS256"
 pwd = CryptContext(schemes=["bcrypt"], deprecated="auto")
 

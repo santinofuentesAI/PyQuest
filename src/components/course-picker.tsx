@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Lock, Sparkles } from "lucide-react";
+import { ArrowRight, Check, Lock } from "lucide-react";
 import { COURSE_CATALOG, formatCoursePrice, ownsCourse } from "@/lib/courses";
 import { useProgress } from "@/lib/progress-store";
 import { UnitIcon } from "@/components/unit-icon";
@@ -35,7 +35,7 @@ export function CoursePicker({
               aria-pressed={current}
               className={cn(
                 "quest-card flex h-full w-full flex-col rounded-2xl p-4 text-left",
-                current && "quest-current border-primary/50"
+                current && "border-primary/60 ring-2 ring-primary/15"
               )}
             >
               <span className="flex items-center justify-between gap-2">
@@ -45,12 +45,17 @@ export function CoursePicker({
                 >
                   <UnitIcon name={course.icon} className="size-5" />
                 </span>
-                <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-bold tracking-wider uppercase">
-                  {course.kicker}
+                <span
+                  className={cn(
+                    "rounded-full px-2.5 py-0.5 text-xs font-semibold",
+                    current ? "bg-primary/12 text-primary" : "bg-muted text-muted-foreground"
+                  )}
+                >
+                  {current ? "Activo" : course.id === "python-ia" ? "Recomendado" : course.kicker}
                 </span>
               </span>
               <p className="mt-3 text-base font-extrabold">{course.title}</p>
-              <p className="mt-1 text-xs leading-relaxed text-muted-foreground">{course.tagline}</p>
+              <p className="mt-1 flex-1 text-xs leading-relaxed text-muted-foreground">{course.tagline}</p>
               {!compact && (
                 <ul className="mt-3 space-y-1 text-xs text-muted-foreground">
                   {course.includes.map((item) => (
@@ -61,19 +66,16 @@ export function CoursePicker({
                   ))}
                 </ul>
               )}
-              <span className="mt-4 flex items-center justify-between text-xs font-bold">
-                <span>
-                  {owned ? (
-                    <span className="text-emerald-600">Desbloqueado</span>
-                  ) : (
-                    <span>
-                      {course.freeUnitCount} {course.freeUnitCount === 1 ? "tema gratis" : "temas gratis"}
-                      {" · "}
-                      {formatCoursePrice(course.priceUsd)}
-                    </span>
-                  )}
+              <span className="mt-4 flex items-center justify-between border-t pt-3 text-xs font-bold">
+                <span className={owned ? "text-emerald-600 dark:text-emerald-400" : "text-muted-foreground"}>
+                  {owned
+                    ? "Desbloqueado"
+                    : `${course.freeUnitCount} ${course.freeUnitCount === 1 ? "tema gratis" : "temas gratis"}`}
                 </span>
-                {current ? <Sparkles className="size-4 text-primary" /> : null}
+                <span className="inline-flex items-center gap-1 text-primary">
+                  Abrir
+                  <ArrowRight className="size-3.5" />
+                </span>
               </span>
             </button>
           </li>
@@ -101,13 +103,13 @@ export function CourseUnlockCard({ courseId }: { courseId: CourseId }) {
 
   return (
     <div className="rounded-2xl border bg-card p-4">
-      <p className="text-[10px] font-bold tracking-widest text-primary uppercase">Pago único</p>
+      <p className="text-xs font-semibold text-primary">Pago único · sin suscripción</p>
       <h2 className="mt-1 text-lg font-extrabold">
         {course.title} · {formatCoursePrice(course.priceUsd)}
       </h2>
       <p className="mt-2 text-sm text-muted-foreground">
-        Sin suscripción. {course.freeUnitCount === 1 ? "El primer tema es gratis" : `Los primeros ${course.freeUnitCount} temas son gratis`}.
-        El cobro con tarjeta llegará después; aquí el desbloqueo queda en este dispositivo.
+        {course.freeUnitCount === 1 ? "El primer tema es gratis" : `Los primeros ${course.freeUnitCount} temas son gratis`}.
+        El pago con tarjeta llegará pronto; mientras tanto puedes desbloquearlo gratis en este dispositivo.
       </p>
       <button
         type="button"
@@ -116,7 +118,7 @@ export function CourseUnlockCard({ courseId }: { courseId: CourseId }) {
       >
         Desbloquear {formatCoursePrice(course.priceUsd)}
       </button>
-      <p className="mt-2 text-xs text-muted-foreground">También puedes canjear un código en Perfil (IA25, DATOS25, AGENTES25).</p>
+      <p className="mt-2 text-xs text-muted-foreground">También puedes canjear un código en Perfil.</p>
     </div>
   );
 }
@@ -126,18 +128,20 @@ export function SchoolLicenseCard() {
   const sent = Boolean(progress.schoolInterestAt);
 
   return (
-    <div className="rounded-2xl border bg-card p-4">
-      <p className="text-[10px] font-bold tracking-widest text-primary uppercase">Colegios y bootcamps</p>
-      <h2 className="mt-1 text-lg font-extrabold">Licencia por estudiante</h2>
-      <p className="mt-2 text-sm text-muted-foreground">
-        Otro monto, por plaza, sin publicidad en clase. Deja tu interés aquí; no pedimos tarjeta.
+    <div className="rounded-2xl border bg-muted/30 p-4">
+      <p className="text-xs font-semibold text-primary">Colegios y bootcamps</p>
+      <h3 className="mt-1 text-base font-extrabold">Licencia por estudiante</h3>
+      <p className="mt-1.5 text-sm text-muted-foreground">
+        Tarifa especial por grupo, sin publicidad en clase y sin pedir tarjeta.
       </p>
       {sent ? (
-        <p className="mt-3 text-sm font-semibold text-emerald-600">Listo. Cuando cerremos collabs y plazas, usamos este dispositivo como aviso local.</p>
+        <p className="mt-3 text-sm font-semibold text-emerald-600 dark:text-emerald-400">
+          Interés registrado en este dispositivo.
+        </p>
       ) : (
         <button
           type="button"
-          className={cn(buttonVariants({ variant: "outline" }), "mt-4 h-11 w-full rounded-xl font-bold")}
+          className={cn(buttonVariants({ variant: "outline" }), "mt-3 h-10 w-full rounded-xl font-bold sm:w-auto sm:px-5")}
           onClick={() => progress.registerSchoolInterest()}
         >
           Me interesa para un grupo
@@ -154,7 +158,7 @@ export function PaywallNote({ courseId }: { courseId: CourseId }) {
       <Lock className="mx-auto size-8 text-primary" />
       <h1 className="font-heading mt-4 text-2xl font-bold">Sigue con {course.title}</h1>
       <p className="mt-2 text-sm text-muted-foreground">
-        Este tema está incluido en el pago único de {formatCoursePrice(course.priceUsd)}. Los primeros módulos siguen gratis.
+        Este tema forma parte del curso completo ({formatCoursePrice(course.priceUsd)}, pago único). Los primeros módulos siguen gratis.
       </p>
       <div className="mt-6 text-left">
         <CourseUnlockCard courseId={courseId} />

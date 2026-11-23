@@ -20,23 +20,29 @@ import { PALETTES } from "@/lib/palettes";
 import { scrollIntoViewSoon } from "@/lib/scroll-into-view";
 
 const GUIDES: Record<string, { label: string; tips: string[]; href: string; action: string }> = {
-  "/learn": { label: "Un paso a la vez", tips: ["Pulsa Empezar clase o Retomar clase, arriba a la derecha. Cada tema tiene cinco niveles; el primero abre la siguiente unidad.", "Equivocarte también enseña. Una pregunta consume como máximo un corazón y puedes corregirla.", "La clase explica el nivel y luego practicas. La librería es extra, por si quieres leer más."], href: "/learn", action: "Seguir en el mapa" },
-  "/library": { label: "Aprende experimentando", tips: ["Lee un ejemplo, predice su resultado y cambia un dato antes de ejecutarlo.", "En el taller de cada tema puedes pasar de ejemplos resueltos a retos. Todos los niveles están disponibles.", "Si el código no imprime, añade print() para observar una variable. Mira qué cambió y por qué."], href: "/playground", action: "Abrir el laboratorio" },
-  "/projects": { label: "Tu primera entrega", tips: ["Los dos encargos de Fundamentos están abiertos. Ejecuta antes de entregar para revisar tu código.", "Tu salario es ficticio. Las pistas lo reducen, pero pueden ayudarte a entender una idea nueva.", "Una entrega aceptada se guarda en tu portafolio. Podrás ver el código y sus resultados en Perfil."], href: "/profile", action: "Ver mi portafolio" },
-  "/playground": { label: "Tu espacio para probar", tips: ["Cambia los datos del ejemplo, pulsa Ejecutar y mira cómo cambia el gráfico.", "Guarda tu código desde el laboratorio en el portafolio. El progreso vive en este navegador.", "La primera ejecución descarga Python y sus paquetes. Después se reutilizan para tus experimentos."], href: "/profile", action: "Ver mi portafolio" },
-  "/practice": { label: "Practica a tu ritmo", tips: ["Aquí puedes corregir sin gastar corazones. Elige los temas que quieras reforzar.", "Alterna preguntas y código: reconocer una idea y escribirla son habilidades distintas.", "Una sesión corta y concentrada es un buen siguiente paso. Tú eliges cuántos retos resolver."], href: "/learn", action: "Volver a mi ruta" },
+  "/learn": { label: "Cómo usar Aprender", tips: ["Pulsa Empezar clase o Retomar clase, arriba a la derecha. Cada tema tiene cinco niveles; al terminar el primero se abre el siguiente tema.", "Equivocarte también enseña. Una pregunta consume como máximo un corazón y siempre puedes corregirla.", "Cada lección primero explica la idea con un ejemplo y luego practicas. La Librería es solo para consultar apuntes extra."], href: "/learn", action: "Seguir en el mapa" },
+  "/library": { label: "Cómo usar Librería", tips: ["Son apuntes visuales con ejemplos de Python que puedes editar y ejecutar aquí mismo, sin gastar corazones.", "En cada tema puedes alternar entre ejemplos resueltos y retos libres para practicar sin presión.", "Si el código no imprime nada, añade print() para ver qué valor tiene una variable."], href: "/playground", action: "Abrir el laboratorio" },
+  "/projects": { label: "Cómo usar Proyectos", tips: ["Son retos tipo trabajo real. Los dos primeros están abiertos desde el inicio para que pruebes ya mismo.", "Tu salario es ficticio y te sirve para comprar vidas o protectores de racha en la tienda.", "Cada entrega aceptada se guarda automáticamente en tu Portafolio dentro de Perfil."], href: "/profile", action: "Ver mi portafolio" },
+  "/playground": { label: "Cómo usar Laboratorio", tips: ["Es tu editor libre de Python en el navegador. Escribe, prueba ideas y guarda tus scripts en tu portafolio.", "La primera vez tarda unos segundos descargando Python en tu pestaña; después corre al instante.", "Tu borrador se guarda solo en este dispositivo mientras navegas."], href: "/profile", action: "Ver mi portafolio" },
+  "/practice": { label: "Cómo usar Práctica", tips: ["Repasa lo que ya aprendiste sin gastar corazones. Ideal para sesiones cortas de 5 minutos.", "Alterna entre preguntas rápidas, escribir código e interpretar código escrito por IA.", "Usa Mix rápido para empezar en un toque o abre Personalizar temas si quieres elegir uno puntual."], href: "/learn", action: "Volver a mi ruta" },
+  "/": { label: "Bienvenido a PyQuest", tips: ["Elige un curso y entra directo a tu primera clase gratis. Todo corre en tu navegador sin instalar nada.", "Los corazones son tus vidas en clase; las gemas se ganan al completar lecciones y la racha cuenta tus días seguidos.", "En la barra de abajo tienes: Aprender (clases), Práctica (repaso sin vidas), Proyectos (retos reales), Librería (apuntes) y Laboratorio (editor libre)."], href: "/learn", action: "Ir a aprender" },
 };
 
 export function PybotHelp({ inline = false }: { inline?: boolean }) {
   const path = usePathname();
   const router = useRouter();
   const progress = useProgress();
+  const [tipIndex, setTipIndex] = useState(0);
   const [draft, setDraft] = useState("");
   const [busy, setBusy] = useState(false);
   const [history, setHistory] = useState<AiMessage[]>([]);
   const [lines, setLines] = useState<{ role: "pybot" | "you"; text: string }[]>([]);
   const thread = useRef<HTMLDivElement>(null);
-  const guide = Object.entries(GUIDES).find(([key]) => path.startsWith(key))?.[1] ?? GUIDES["/learn"];
+  const guide =
+    path === "/"
+      ? GUIDES["/"]
+      : Object.entries(GUIDES).find(([key]) => key !== "/" && path.startsWith(key))?.[1] ?? GUIDES["/learn"];
+  const tip = guide.tips[tipIndex % guide.tips.length];
   const provider = progress.aiProvider ?? "openai";
   const ready = provider === "lmstudio" || Boolean((progress.aiApiKey ?? "").trim());
 
@@ -134,16 +140,27 @@ export function PybotHelp({ inline = false }: { inline?: boolean }) {
         <Pybot mood={busy ? "thinking" : "wave"} size="lg" className="mx-auto" />
       </div>
       <DialogTitle className="text-center text-2xl font-extrabold">Hola, soy Pybot.</DialogTitle>
-      <DialogDescription className="text-center">Puedo explicarte esta pantalla y mover la app si me conectas un modelo.</DialogDescription>
+      <DialogDescription className="text-center">Te explico cómo funciona esta pantalla en segundos.</DialogDescription>
       <div ref={thread} className="min-h-28 flex-1 space-y-2 overflow-y-auto rounded-2xl bg-muted/60 p-4">
         <p className="text-xs font-bold text-primary">{guide.label}</p>
-        <p className="text-sm leading-relaxed">{guide.tips[0]}</p>
+        <p role="status" className="text-sm leading-relaxed">{tip}</p>
         {lines.map((line, index) => (
           <p key={`${line.role}-${index}`} className={line.role === "you" ? "text-right text-sm font-semibold" : "text-sm leading-relaxed"}>
             {line.text}
           </p>
         ))}
         {busy ? <p className="text-xs text-muted-foreground">Pybot está consultando el modelo…</p> : null}
+      </div>
+      <div className="flex gap-2">
+        <Button type="button" variant="outline" className="h-10 flex-1 rounded-xl text-xs font-bold" onClick={() => setTipIndex((i) => (i + 1) % guide.tips.length)}>
+          Otro consejo
+        </Button>
+        {!ready ? (
+          <Button variant="ghost" className="h-10 rounded-xl px-3 text-xs font-semibold text-muted-foreground" render={<Link href="/profile#ia" />}>
+            Conectar IA
+            <ArrowRight className="size-3.5" />
+          </Button>
+        ) : null}
       </div>
       {ready ? (
         <form className="flex gap-2" onSubmit={send}>
@@ -159,9 +176,7 @@ export function PybotHelp({ inline = false }: { inline?: boolean }) {
             <Send className="size-4" />
           </Button>
         </form>
-      ) : (
-        <Button className="h-11 rounded-xl" render={<Link href="/profile" />}>Conectar un modelo<ArrowRight className="size-4" /></Button>
-      )}
+      ) : null}
       </div>
     </DialogContent>
   </Dialog>;

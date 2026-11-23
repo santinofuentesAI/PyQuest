@@ -1,5 +1,6 @@
 from __future__ import annotations
 
+from contextlib import asynccontextmanager
 import os
 from typing import Annotated
 
@@ -13,11 +14,19 @@ from .db import get_db, init_db
 from .execute import run_in_sandbox
 from .models import LessonCompletion, User, UserBadge, UnitProgress
 
-app = FastAPI(title="PyQuest API", version="1.0.0")
+
+@asynccontextmanager
+async def lifespan(_app: FastAPI):
+    init_db()
+    yield
+
+
+app = FastAPI(title="PyQuest API", version="1.0.0", lifespan=lifespan)
+_cors_origins = [o.strip() for o in os.getenv("CORS_ORIGINS", "http://localhost:43180,http://127.0.0.1:43180").split(",") if o.strip()]
 app.add_middleware(
     CORSMiddleware,
-    allow_origins=os.getenv("CORS_ORIGINS", "*").split(","),
-    allow_credentials=True,
+    allow_origins=_cors_origins,
+    allow_credentials="*" not in _cors_origins,
     allow_methods=["*"],
     allow_headers=["*"],
 )
@@ -25,15 +34,10 @@ app.add_middleware(
 EXECUTION_MODE = os.getenv("EXECUTION_MODE", "pyodide")
 
 
-@app.on_event("startup")
-def startup() -> None:
-    init_db()
-
-
 class RegisterIn(BaseModel):
-    email: str
-    password: str
-    display_name: str = "Explorador"
+    email: str = Field(min_length=3, max_length=255)
+    password: str = Field(min_length=8, max_length=128)
+    display_name: str = Field(default="Explorador", min_length=1, max_length=80)
 
 
 class LoginIn(BaseModel):
@@ -42,17 +46,17 @@ class LoginIn(BaseModel):
 
 
 class ProgressIn(BaseModel):
-    xp: int = 0
-    gems: int = 0
-    hearts: int = 5
-    streak: int = 0
-    weekly_xp: int = 0
-    week_id: str = ""
-    league: str = "bronze"
-    starting_unit_id: str = "u1"
-    last_practice_date: str | None = None
-    lesson_id: str | None = None
-    lesson_xp: int = 0
+    xp: int = Field(default=0, ge=0, le=10_000_000)
+    gems: int = Field(default=0, ge=0, le=1_000_000)
+    hearts: int = Field(default=5, ge=0, le=99)
+    streak: int = Field(default=0, ge=0, le=10_000)
+    weekly_xp: int = Field(default=0, ge=0, le=1_000_000)
+    week_id: str = Field(default="", max_length=12)
+    league: str = Field(default="bronze", max_length=20)
+    starting_unit_id: str = Field(default="u1", max_length=20)
+    last_practice_date: str | None = Field(default=None, max_length=10)
+    lesson_id: str | None = Field(default=None, max_length=80)
+    lesson_xp: int = Field(default=0, ge=0, le=10_000)
     perfect: bool = False
 
 
@@ -174,7 +178,7 @@ def leaderboard(db: Session = Depends(get_db)) -> dict:
 
 
 @app.post("/execute")
-async def execute(body: ExecuteIn) -> dict:
+async def execute(body: ExecuteIn, _user: User = Depends(current_user)) -> dict:
     if EXECUTION_MODE != "docker":
         raise HTTPException(
             400,

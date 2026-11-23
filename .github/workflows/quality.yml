@@ -21,7 +21,7 @@ jobs:
       - run: npm ci
       - run: pip install numpy pandas matplotlib scipy scikit-learn seaborn
       - run: npm run curriculum
-      - run: git diff --exit-code -- src/content/curriculum.json
+      - run: git diff --exit-code -- src/content/curriculum.json src/content/datos-curriculum.json src/content/agentes-curriculum.json
       - run: python scripts/audit_curriculum.py --runtime
       - run: npm run test:jobs
       - run: npm run check

@@ -49,6 +49,7 @@ test("resume opens the next unfinished class without expanding the course map", 
   const resume = page.getByRole("link", { name: "Retomar clase" });
   await expect(resume).toHaveAttribute("href", "/lesson/u1-l2");
   await resume.click();
+  await page.getByRole("button", { name: "Continuar", exact: true }).click();
   await expect(page.getByRole("button", { name: "Empezar clase", exact: true })).toBeVisible();
 });
 
@@ -105,13 +106,34 @@ test("Construct opens a focused editor with one-tap copy and portfolio save", as
   expect((await download).suggestedFilename()).toBe("Experimento_Python_1.py");
 });
 
-test("AI connection in settings is visibly pending and cannot be activated", async ({ page }) => {
+test("AI settings stay collapsed until opened and keep the key in session storage", async ({ page }) => {
   await page.goto("/profile");
-  const connect = page.getByRole("button", { name: "Conectar una IA", exact: true });
-  await connect.scrollIntoViewIfNeeded();
-  await expect(connect).toBeDisabled();
-  await expect(page.getByText("Próximamente", { exact: true })).toBeVisible();
-  await expect(page.getByText("Aquí podrás conectar una IA para ayudarte con tu código. Esta opción todavía no está disponible.", { exact: true })).toBeVisible();
-  await page.waitForTimeout(600);
-  await page.screenshot({ path: "test-results/settings-ai-placeholder.png", animations: "disabled" });
+  const details = page.locator("details#ia");
+  await expect(details).not.toHaveAttribute("open");
+  await details.locator("summary").click();
+  await expect(details).toHaveAttribute("open", "");
+  await expect(page.getByRole("combobox", { name: "Proveedor" })).toBeVisible();
+  const keyInput = page.getByRole("textbox", { name: "Clave de API" });
+  await keyInput.fill("sk-demo-session-only");
+  const localRaw = await page.evaluate(() => localStorage.getItem("pyquest-progress-v1") ?? "");
+  expect(localRaw).not.toContain("sk-demo-session-only");
+  const sessionVal = await page.evaluate(() => sessionStorage.getItem("pyquest-ai-session-key"));
+  expect(sessionVal).toBe("sk-demo-session-only");
 });
+
+for (const width of [390, 1440]) {
+  test(`home explains PyQuest clearly without overflow at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 844 });
+    await page.goto("/");
+    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
+    await expect(page.getByRole("link", { name: /Empezar primera clase gratis|Continuar donde quedaste/ })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Elige tu curso" })).toBeVisible();
+    await expect(page.getByRole("heading", { name: "Qué hay en cada sección" })).toBeVisible();
+    const faq = page.locator("details.quest-disclosure").first();
+    await expect(faq).not.toHaveAttribute("open");
+    expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
+    await page.evaluate(() => window.scrollTo(0, 0));
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `test-results/home-clean-${width}.png`, fullPage: true, animations: "disabled" });
+  });
+}

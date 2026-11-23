@@ -91,6 +91,7 @@ test("a class flows through intro, retry, checkpoint and real rewards", async ({
   await expect(page.getByText("+" + state.xp, { exact: true })).toBeVisible();
   await capture(page, "pybot-class-complete");
   await page.locator("a").filter({ hasText: "Siguiente lección" }).click();
+  await page.getByRole("button", { name: "Continuar", exact: true }).click();
   await expect(page.getByRole("button", { name: "Empezar clase" })).toBeVisible();
 });
 

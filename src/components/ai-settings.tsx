@@ -51,7 +51,7 @@ export function AiSettings() {
         Pybot con IA
       </p>
       <p className="mt-2 text-xs leading-relaxed text-muted-foreground">
-        La clave se queda en este navegador. Pybot consulta el modelo y puede abrir pantallas, cambiar el curso, el color y leerte en voz alta.
+        Opcional. Tu clave se guarda solo durante esta sesión del navegador (no en el servidor) y se borra al cerrar la pestaña.
       </p>
       <label className="mt-3 block text-xs font-bold" htmlFor="ai-provider">Proveedor</label>
       <select
@@ -96,9 +96,25 @@ export function AiSettings() {
         placeholder={info.needsKey ? "Pégala aquí" : "LM Studio suele no pedirla"}
         aria-label="Clave de API"
       />
-      <Button type="button" variant="outline" className="mt-3 h-11 w-full rounded-xl" disabled={busy || (info.needsKey && !(progress.aiApiKey ?? "").trim())} onClick={consult}>
-        {busy ? "Consultando…" : "Consultar modelos"}
-      </Button>
+      <div className="mt-3 flex gap-2">
+        <Button type="button" variant="outline" className="h-11 flex-1 rounded-xl" disabled={busy || (info.needsKey && !(progress.aiApiKey ?? "").trim())} onClick={consult}>
+          {busy ? "Consultando…" : "Consultar modelos"}
+        </Button>
+        {(progress.aiApiKey ?? "").trim() ? (
+          <Button
+            type="button"
+            variant="ghost"
+            className="h-11 rounded-xl px-3 text-xs text-muted-foreground"
+            onClick={() => {
+              progress.setAi({ aiApiKey: "", aiModel: "" });
+              setModels([]);
+              toast.message("Clave eliminada de esta sesión");
+            }}
+          >
+            Borrar
+          </Button>
+        ) : null}
+      </div>
       {models.length > 0 ? (
         <>
           <label className="mt-3 block text-xs font-bold" htmlFor="ai-model">Modelo</label>

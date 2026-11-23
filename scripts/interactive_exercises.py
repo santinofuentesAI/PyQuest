@@ -38,7 +38,7 @@ TOKENS = [
 TRACES = [
     ('u1', "mensaje = 'Listo'\nprint(mensaje)", [
         (1, '¿Qué valor tiene mensaje?', "mensaje = 'Listo'", "mensaje = 'mensaje'", "mensaje = None", "mensaje == 'Listo'", 'Asignar crea el nombre; no imprime nada.'),
-        (2, '¿Qué aparece en la consola?', 'Listo', 'mensaje', "'Listo'", "__stdout__.strip() == 'Listo'", 'print muestra el contenido de la variable sin comillas.')]),
+        (2, '¿Qué aparece en la consola?', 'Listo', 'mensaje', "'Listo'", "__stdout__.strip() == 'Listo'", 'Una variable es un nombre pegado a un dato. print muestra el contenido de la variable sin comillas.')]),
     ('u2', 'ventas = 10\nventas = ventas + 3\nprint(ventas)', [
         (1, '¿Cuánto vale ventas?', '10', '3', '13', 'ventas == 10', 'La primera asignación da el valor 10.'),
         (2, '¿Cuánto vale ventas ahora?', '13', '10', '3', 'ventas == 13', 'Se calcula 10 + 3 antes de guardar el nuevo valor.'),

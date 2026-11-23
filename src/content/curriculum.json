@@ -343,7 +343,7 @@
                   "xp": 18,
                   "hint": "Lee solo las líneas ejecutadas hasta el punto marcado. No adelantes el resultado final.",
                   "explanation": "Cada instrucción usa el estado que dejó la anterior. Distingue asignar, transformar y mostrar.",
-                  "solution": "Paso 1: mensaje = 'Listo' — Asignar crea el nombre; no imprime nada.\nPaso 2: Listo — print muestra el contenido de la variable sin comillas.",
+                  "solution": "Paso 1: mensaje = 'Listo' — Asignar crea el nombre; no imprime nada.\nPaso 2: Listo — Una variable es un nombre pegado a un dato. print muestra el contenido de la variable sin comillas.",
                   "starterCode": "mensaje = 'Listo'\nprint(mensaje)",
                   "traceSteps": [
                     {

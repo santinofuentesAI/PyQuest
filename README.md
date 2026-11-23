@@ -1,22 +1,23 @@
 # PyQuest
 
-Plataforma web de aprendizaje gamificado de **Python para análisis de datos e IA**. Lecciones de 5–10 minutos, corazones, XP, rachas, ligas, árbol de habilidades y un laboratorio que ejecuta Python **dentro del navegador** (Pyodide / WebAssembly). No hace falta instalar Anaconda para aprender.
+Plataforma web interactiva para aprender **Python para IA, análisis de datos y agentes de IA** directamente en el navegador (Pyodide / WebAssembly). Lecciones de 5–10 minutos, corazones, XP, rachas, proyectos tipo oficina, librería ejecutable y un laboratorio libre sin instalar nada.
 
 ## Qué incluye
 
-- **Pybot**, mascota animada con consejos según la pantalla, aperturas de clase, ayuda al corregir y celebraciones. Respeta movimiento reducido.
-- Mapa con misión sugerida, objetivo diario orientativo, secciones navegables y progreso visible por nivel.
-- Laboratorio con borrador automático, guardado al portafolio y descarga de código Python.
-- 16 encargos con entregas verificadas, gráficos y salario ficticio; reiniciar conserva el código y no duplica recompensas.
-- Motor de ejercicios: opción múltiple, huecos con banco de palabras, código, reordenar, detectar error, predecir salida multilínea, datos reales (CSV), emparejar, construir expresiones por piezas y seguir la ejecución. En **Aprender** se conserva el orden pedagógico y se mezclan las opciones; los repasos sí mezclan ejercicios.
-- **Librería**: 53 guías, ejemplos ejecutables, razonamiento paso a paso y práctica libre de los cinco niveles.
-- Runtime Python en un **Web Worker** (timeout 8 s, `stdout`/`stderr`, figuras Matplotlib a PNG).
-- Currículo completo en el mapa (secciones 0–7): **53 unidades** con lecciones originales (enunciado, pista, solución y tests). Hub por unidad, repaso espaciado y tienda de gemas.
-- Entras directo al mapa de **Aprender** (sin slides ni test de colocación).
-- Cada unidad tiene **5 niveles** (esencial, afianza, practica, demuestra y profundiza). El mapa se abre con el primero.
-- Seis paletas de color en **Perfil → Ajustes** (Lila, Océano, Atardecer, Noche, Bosque, Negro OLED).
-- Progreso en `localStorage` (modo invitado). FastAPI + PostgreSQL opcionales para persistir cuentas.
-- Modo **Práctica legendaria**, liga semanal, insignias, tienda (corazones y congelador de racha).
+- **Tres rutas de aprendizaje**:
+  - **Python para IA**: 53 unidades (secciones 0–7, 1,270 ejercicios) con 5 niveles por tema.
+  - **Python para análisis de datos**: 3 unidades (45 ejercicios) orientadas a tablas, KPIs y limpieza auditable.
+  - **Agentes de IA**: 3 unidades (73 ejercicios) sobre los 4D de Anthropic, prompts, MCP, contratos y evals con terminal interactiva.
+- **Inicio guiado y secciones despejadas**: pantalla inicial explicativa paso a paso, guía de cada apartado y revelación progresiva (`<details>`) para evitar sobrecarga visual en nuevos usuarios.
+- **Pybot**, mascota vectorial animada con consejos por pantalla, lectura en voz alta en español y conexión opcional a modelos de IA (OpenAI, DeepSeek, Gemini, OpenRouter vía `/api/ai` con rate-limit y verificación de origen, o LM Studio local; la clave se conserva solo en `sessionStorage`).
+- **Examen de salto (20 preguntas)** para adelantar temas que ya dominas y modo **Leer IA** para interpretar código generado por IA.
+- **Laboratorio** con borrador automático, plantillas rápidas, guardado al portafolio y descarga de `.py`.
+- **16 proyectos tipo oficina** con entregas verificadas, gráficos y salario ficticio; reiniciar conserva el código y no duplica recompensas.
+- **Motor de ejercicios**: opción múltiple, huecos con banco de palabras, código, reordenar, detectar error, predecir salida multilínea, datos reales (CSV), emparejar, construir expresiones por piezas, trazas paso a paso y lectura de código IA.
+- **Librería**: guías visuales colapsables por sección con ejemplos editables y ejecutables sin gastar corazones.
+- **Runtime Python en Web Worker** (Pyodide 0.27.5, caché en Service Worker, timeout, `stdout`/`stderr`, figuras Matplotlib a PNG).
+- **Seis paletas de color** en Perfil (Lila, Océano, Atardecer, Noche, Bosque, Negro OLED).
+- Progreso en `localStorage` (modo invitado). FastAPI + PostgreSQL + sandbox Docker opcionales para cuentas reales.
 
 ## Arquitectura
 

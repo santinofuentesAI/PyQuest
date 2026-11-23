@@ -24,6 +24,27 @@ import { FULL_UNLOCK_CODE, hasFullUnlock, lookupCode } from "./redeem-codes";
 import { DEFAULT_PALETTE, type PaletteId } from "./palettes";
 import { DEFAULT_LMSTUDIO_BASE } from "./ai-providers";
 
+const AI_SESSION_KEY = "pyquest-ai-session-key";
+
+function readSessionAiKey(): string {
+  if (typeof window === "undefined") return "";
+  try {
+    return window.sessionStorage.getItem(AI_SESSION_KEY) ?? "";
+  } catch {
+    return "";
+  }
+}
+
+function writeSessionAiKey(value: string) {
+  if (typeof window === "undefined") return;
+  try {
+    if (value.trim()) window.sessionStorage.setItem(AI_SESSION_KEY, value);
+    else window.sessionStorage.removeItem(AI_SESSION_KEY);
+  } catch {
+    /* ignore storage failures */
+  }
+}
+
 const defaultProgress = (): UserProgress => ({
   displayName: "Explorador",
   onboarded: true,
@@ -337,13 +358,16 @@ export const useProgress = create<ProgressState>()(
       },
       setSound: (on) => set({ soundEnabled: on }),
       setVoice: (voiceURI) => set({ voiceURI }),
-      setAi: (patch) =>
+      setAi: (patch) => {
+        const nextKey = patch.aiApiKey ?? get().aiApiKey ?? "";
+        if (patch.aiApiKey !== undefined) writeSessionAiKey(nextKey);
         set({
           aiProvider: patch.aiProvider ?? get().aiProvider ?? "openai",
-          aiApiKey: patch.aiApiKey ?? get().aiApiKey ?? "",
+          aiApiKey: nextKey,
           aiBaseUrl: patch.aiBaseUrl ?? get().aiBaseUrl ?? DEFAULT_LMSTUDIO_BASE,
           aiModel: patch.aiModel ?? get().aiModel ?? "",
-        }),
+        });
+      },
       restoreHeart: () => {
         const current = regenerateHearts(get());
         const hearts =
@@ -422,6 +446,7 @@ export const useProgress = create<ProgressState>()(
         });
       },
       resetProgress: () => {
+        writeSessionAiKey("");
         const name = get().displayName;
         const palette = get().palette;
         const theme = get().theme;
@@ -603,6 +628,7 @@ export const useProgress = create<ProgressState>()(
           "setSound",
           "setVoice",
           "setAi",
+          "aiApiKey",
           "restoreHeart",
           "boostUnit",
           "resetProgress",
@@ -677,7 +703,9 @@ export const useProgress = create<ProgressState>()(
         }
         if (state) {
           if (!state.aiProvider) state.aiProvider = "openai";
-          if (typeof state.aiApiKey !== "string") state.aiApiKey = "";
+          const sessionKey = readSessionAiKey();
+          state.aiApiKey = sessionKey || (typeof state.aiApiKey === "string" ? state.aiApiKey : "");
+          if (state.aiApiKey && !sessionKey) writeSessionAiKey(state.aiApiKey);
           if (typeof state.aiBaseUrl !== "string") state.aiBaseUrl = DEFAULT_LMSTUDIO_BASE;
           if (typeof state.aiModel !== "string") state.aiModel = "";
           state.onboarded = true;

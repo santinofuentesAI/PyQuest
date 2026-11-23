@@ -22,7 +22,7 @@ def packs(h):
              expected_stdout="Inicio\n3"),
         find_err("u1-l5-e4", "¿Por qué este programa no llega a imprimir `fin`?",
                  [("a", "Falla en la segunda línea y Python se detiene"), ("b", "print solo puede usarse una vez"), ("c", "Las comillas dobles no existen")],
-                 "a", "print(hola) busca una variable. Al no existir, el programa aborta antes del último print.",
+                 "a", "Una variable es un nombre pegado a un dato. print(hola) busca una variable. Al no existir, el programa aborta antes del último print.",
                  starter="print('inicio')\nprint(hola)\nprint('fin')"),
     ])
 
