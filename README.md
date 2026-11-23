@@ -6,8 +6,8 @@
 
 # PyQuest
 
-**Plataforma interactiva 50 % Python · 50 % Inteligencia Artificial en tu navegador.**
-Clases de 5 minutos al estilo Duolingo, sin instalar nada y pensadas para que cualquier persona entienda desde el primer segundo.
+**Aprende Inteligencia Artificial desde 0 o Python desde 0 directamente en tu navegador.**
+Clases interactivas de 5 minutos, sin instalar nada y pensadas para que cualquier persona entienda desde el primer segundo.
 
 [![Demo en vivo](https://img.shields.io/badge/Demo_en_vivo-py--quest--psi.vercel.app-6746d8?style=for-the-badge&logo=vercel&logoColor=white)](https://py-quest-psi.vercel.app)
 [![CI](https://github.com/santinofuentesAI/PyQuest/actions/workflows/quality.yml/badge.svg?branch=main)](https://github.com/santinofuentesAI/PyQuest/actions/workflows/quality.yml)
@@ -29,8 +29,8 @@ Clases de 5 minutos al estilo Duolingo, sin instalar nada y pensadas para que cu
 
 | Ruta | Enfoque | Qué practicas en el navegador |
 | --- | --- | --- |
-| **50 % Inteligencia Artificial (sin código)** | Entender cómo piensa un LLM, prompts que funcionan y agentes | Simuladores visuales de probabilidad de palabras, tokens, prompts, contratos, herramientas (MCP) y evaluaciones — **sin tocar Python** |
-| **50 % Python (desde cero a datos/IA)** | Aprender a programar ejecutando código real en la pestaña | 53 temas interactivos, NumPy, Pandas, Matplotlib, scikit-learn (vía Pyodide WASM), laboratorio libre y 16 proyectos de portafolio |
+| **IA desde 0 (sin código)** | Entender cómo funciona un LLM, prompts que sí funcionan y agentes | Simuladores visuales de probabilidad de palabras, tokens, temperatura, memoria, herramientas (MCP) y evaluaciones — **sin tocar Python** |
+| **Python desde 0** | Aprender a programar ejecutando código real en la pestaña | 53 temas interactivos, NumPy, Pandas, Matplotlib, scikit-learn (vía Pyodide WASM), laboratorio libre y 16 proyectos de portafolio |
 | **Análisis de datos con Python** | Oficio de analista con evidencia (`n`, recorte y unidad) | Limpieza de tablas, KPIs auditables y visualizaciones honestas |
 
 ---
