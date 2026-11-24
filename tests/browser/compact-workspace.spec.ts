@@ -168,6 +168,13 @@ test("AI track isolates every main section from Python and runs LLM simulators",
   await expect(page.getByRole("heading", { name: "Retos IA" })).toBeVisible();
   await expect(page.getByRole("heading", { name: "Estudio de Prompt Creativo" })).toBeVisible();
   await expect(page.locator("main")).not.toContainText(/script\.py|NumPy|Pandas|Python/);
+  await page.getByRole("button", { name: /Estudio de Prompt Creativo/ }).click();
+  await page.getByRole("button", { name: "Ejecutar prueba en vivo" }).click();
+  await expect(page.getByText("Hay fallos por corregir")).toBeVisible({ timeout: 5000 });
+  await page.getByLabel("5. Temperatura del modelo").fill("0.4");
+  await page.getByRole("switch", { name: "Activar regla anti-alucinación" }).click();
+  await page.getByRole("button", { name: "Volver a ejecutar prueba" }).click();
+  await expect(page.getByText("3/3 pruebas aprobadas")).toBeVisible({ timeout: 5000 });
   await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Librería" }).click();
   await expect(page.locator("main")).toContainText("¿Cómo funciona una IA por dentro?");
   await expect(page.locator("main")).not.toContainText("Fundamentos absolutos");
