@@ -140,6 +140,9 @@ for (const width of [390, 1440]) {
     await page.getByRole("button", { name: /Empezar mi primera clase gratis/ }).click();
     await expect(page).toHaveURL(/\/lesson\/ag1-llm$/);
     await expect(page.getByText(/En la vida real:/)).toBeVisible();
+    await expect(page.getByText(/¿Qué es Prompt\?/)).toBeVisible();
+    await page.getByRole("tab", { name: "Alucinación" }).click();
+    await expect(page.getByText(/¿Qué es Alucinación\?/)).toBeVisible();
     await expect(page.getByText(/Simulador · Predicción de palabra/)).toBeVisible();
     await page.getByRole("button", { name: /Elegir la más probable/ }).click();
     await expect(page.locator("main")).toContainText("azul");

@@ -1,8 +1,15 @@
+export type AiLessonConcept = {
+  term: string;
+  meaning: string;
+  example: string;
+};
+
 export type AiLessonBrief = {
   summary: string;
   realWorld: string;
   keyPoints: [string, string, string];
   caution: string;
+  concepts?: AiLessonConcept[];
 };
 
 export const AI_LESSON_BRIEFS: Record<string, AiLessonBrief> = {
@@ -367,3 +374,535 @@ export const AI_LESSON_BRIEFS: Record<string, AiLessonBrief> = {
     caution: "La tecnología cambia cada mes, pero el criterio claro y la verificación siempre sirven.",
   },
 };
+
+export const AI_LESSON_CONCEPTS: Record<string, AiLessonConcept[]> = {
+  "ag1-llm": [
+    {
+      term: "Prompt",
+      meaning: "Es el mensaje o instrucción que tú le escribes a la IA para pedirle algo.",
+      example: "«Explícame qué es un eclipse en 3 líneas simples».",
+    },
+    {
+      term: "LLM",
+      meaning: "Modelo de lenguaje grande: un sistema entrenado con texto para predecir la siguiente palabra más probable.",
+      example: "Ante «El cielo es de color...», calcula 78 % «azul» y 14 % «gris».",
+    },
+    {
+      term: "Probabilidad",
+      meaning: "La IA no busca en una enciclopedia fija: calcula qué palabra encaja mejor según patrones.",
+      example: "Cada palabra que elige cambia las opciones de la siguiente.",
+    },
+    {
+      term: "Alucinación",
+      meaning: "Cuando la IA inventa un dato falso pero lo redacta con total seguridad.",
+      example: "Inventar una fecha histórica que suena real pero nunca ocurrió.",
+    },
+  ],
+  "ag1-tokens": [
+    {
+      term: "Token",
+      meaning: "Cada trozo de texto en el que la IA parte tu mensaje (una palabra corta o parte de una larga).",
+      example: "«sol» = 1 token; «programación» puede partirse en 2 o 3 tokens.",
+    },
+    {
+      term: "Presupuesto",
+      meaning: "Tu pregunta (entrada) y la respuesta de la IA (salida) comparten el mismo límite de tokens.",
+      example: "Pegar 40 páginas sin filtrar deja menos espacio para una buena respuesta.",
+    },
+    {
+      term: "Prompt limpio",
+      meaning: "Pedir solo lo necesario y recortar texto irrelevante antes de enviarlo.",
+      example: "Pegar solo el párrafo clave en vez de todo el documento.",
+    },
+  ],
+  "ag1-temperatura": [
+    {
+      term: "Temperatura",
+      meaning: "Control que decide cuánto riesgo toma la IA al elegir la siguiente palabra.",
+      example: "0.1 = respuestas muy estables; 0.9 = respuestas más creativas y variadas.",
+    },
+    {
+      term: "Baja (0.0–0.2)",
+      meaning: "Elige casi siempre la opción más probable. Ideal para datos, resúmenes y precisión.",
+      example: "Extraer fechas y precios de un correo sin inventar nada.",
+    },
+    {
+      term: "Alta (0.7–1.0)",
+      meaning: "Abre paso a sinónimos e ideas menos obvias. Ideal para lluvia de ideas.",
+      example: "Proponer 10 nombres originales para una cafetería.",
+    },
+  ],
+  "ag1-contexto": [
+    {
+      term: "Ventana de contexto",
+      meaning: "La memoria activa del chat: lo único que la IA puede leer en este momento.",
+      example: "Si el chat se alarga mucho, los primeros mensajes salen de esa ventana.",
+    },
+    {
+      term: "Olvido de reglas",
+      meaning: "Ocurre cuando tus instrucciones iniciales quedan fuera de la ventana de contexto.",
+      example: "Pediste «responde en 2 líneas» hace 30 mensajes y la IA ya escribe párrafos largos.",
+    },
+    {
+      term: "Chat nuevo",
+      meaning: "Abrir una conversación limpia cuando cambias de tema o el hilo se confunde.",
+      example: "Evita mezclar un correo de trabajo con apuntes de historia.",
+    },
+  ],
+  "ag1-criterio": [
+    {
+      term: "Delegar bien",
+      meaning: "Usar la IA para borradores, estructura e ideas, manteniendo tu decisión final.",
+      example: "Pedir 3 versiones de un correo y elegir/editar la mejor.",
+    },
+    {
+      term: "Privacidad",
+      meaning: "Nunca pegar contraseñas, datos bancarios ni información privada de terceros.",
+      example: "Cambiar «Juan Pérez, DNI 1234» por «Cliente A» antes de preguntar.",
+    },
+    {
+      term: "Verificación",
+      meaning: "Comprobar cifras, fechas y citas en fuentes reales antes de usarlas.",
+      example: "Preguntarle «¿estás segura?» a la IA no verifica un dato.",
+    },
+  ],
+  "ag2-rol": [
+    {
+      term: "Prompt",
+      meaning: "La instrucción que le das a la IA. Mientras más claro sea, mejor será la respuesta.",
+      example: "Pasar de «háblame del sol» a un pedido con rol, tarea y formato.",
+    },
+    {
+      term: "Rol",
+      meaning: "Quién responde: define el tono, vocabulario y nivel técnico.",
+      example: "«Actúa como profesor paciente para alguien de 12 años».",
+    },
+    {
+      term: "Tarea",
+      meaning: "El verbo concreto que debe hacer la IA.",
+      example: "Resumir, comparar, explicar, corregir o listar.",
+    },
+    {
+      term: "Formato",
+      meaning: "Cómo quieres recibir la entrega final.",
+      example: "«En 3 viñetas cortas con un ejemplo real cada una».",
+    },
+  ],
+  "ag2-ejemplos": [
+    {
+      term: "Few-Shot",
+      meaning: "Dar 2 o 3 ejemplos reales dentro de tu prompt para mostrar el estilo exacto.",
+      example: "Mostrar 2 reseñas ya clasificadas antes de pasar la reseña nueva.",
+    },
+    {
+      term: "Zero-Shot",
+      meaning: "Pedir una tarea sin dar ningún ejemplo previo (más riesgo de estilo distinto).",
+      example: "«Clasifica este comentario» sin decir qué etiquetas usar.",
+    },
+    {
+      term: "Consistencia",
+      meaning: "Tus ejemplos deben seguir todos la misma regla y formato.",
+      example: "Si un ejemplo usa tabla y otro párrafo, la IA se confunde.",
+    },
+  ],
+  "ag2-evidencia": [
+    {
+      term: "Fuente / Evidencia",
+      meaning: "El texto real que le pegas a la IA para que responda solo con esos hechos.",
+      example: "Pegar la política oficial de devoluciones antes de preguntar sobre reembolsos.",
+    },
+    {
+      term: "Regla anti-alucinación",
+      meaning: "Instruir a la IA a decir «No consta en la fuente» si falta un dato.",
+      example: "Evita que rellene precios o fechas faltantes inventando.",
+    },
+    {
+      term: "Cita verificable",
+      meaning: "Pedir que señale en qué frase exacta de tu texto encontró cada respuesta.",
+      example: "Te permite comprobar en 5 segundos si el resumen es fiel.",
+    },
+  ],
+  "ag2-iterar": [
+    {
+      term: "Iterar",
+      meaning: "Mejorar la respuesta en 2 o 3 rondas cortas en vez de buscar la perfección al primer intento.",
+      example: "Ronda 1: borrador → Ronda 2: «hazlo más breve» → Ronda 3: «agrega ejemplo».",
+    },
+    {
+      term: "Feedback concreto",
+      meaning: "Decir exactamente qué sobra, qué falta o qué tono cambiar.",
+      example: "«Cambia el párrafo 2 para que no use tecnicismos» en vez de «hazlo mejor».",
+    },
+    {
+      term: "Restricción",
+      meaning: "Límite claro que guía la edición (largo, tono o público).",
+      example: "«Máximo 60 palabras y sin adjetivos exagerados».",
+    },
+  ],
+  "ag2-practica": [
+    {
+      term: "Checklist de prompt",
+      meaning: "Revisar Rol + Tarea + Formato + Regla de veracidad antes de enviar.",
+      example: "Un prompt de 4 líneas claras vence a un texto confuso de 20 líneas.",
+    },
+    {
+      term: "Diagnóstico",
+      meaning: "Si la IA respondió mal, mirar qué faltó en tu instrucción.",
+      example: "Respuesta muy larga = faltó límite de palabras o formato.",
+    },
+    {
+      term: "Plantilla reutilizable",
+      meaning: "Guardar tus mejores prompts para tareas que repites cada semana.",
+      example: "Plantilla fija para resumir apuntes de clase.",
+    },
+  ],
+  "ag3-bucle": [
+    {
+      term: "Agente de IA",
+      meaning: "Una IA que no solo charla: planea pasos, usa herramientas y revisa resultados.",
+      example: "Lee tu calendario, detecta choques y propone un horario libre.",
+    },
+    {
+      term: "Bucle del agente",
+      meaning: "El ciclo Planear → Actuar → Observar que repite hasta cumplir la meta.",
+      example: "Busca un dato → lee el resultado → decide si ya puede responder.",
+    },
+    {
+      term: "Límite de pasos",
+      meaning: "Tope máximo de intentos para evitar que el agente se quede dando vueltas.",
+      example: "«Máximo 5 pasos; si no terminas, avísame».",
+    },
+  ],
+  "ag3-herramientas": [
+    {
+      term: "Herramienta",
+      meaning: "Acción externa que el agente puede llamar (buscar, leer correo, consultar agenda).",
+      example: "leer_calendario() consulta citas reales en vez de adivinarlas.",
+    },
+    {
+      term: "Solo lectura",
+      meaning: "Herramientas seguras que solo consultan información sin modificar nada.",
+      example: "Leer correos o buscar documentos: bajo riesgo.",
+    },
+    {
+      term: "Escritura / Acción",
+      meaning: "Herramientas que envían, borran o pagan algo en el mundo real.",
+      example: "Enviar un correo a un cliente o transferir dinero: alto riesgo.",
+    },
+  ],
+  "ag3-permisos": [
+    {
+      term: "Pausa humana",
+      meaning: "Freno obligatorio donde el agente prepara el borrador pero espera tu clic.",
+      example: "Prepara el reembolso, te lo muestra y solo se envía si apruebas.",
+    },
+    {
+      term: "Principio de mínimo permiso",
+      meaning: "Dar al agente solo las herramientas estrictamente necesarias para su tarea.",
+      example: "Un asistente de resúmenes no necesita permiso para borrar archivos.",
+    },
+    {
+      term: "Acción irreversible",
+      meaning: "Todo lo que no se puede deshacer fácilmente (pagos, borrados, envíos públicos).",
+      example: "Siempre debe requerir confirmación humana.",
+    },
+  ],
+  "ag3-evals": [
+    {
+      term: "Evaluación (Eval)",
+      meaning: "Prueba con casos reales y difíciles para medir si un agente funciona bien antes de usarlo.",
+      example: "Probar 10 preguntas normales + 3 casos trampa antes de lanzarlo.",
+    },
+    {
+      term: "Caso límite",
+      meaning: "Situación rara o difícil donde la IA suele fallar si no se probó antes.",
+      example: "Un documento vacío, un pedido ambiguo o un dato faltante.",
+    },
+    {
+      term: "Criterio medible",
+      meaning: "Regla clara de aprobado/fallado en vez de «me pareció bonito».",
+      example: "«No inventó precios y pidió permiso antes de enviar».",
+    },
+  ],
+  "ag3-proyecto": [
+    {
+      term: "Plano de agente",
+      meaning: "Diseño completo: misión + herramienta de lectura + pausa humana + límite de pasos.",
+      example: "Define qué puede hacer solo y dónde debe frenar.",
+    },
+    {
+      term: "Plan ante fallos",
+      meaning: "Qué hace el agente si una herramienta se cae o devuelve error.",
+      example: "Pausa y avisa al humano con el motivo exacto.",
+    },
+    {
+      term: "Control humano",
+      meaning: "Tú supervisas las decisiones críticas; el agente ahorra el trabajo repetitivo.",
+      example: "El agente clasifica 50 tickets; tú apruebas los 3 reembolsos.",
+    },
+  ],
+  "ag4-vision": [
+    {
+      term: "IA Multimodal",
+      meaning: "Modelos capaces de entender texto, imágenes, audio y documentos en una sola conversación.",
+      example: "Subir la foto de una pizarra y pedir un esquema limpio.",
+    },
+    {
+      term: "Lectura visual (OCR)",
+      meaning: "Extraer texto, tablas o cifras desde una fotografía o captura.",
+      example: "Pasar un ticket de compra a una lista de gastos.",
+    },
+    {
+      term: "Marca [ilegible]",
+      meaning: "Pedirle a la IA que marque lo borroso en vez de adivinar dígitos.",
+      example: "Si un total sale borroso ($2_0), escribir $[ilegible] y no inventar $280.",
+    },
+  ],
+  "ag4-documentos": [
+    {
+      term: "PDF extenso",
+      meaning: "Documentos largos que consumen muchos tokens si los subes sin una pregunta concreta.",
+      example: "Pedir «resume solo las fechas clave de la sección 3».",
+    },
+    {
+      term: "Extracción estructurada",
+      meaning: "Sacar datos ordenados (tabla o lista) a partir de un archivo largo.",
+      example: "Extraer fecha, monto y proveedor de 5 facturas.",
+    },
+    {
+      term: "Referencia de página",
+      meaning: "Pedir en qué página o párrafo está cada dato para verificarlo rápido.",
+      example: "«Cláusula de cancelación: página 4, párrafo 2».",
+    },
+  ],
+  "ag4-voz": [
+    {
+      term: "Transcripción",
+      meaning: "Convertir una nota de voz o reunión grabada en texto escrito.",
+      example: "Dictar ideas caminando y convertirlas en apuntes ordenados.",
+    },
+    {
+      term: "Errores de nombres",
+      meaning: "En audio con ruido, la IA suele equivocar apellidos, siglas y cifras.",
+      example: "Confundir «15» con «50» o escribir mal el nombre de un cliente.",
+    },
+    {
+      term: "Borrador guiado",
+      meaning: "Pedirle que separe decisiones, tareas y dudas [por confirmar].",
+      example: "Convierte una reunión de 20 min en 4 acuerdos verificables.",
+    },
+  ],
+  "ag4-limites": [
+    {
+      term: "Límite visual",
+      meaning: "La IA puede fallar contando objetos pequeños, leyendo letra muy borrosa o planos exactos.",
+      example: "Contar 47 tornillos amontonados en una foto oscura.",
+    },
+    {
+      term: "Sobreconfianza",
+      meaning: "Aunque la foto esté borrosa, si no le das salida, la IA adivina con seguridad.",
+      example: "Siempre añade: «Si algo no se distingue claro, responde [ilegible]».",
+    },
+    {
+      term: "Revisión humana",
+      meaning: "Confirmar cifras y nombres propios antes de guardar o enviar.",
+      example: "Mirar 5 segundos el total de la factura original.",
+    },
+  ],
+  "ag4-taller": [
+    {
+      term: "Combinar formatos",
+      meaning: "Unir foto + nota de voz + texto en una sola tarea práctica.",
+      example: "Foto de pizarra + audio de clase = guía de estudio.",
+    },
+    {
+      term: "Prompt multimodal",
+      meaning: "Indicar qué parte mirar del archivo, qué formato entregar y cómo marcar dudas.",
+      example: "«Lee solo la columna Total y marca [dudoso] si hay sombras».",
+    },
+    {
+      term: "Calidad de entrada",
+      meaning: "Una foto bien iluminada y un audio claro reducen errores a la mitad.",
+      example: "Mejor entrada = menos correcciones después.",
+    },
+  ],
+  "ag5-disparadores": [
+    {
+      term: "Disparador (Trigger)",
+      meaning: "El evento automático que inicia un flujo de trabajo.",
+      example: "«Cuando llega un formulario nuevo» o «cada lunes a las 8:00».",
+    },
+    {
+      term: "Automatización",
+      meaning: "Conectar pasos repetitivos para que corran solos sin copiar y pegar a mano.",
+      example: "Guardar cada nueva factura en una carpeta ordenada.",
+    },
+    {
+      term: "Filtro inicial",
+      meaning: "Decidir qué eventos sí deben arrancar el flujo y cuáles ignorar.",
+      example: "Ignorar correos de spam antes de activar la IA.",
+    },
+  ],
+  "ag5-pasos": [
+    {
+      term: "Flujo por pasos",
+      meaning: "Dividir una tarea grande en pasos pequeños y claros en cadena.",
+      example: "1. Recibir texto → 2. Clasificar → 3. Resumir → 4. Guardar borrador.",
+    },
+    {
+      term: "Salida estructurada",
+      meaning: "Hacer que cada paso entregue exactamente el formato que el siguiente necesita.",
+      example: "Etiquetas fijas: «Urgente» o «Normal».",
+    },
+    {
+      term: "Modularidad",
+      meaning: "Si un paso falla, puedes corregir solo ese bloque sin rehacer todo.",
+      example: "Ajustar el resumen sin tocar el disparador.",
+    },
+  ],
+  "ag5-reglas": [
+    {
+      term: "Regla fija (sin IA)",
+      meaning: "Comprobación rápida, exacta y gratuita que no necesita un modelo de lenguaje.",
+      example: "Verificar si un archivo está vacío, duplicado o supera cierto monto.",
+    },
+    {
+      term: "Cuándo usar IA",
+      meaning: "Solo en el paso que requiere entender lenguaje, resumir o clasificar matices.",
+      example: "Detectar el tono de una reseña o resumir una reunión.",
+    },
+    {
+      term: "Ahorro de tokens",
+      meaning: "Filtrar basura con reglas fijas antes de llamar a la IA ahorra tiempo y dinero.",
+      example: "Descartar 30 % de archivos vacíos cuesta 0 tokens.",
+    },
+  ],
+  "ag5-errores": [
+    {
+      term: "Fallo silencioso",
+      meaning: "Cuando un flujo falla o inventa algo sin avisar a nadie.",
+      example: "Publicar un resumen en blanco o con texto cortado.",
+    },
+    {
+      term: "Aviso y pausa",
+      meaning: "Si un paso devuelve error, detener el flujo y notificar al responsable.",
+      example: "Enviar alerta: «Falló la lectura del PDF #12».",
+    },
+    {
+      term: "Cola de revisión",
+      meaning: "Bandeja donde caen los casos dudosos para que una persona los revise.",
+      example: "Todos los tickets marcados [ilegible] esperan tu visto bueno.",
+    },
+  ],
+  "ag5-flujo": [
+    {
+      term: "Flujo completo",
+      meaning: "Disparador + Regla fija + Paso IA + Control humano trabajando juntos.",
+      example: "Nota de voz → filtro vacío → 3 ideas clave → borrador semanal.",
+    },
+    {
+      term: "Prueba con lote",
+      meaning: "Probar el flujo con un caso normal, uno raro y uno inválido antes de activarlo.",
+      example: "Asegura que no se rompa el primer día.",
+    },
+    {
+      term: "Supervisión",
+      meaning: "Automatizar lo repetitivo sin perder visibilidad de lo que sale hacia afuera.",
+      example: "Guardar en borrador en vez de publicar directo.",
+    },
+  ],
+  "ag6-privacidad": [
+    {
+      term: "Dato sensible",
+      meaning: "Información que nunca debe pegarse en chats públicos de IA.",
+      example: "Contraseñas, números de tarjeta, documentos de identidad o datos médicos.",
+    },
+    {
+      term: "Anonimizar",
+      meaning: "Reemplazar nombres, correos y cifras privadas por etiquetas genéricas.",
+      example: "Cambiar «Ana López (ana@empresa.com)» por «Cliente 1».",
+    },
+    {
+      term: "Mínimo necesario",
+      meaning: "Compartir solo el fragmento imprescindible para resolver tu duda.",
+      example: "Pegar 1 párrafo anónimo en lugar de toda la base de clientes.",
+    },
+  ],
+  "ag6-sesgos": [
+    {
+      term: "Sesgo en IA",
+      meaning: "Inclinación o estereotipo que la IA hereda de los textos con los que fue entrenada.",
+      example: "Asumir siempre un género o perfil al describir ciertas profesiones.",
+    },
+    {
+      term: "Revisión justa",
+      meaning: "Evaluar si una respuesta de IA discrimina o excluye sin fundamento.",
+      example: "Nunca dejar que una IA decida sola contrataciones o notas.",
+    },
+    {
+      term: "Criterio plural",
+      meaning: "Pedir ejemplos variados y revisar el lenguaje antes de publicar.",
+      example: "Comprobar que el texto sea claro y respetuoso para toda tu audiencia.",
+    },
+  ],
+  "ag6-deepfakes": [
+    {
+      term: "Deepfake",
+      meaning: "Audio, foto o video generado o alterado con IA para imitar a una persona real.",
+      example: "Una nota de voz clonada que suena igual que un familiar o jefe.",
+    },
+    {
+      term: "Señales de estafa",
+      meaning: "Urgencia extrema + petición de secreto + dinero o claves.",
+      example: "«Transfiere ya $500 y no me llames porque estoy en reunión».",
+    },
+    {
+      term: "Verificación por otro canal",
+      meaning: "Cortar la conversación sospechosa y llamar directo al número oficial.",
+      example: "Nunca verificar en el mismo chat que podría estar comprometido.",
+    },
+  ],
+  "ag6-citas": [
+    {
+      term: "Cita inventada",
+      meaning: "Referencia con autor, año y revista que parece académica pero no existe.",
+      example: "La IA puede mezclar un autor real con un título ficticio.",
+    },
+    {
+      term: "Fuente primaria",
+      meaning: "Abrir el enlace o documento original para comprobar que el dato realmente está ahí.",
+      example: "Verificar una estadística directamente en el informe oficial.",
+    },
+    {
+      term: "Transparencia",
+      meaning: "Usar la IA como apoyo de estudio o borrador sin hacer pasar texto sin revisar por propio.",
+      example: "Validar cada dato y reescribir con tu propio criterio.",
+    },
+  ],
+  "ag6-criterio": [
+    {
+      term: "Pensamiento crítico",
+      meaning: "Combinar velocidad de la IA con tu verificación, ética y contexto humano.",
+      example: "Saber cuándo usar IA y cuándo hacerlo tú directamente.",
+    },
+    {
+      term: "Sistema seguro",
+      meaning: "Unir buen prompt + evidencia real + límites claros + pausa humana.",
+      example: "La base para usar cualquier herramienta de IA hoy y mañana.",
+    },
+    {
+      term: "Aprendizaje continuo",
+      meaning: "Las apps cambian cada mes, pero entender tokens, contexto y criterio siempre sirve.",
+      example: "Puedes evaluar cualquier nueva herramienta en minutos.",
+    },
+  ],
+};
+
+export function getAiLessonBrief(lessonId: string): AiLessonBrief | undefined {
+  const base = AI_LESSON_BRIEFS[lessonId];
+  if (!base) return undefined;
+  return {
+    ...base,
+    concepts: AI_LESSON_CONCEPTS[lessonId],
+  };
+}

@@ -1,4 +1,4 @@
-import { AI_LESSON_BRIEFS } from "./ai-lesson-briefs";
+import { getAiLessonBrief, type AiLessonConcept } from "./ai-lesson-briefs";
 import type { LessonGuide } from "./lesson-guides";
 import type { Lesson, Unit } from "./types";
 
@@ -9,24 +9,26 @@ export type BriefSlide = {
   title: string;
   body: string;
   realWorld?: string;
+  concepts?: AiLessonConcept[];
   caution?: string;
 };
 
-/** Brief, interactive opening before practice: 1 screen for AI (idea + live sim), 1-2 for Python/Data. */
+/** Brief, interactive opening before practice: 1 screen for AI (concepts + live sim), 1-2 for Python/Data. */
 export function levelBriefing(lesson: Lesson, unit: Unit, guide?: LessonGuide, showCode = false): BriefSlide[] {
   const opensModule = unit.lessons[0]?.id === lesson.id;
   const agents = unit.id.startsWith("ag");
 
   if (agents) {
-    const brief = AI_LESSON_BRIEFS[lesson.id];
+    const brief = getAiLessonBrief(lesson.id);
     return [
       {
-        label: "Idea y simulador",
+        label: "Conceptos y simulador",
         kind: "ai_intro",
-        kicker: "En 10 segundos",
+        kicker: "Antes de practicar",
         title: lesson.title,
         body: brief?.summary ?? lesson.description,
         realWorld: brief?.realWorld,
+        concepts: brief?.concepts,
         caution: brief?.caution,
       },
     ];

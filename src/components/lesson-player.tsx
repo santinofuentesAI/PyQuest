@@ -8,7 +8,7 @@ import { ArrowLeft, ArrowRight, Clock, Flame, Gem, Heart, X, Check, Star, Target
 import type { Exercise, Lesson } from "@/lib/types";
 import { checkExercise, type UserAnswer } from "@/lib/validators";
 import { AgentTerminal, agentScene } from "@/components/agent-terminal";
-import { AiLabScene, aiLabForLesson } from "@/components/ai-labs";
+import { AiLessonIntro } from "@/components/ai-lesson-intro";
 import { ExerciseView, Hint } from "@/components/exercise-view";
 import { Button } from "@/components/ui/button";
 import { useProgress } from "@/lib/progress-store";
@@ -227,26 +227,16 @@ export function LessonPlayer({
           </div>
         )}
         {slide.kind === "ai_intro" && (
-          <div className="space-y-3.5">
-            <div>
-              <div className="flex flex-wrap items-center justify-between gap-2">
-                <p className="quest-kicker">{slide.kicker}</p>
-                <span className="text-[11px] font-bold text-muted-foreground">{total} retos · +{lesson.xp} XP</span>
-              </div>
-              <p className="mt-1.5 text-sm leading-relaxed text-foreground">{slide.body}</p>
-            </div>
-            {slide.realWorld ? (
-              <p className="rounded-xl border bg-muted/40 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
-                <strong className="text-primary">En la vida real:</strong> {slide.realWorld}
-              </p>
-            ) : null}
-            {aiLabForLesson(lesson.id) ? <AiLabScene id={aiLabForLesson(lesson.id)!} /> : null}
-            {slide.caution ? (
-              <p className="rounded-xl border border-amber-500/30 bg-amber-500/8 px-3 py-1.5 text-xs leading-relaxed text-amber-900 dark:text-amber-200">
-                <strong>Ojo:</strong> {slide.caution}
-              </p>
-            ) : null}
-          </div>
+          <AiLessonIntro
+            lessonId={lesson.id}
+            kicker={slide.kicker}
+            body={slide.body}
+            realWorld={slide.realWorld}
+            concepts={slide.concepts}
+            caution={slide.caution}
+            total={total}
+            xp={lesson.xp}
+          />
         )}
         {slide.kind === "code" && <div>{agentScene(lesson.id) ? <div className="mb-5"><AgentTerminal lessonId={lesson.id} /></div> : null}<p className="quest-kicker">{slide.kicker}</p><h2 className="mt-1 font-heading text-xl font-extrabold sm:text-2xl">{slide.title}</h2><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{slide.body}</p>{guide ? <><pre className="mt-4 overflow-x-auto rounded-2xl bg-[#171628] p-4 text-sm leading-6 text-[#c7fff0]" aria-label={ctx?.courseId === "agentes-ia" ? "Ejemplo" : "Ejemplo de Python"}><code>{guide.code}</code></pre><Button variant="outline" className="mt-3 min-h-11 rounded-xl" onClick={() => setShowExampleOutput((v) => !v)} aria-expanded={showExampleOutput}>{showExampleOutput ? "Ocultar resultado" : "Ver resultado"}<Play className="size-4" /></Button>{showExampleOutput && <div className="mt-3 rounded-2xl border border-primary/25 bg-primary/5 p-4"><p className="text-xs font-extrabold uppercase tracking-wider text-primary">{ctx?.courseId === "agentes-ia" ? "Lectura" : "Salida"}</p><pre className="mt-2 whitespace-pre-wrap font-mono text-sm">{guide.output}</pre><p className="mt-3 text-sm leading-relaxed">{guide.explanation}</p></div>}</> : null}</div>}
         {slide.kind === "practice" && <div className="space-y-4"><p className="quest-kicker">{slide.kicker}</p><h2 className="mt-1 font-heading text-xl font-extrabold sm:text-2xl">{slide.title}</h2><p className="mt-2 text-sm leading-relaxed sm:text-base">{slide.body}</p><div className="flex flex-wrap gap-4 text-xs font-bold text-muted-foreground"><span className="flex items-center gap-1"><Target className="size-4 text-primary" />{total} retos</span><span className="flex items-center gap-1"><Clock className="size-4 text-primary" />5–10 min</span><span className="flex items-center gap-1"><Star className="size-4 text-amber-500" />Hasta {lesson.xp} XP</span></div></div>}
