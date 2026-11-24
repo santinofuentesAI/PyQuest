@@ -172,3 +172,30 @@ test("AI track isolates every main section from Python and runs LLM simulators",
   await expect(page.locator("main")).toContainText("¿Cómo funciona una IA por dentro?");
   await expect(page.locator("main")).not.toContainText("Fundamentos absolutos");
 });
+
+test("Profile reset wipes all local data and returns to the first-time welcome screen", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "pyquest-progress-v1",
+      JSON.stringify({
+        version: 8,
+        state: {
+          displayName: "Santino",
+          xp: 450,
+          activeCourseId: "agentes-ia",
+          welcomeCompleted: true,
+        },
+      })
+    )
+  );
+  await page.goto("/profile");
+  await expect(page.getByRole("heading", { name: "Santino" })).toBeVisible();
+  await page.getByRole("button", { name: "Borrar todo y empezar desde cero" }).click();
+  await page.getByRole("button", { name: "Sí, borrar todo" }).click();
+  await expect(page).toHaveURL(/\/$/);
+  await expect(page.getByRole("heading", { name: /Soy Pybot/ })).toBeVisible();
+  const state = await page.evaluate(() => JSON.parse(localStorage.getItem("pyquest-progress-v1") ?? "{}").state);
+  expect(state.xp).toBe(0);
+  expect(state.welcomeCompleted).toBe(false);
+});

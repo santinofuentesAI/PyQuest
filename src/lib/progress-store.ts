@@ -136,6 +136,7 @@ type ProgressState = UserProgress & {
   restoreHeart: () => void;
   boostUnit: (unitId: string) => void;
   resetProgress: () => void;
+  resetEverything: () => void;
   redeemCode: (raw: string) => { ok: boolean; message: string; openMap?: boolean };
   saveJobDraft: (projectId: string, code: string) => void;
   saveLabDraft: (code: string) => void;
@@ -466,6 +467,20 @@ export const useProgress = create<ProgressState>()(
           hydrated: true,
         });
       },
+      resetEverything: () => {
+        writeSessionAiKey("");
+        try {
+          if (typeof window !== "undefined") {
+            window.localStorage.removeItem("pyquest-progress-v1");
+          }
+        } catch {
+          // Ignore storage restrictions in private browsing.
+        }
+        set({
+          ...defaultProgress(),
+          hydrated: true,
+        });
+      },
       saveJobDraft: (projectId, code) => {
         const current = get().jobProjects ?? {};
         const prev = current[projectId] ?? emptyJobProgress();
@@ -670,6 +685,7 @@ export const useProgress = create<ProgressState>()(
           "restoreHeart",
           "boostUnit",
           "resetProgress",
+          "resetEverything",
           "redeemCode",
           "saveJobDraft",
           "saveLabDraft",

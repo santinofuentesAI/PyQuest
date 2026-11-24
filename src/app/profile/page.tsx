@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { Compass, ShoppingBag, Volume2 } from "lucide-react";
+import { Compass, RotateCcw, ShoppingBag, Trash2, Volume2 } from "lucide-react";
 import { toast } from "sonner";
 import { useProgress } from "@/lib/progress-store";
 import { levelFromXp } from "@/lib/gamification";
@@ -31,8 +31,8 @@ export default function ProfilePage() {
     p.activeCourseId === "python-datos"
       ? "Python para análisis de datos"
       : p.activeCourseId === "agentes-ia"
-        ? "Agentes de IA"
-        : "Python para IA";
+        ? "IA desde 0"
+        : "Python desde 0";
 
   useEffect(() => {
     const load = () => setVoices(spanishVoices());
@@ -236,37 +236,65 @@ export default function ProfilePage() {
         </details>
       </div>
 
-      <div className="mt-8 text-center">
-        {confirmReset ? (
-          <div className="inline-flex flex-wrap items-center justify-center gap-2 rounded-2xl border border-destructive/30 bg-destructive/5 px-4 py-3 text-xs">
-            <span className="font-semibold">¿Borrar todo el progreso de este dispositivo?</span>
+      <section className="mt-6 rounded-2xl border border-destructive/25 bg-card p-4">
+        <div className="flex items-start gap-3">
+          <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-destructive/10 text-destructive">
+            <RotateCcw className="size-5" />
+          </span>
+          <div className="min-w-0 flex-1">
+            <h2 className="text-sm font-extrabold">Borrar todo y dejarlo desde cero</h2>
+            <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+              Elimina tu progreso, XP, racha, portafolio, tema, clave de IA y vuelve a mostrar la bienvenida inicial como si entraras por primera vez.
+            </p>
+          </div>
+        </div>
+
+        <div className="mt-4">
+          {confirmReset ? (
+            <div className="rounded-2xl border border-destructive/35 bg-destructive/5 p-3.5">
+              <p className="text-xs font-bold text-destructive">
+                ¿Seguro? Esta acción borra todos los datos guardados en este navegador y no se puede deshacer.
+              </p>
+              <div className="mt-3 flex flex-wrap gap-2">
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="destructive"
+                  className="h-9 rounded-xl px-4 text-xs font-bold"
+                  onClick={() => {
+                    p.resetEverything();
+                    setConfirmReset(false);
+                    toast.message("Todo borrado. Volviendo al inicio…");
+                    router.push("/");
+                  }}
+                >
+                  <Trash2 className="size-3.5" />
+                  Sí, borrar todo
+                </Button>
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="h-9 rounded-xl px-4 text-xs font-semibold"
+                  onClick={() => setConfirmReset(false)}
+                >
+                  Cancelar
+                </Button>
+              </div>
+            </div>
+          ) : (
             <Button
               type="button"
-              size="sm"
-              variant="destructive"
-              className="h-8 rounded-lg text-xs font-bold"
-              onClick={() => {
-                p.resetProgress();
-                setConfirmReset(false);
-                toast.message("Progreso reiniciado");
-              }}
+              variant="outline"
+              className="h-10 w-full rounded-xl border-destructive/30 text-xs font-bold text-destructive hover:bg-destructive/10 hover:text-destructive sm:w-auto"
+              onClick={() => setConfirmReset(true)}
             >
-              Sí, reiniciar
+              <Trash2 className="size-4" />
+              Borrar todo y empezar desde cero
             </Button>
-            <Button type="button" size="sm" variant="ghost" className="h-8 rounded-lg text-xs" onClick={() => setConfirmReset(false)}>
-              Cancelar
-            </Button>
-          </div>
-        ) : (
-          <button
-            type="button"
-            className="text-xs text-muted-foreground underline hover:text-foreground"
-            onClick={() => setConfirmReset(true)}
-          >
-            Reiniciar progreso de este dispositivo
-          </button>
-        )}
-      </div>
+          )}
+        </div>
+      </section>
     </div>
   );
 }
