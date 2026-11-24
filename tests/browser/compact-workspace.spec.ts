@@ -160,9 +160,13 @@ test("AI track isolates every main section from Python and runs LLM simulators",
   );
   await page.goto("/learn");
   await expect(page.locator("#route-heading")).toHaveText("IA desde 0");
+  await expect(page.getByRole("button", { name: /Reto relámpago del día/ })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Taller IA" })).toBeVisible();
   await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Taller IA" }).click();
   await expect(page.getByRole("heading", { name: "Taller IA" })).toBeVisible();
+  await expect(page.getByText(/Rayos X de tu Prompt/)).toBeVisible();
+  await page.getByRole("button", { name: "Transformar a Prompt Pro" }).click();
+  await expect(page.getByText("Nivel Pro", { exact: true })).toBeVisible();
   await expect(page.locator("main")).not.toContainText(/script\.py|NumPy|Pandas|Python/);
   await page.getByRole("tab", { name: "Temperatura" }).click();
   await expect(page.getByRole("slider", { name: "Temperatura" })).toBeVisible();

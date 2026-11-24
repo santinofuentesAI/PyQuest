@@ -1,7 +1,8 @@
 "use client";
 
 import { useState } from "react";
-import { Bot, Brain, Flame, Image as ImageIcon, Layers, MessageSquare, Sparkles, Workflow } from "lucide-react";
+import { Bot, Brain, Flame, Image as ImageIcon, Layers, MessageSquare, ScanSearch, Sparkles, Workflow } from "lucide-react";
+import { PromptXRay } from "./prompt-xray";
 import { NextTokenSim } from "./next-token-sim";
 import { TokenizerSim } from "./tokenizer-sim";
 import { TemperatureSim } from "./temperature-sim";
@@ -14,6 +15,7 @@ import { Pybot } from "@/components/pybot";
 import { cn } from "@/lib/utils";
 
 export type AiLabId =
+  | "prompt-xray"
   | "next-token"
   | "tokenizer"
   | "temperature"
@@ -38,6 +40,8 @@ export function aiLabForLesson(lessonId: string): AiLabId | null {
 
 export function AiLabScene({ id }: { id: AiLabId }) {
   switch (id) {
+    case "prompt-xray":
+      return <PromptXRay />;
     case "next-token":
       return <NextTokenSim />;
     case "tokenizer":
@@ -58,6 +62,7 @@ export function AiLabScene({ id }: { id: AiLabId }) {
 }
 
 const LAB_TABS: { id: AiLabId; label: string; icon: typeof Sparkles; summary: string }[] = [
+  { id: "prompt-xray", label: "Rayos X", icon: ScanSearch, summary: "Escribe cualquier prompt y analízalo en vivo con puntaje, privacidad y mejora en 1 clic." },
   { id: "next-token", label: "Probabilidad", icon: Sparkles, summary: "Mira cómo un LLM predice la siguiente palabra paso a paso." },
   { id: "tokenizer", label: "Tokens", icon: Layers, summary: "Escribe una frase y ve cómo se parte en piezas." },
   { id: "temperature", label: "Temperatura", icon: Flame, summary: "Mueve el control para pasar de respuestas exactas a creativas." },
@@ -69,7 +74,7 @@ const LAB_TABS: { id: AiLabId; label: string; icon: typeof Sparkles; summary: st
 ];
 
 export function AiPlayground() {
-  const [active, setActive] = useState<AiLabId>("next-token");
+  const [active, setActive] = useState<AiLabId>("prompt-xray");
   const tab = LAB_TABS.find((t) => t.id === active) ?? LAB_TABS[0];
 
   return (

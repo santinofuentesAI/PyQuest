@@ -331,7 +331,30 @@ export function LessonPlayer({
         {practice && !review && <span className="text-xs font-bold text-emerald-600">PRÁCTICA</span>}
         {review && <span className="text-xs font-bold text-amber-600">REPASO</span>}
       </header>
-      <div className="flex shrink-0 items-center justify-between gap-2 border-b px-4 pb-3"><p className="text-xs font-bold text-muted-foreground">{ctx?.unit.title ?? lesson.title}</p><span className="inline-flex items-center gap-1 rounded-full bg-primary/10 px-2.5 py-1 text-[10px] font-extrabold text-primary">{combo >= 2 ? <><Flame className="size-3 text-orange-500" />{combo} seguidos</> : `Reto ${i + 1} de ${total}`}</span></div>
+      <div className="flex shrink-0 items-center justify-between gap-2 border-b px-4 pb-3">
+        <p className="text-xs font-bold text-muted-foreground">{ctx?.unit.title ?? lesson.title}</p>
+        <motion.span
+          key={combo >= 2 ? `combo-${combo}` : `step-${i}`}
+          initial={reduceMotion ? false : { scale: combo >= 2 ? 0.8 : 0.96, opacity: 0.7 }}
+          animate={{ scale: 1, opacity: 1 }}
+          transition={{ type: "spring", stiffness: 420, damping: 22 }}
+          className={cn(
+            "inline-flex items-center gap-1 rounded-full px-2.5 py-1 text-[10px] font-extrabold",
+            combo >= 2
+              ? "bg-orange-500/15 text-orange-600 dark:text-orange-300"
+              : "bg-primary/10 text-primary"
+          )}
+        >
+          {combo >= 2 ? (
+            <>
+              <Flame className="size-3 text-orange-500" />
+              {combo >= 4 ? `¡Imparable x${combo}!` : `Racha x${combo}`}
+            </>
+          ) : (
+            `Reto ${i + 1} de ${total}`
+          )}
+        </motion.span>
+      </div>
 
       {heartsEmpty && (
         <div className="mx-4 shrink-0 rounded-2xl border border-rose-200 bg-rose-50 p-4 text-center dark:border-rose-900 dark:bg-rose-950/50">
@@ -359,11 +382,21 @@ export function LessonPlayer({
           heartsEmpty && "opacity-40"
         )}
       >
-        <div key={exercise.id + "-guide"} className="quest-enter mb-4 flex items-center gap-3"><Pybot size="sm" mood={busy ? "thinking" : "encourage"} /><div><p className="quest-kicker">{exerciseGuide(exercise).label}</p><p className="mt-1 text-xs leading-relaxed text-muted-foreground">{i > 0 && i === Math.floor(total / 2) ? "¡Ya vas por la mitad! " : ""}{exerciseGuide(exercise).tip}</p></div></div>
+        <div key={exercise.id + "-guide"} className="quest-enter mb-4 flex items-center gap-3"><Pybot size="sm" mood={busy ? "thinking" : combo >= 2 ? "happy" : "encourage"} /><div><p className="quest-kicker">{exerciseGuide(exercise).label}</p><p className="mt-1 text-xs leading-relaxed text-muted-foreground">{i > 0 && i === Math.floor(total / 2) ? "¡Ya vas por la mitad! " : ""}{exerciseGuide(exercise).tip}</p></div></div>
         {(exercise.type === "code" || exercise.type === "data") ? <PythonStatus className="mb-3" /> : null}
-        <fieldset ref={challenge} tabIndex={-1} aria-label={`Reto ${i + 1}`} disabled={busy || Boolean(feedback) || heartsEmpty} className="quest-exercise min-w-0 rounded-3xl border bg-card p-4 outline-none sm:p-5">
+        <motion.fieldset
+          key={exercise.id}
+          ref={challenge}
+          tabIndex={-1}
+          aria-label={`Reto ${i + 1}`}
+          disabled={busy || Boolean(feedback) || heartsEmpty}
+          initial={reduceMotion ? false : { opacity: 0, y: 10 }}
+          animate={{ opacity: 1, y: 0 }}
+          transition={{ duration: 0.2, ease: [0.23, 1, 0.32, 1] }}
+          className="quest-exercise min-w-0 rounded-3xl border bg-card p-4 outline-none sm:p-5"
+        >
           <ExerciseView key={exercise.id} exercise={exercise} onSubmit={submit} />
-        </fieldset>
+        </motion.fieldset>
         <div className="mt-3 flex flex-wrap items-center justify-between gap-3">
           <Hint key={`${exercise.id}-hint`} text={exercise.hint} />
         </div>

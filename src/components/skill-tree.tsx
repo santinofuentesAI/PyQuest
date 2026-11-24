@@ -10,6 +10,7 @@ import { continueLessonId, continueUnitId, isUnitUnlocked, useProgress } from "@
 import { decayStrength } from "@/lib/gamification";
 import { cn } from "@/lib/utils";
 import { Pybot } from "@/components/pybot";
+import { DailySpark } from "@/components/daily-spark";
 import { UnitIcon } from "@/components/unit-icon";
 import { buttonVariants } from "@/components/ui/button";
 
@@ -66,6 +67,8 @@ export function SkillTree({ highlight }: { highlight?: string }) {
           </Link>
         </div>
       </div>
+
+      <DailySpark aiMode={isAiCourse(courseId)} />
 
       <button
         ref={routeToggle}
