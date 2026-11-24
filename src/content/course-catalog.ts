@@ -79,6 +79,27 @@ export const COURSE_CATALOG: CourseCatalogEntry[] = [
   },
 ];
 
+export const UNIVERSITY_ENTRY: CourseCatalogEntry = {
+  id: "universidad",
+  title: "Modo Universidad",
+  kicker: "Demo institucional",
+  tagline: "Módulos adaptados a tu universidad para cursos de TI y Programación.",
+  description:
+    "Vista previa del programa universitario de PyQuest para facultades de TI y Programación con seguimiento por curso.",
+  audience: "Estudiantes que llegan desde una universidad o instituto.",
+  includes: [
+    "Módulo 1 (Demo bloqueada)",
+    "Módulo 2 (Demo bloqueada)",
+    "Rutas específicas para TI y Programación",
+  ],
+  comingSoon: "Activación por convenio universitario y código de cátedra.",
+  freeUnitCount: 0,
+  priceUsd: 0,
+  accent: "#4f46e5",
+  icon: "graduation",
+};
+
 export function getCourseEntry(id: CourseId) {
-  return COURSE_CATALOG.find((c) => c.id === id)!;
+  if (id === "universidad") return UNIVERSITY_ENTRY;
+  return COURSE_CATALOG.find((c) => c.id === id) ?? COURSE_CATALOG[0];
 }

@@ -17,23 +17,29 @@ import {
   Dumbbell,
   Flame,
   FlaskConical,
+  GraduationCap,
   Laptop,
   Map,
   Play,
+  Server,
   SlidersHorizontal,
   Sparkles,
   Sprout,
   Star,
   Table2,
+  Terminal,
   Zap,
 } from "lucide-react";
 import { Pybot } from "@/components/pybot";
 import { Button, buttonVariants } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import { continueLessonId, useProgress } from "@/lib/progress-store";
 import { isAiCourse } from "@/lib/courses";
 import { levelFromXp } from "@/lib/gamification";
 import { cn } from "@/lib/utils";
-import type { CourseId } from "@/lib/types";
+import type { CourseId, UniversityTrack } from "@/lib/types";
+
+const UNIVERSITY_PRESETS = ["UCR", "TEC", "UNA", "ULACIT", "UNAM", "Tec de Monterrey"];
 
 const AI_TOUR = [
   { icon: Map, title: "Aprender", text: "Clases cortas con conceptos interactivos y simuladores de IA." },
@@ -65,9 +71,11 @@ export function WelcomeFlow() {
   const router = useRouter();
   const reduceMotion = useReducedMotion();
   const progress = useProgress();
-  const [step, setStep] = useState<1 | 2 | 3>(1);
+  const [step, setStep] = useState<1 | 2 | 3 | "university">(1);
   const [courseId, setCourseId] = useState<CourseId>("agentes-ia");
   const [level, setLevel] = useState<"zero" | "some">("zero");
+  const [uniName, setUniName] = useState("");
+  const [uniTrack, setUniTrack] = useState<UniversityTrack>("programacion");
   const [tick, setTick] = useState(0);
 
   useEffect(() => {
@@ -118,6 +126,8 @@ export function WelcomeFlow() {
         transition: { duration: 0.24, ease: [0.23, 1, 0.32, 1] as const },
       };
 
+  const numericStep = step === "university" ? 2 : step;
+
   return (
     <div className="relative mx-auto flex min-h-[calc(100dvh-8.5rem)] max-w-3xl flex-col justify-center overflow-x-clip px-4 py-6 pb-24 sm:px-6">
       {/* Ambient motion-graphics backdrop */}
@@ -135,7 +145,7 @@ export function WelcomeFlow() {
       />
 
       <div className="mb-6 flex items-center gap-3">
-        {step > 1 ? (
+        {step !== 1 ? (
           <button
             type="button"
             onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
@@ -160,13 +170,15 @@ export function WelcomeFlow() {
               <motion.div
                 className="h-full rounded-full bg-primary"
                 initial={false}
-                animate={{ width: n <= step ? "100%" : "0%" }}
+                animate={{ width: n <= numericStep ? "100%" : "0%" }}
                 transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
               />
             </div>
           ))}
         </div>
-        <span className="shrink-0 text-xs font-extrabold tabular-nums text-muted-foreground">{step}/3</span>
+        <span className="shrink-0 text-xs font-extrabold tabular-nums text-muted-foreground">
+          {step === "university" ? "2/2" : `${numericStep}/3`}
+        </span>
       </div>
 
       <AnimatePresence mode="wait">
@@ -361,24 +373,159 @@ export function WelcomeFlow() {
               initial={reduceMotion ? false : { opacity: 0, y: 8 }}
               animate={{ opacity: 1, y: 0 }}
               transition={{ delay: 0.26, duration: 0.2 }}
-              className="pt-1"
+              className="space-y-2.5 pt-1"
             >
               <button
                 type="button"
                 onClick={() => chooseCourse("python-datos")}
-                className="flex w-full items-center justify-between gap-3 rounded-2xl border bg-card/85 px-4 py-3.5 text-left text-sm transition hover:border-primary/45 hover:bg-card active:scale-[0.99]"
+                className="flex w-full items-center justify-between gap-3 rounded-2xl border bg-card/90 px-4 py-3.5 text-left text-sm transition hover:border-teal-500/50 hover:bg-card active:scale-[0.99]"
               >
-                <span className="flex items-center gap-3 font-semibold text-foreground/85">
-                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
-                    <Table2 className="size-4" />
+                <span className="flex items-center gap-3 font-semibold text-foreground/90">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-teal-600/12 text-teal-700 dark:text-teal-300">
+                    <Table2 className="size-5" />
                   </span>
                   <span>
-                    ¿Prefieres datos? También tengo ruta de <strong>Análisis de datos con Python</strong>
+                    <strong className="block text-sm font-extrabold">Análisis de datos con Python</strong>
+                    <span className="text-xs text-muted-foreground">Tablas, limpieza de datos, CSV y gráficos</span>
                   </span>
                 </span>
-                <ArrowRight className="size-4 shrink-0 text-primary" />
+                <ArrowRight className="size-4 shrink-0 text-teal-600" />
+              </button>
+
+              <button
+                type="button"
+                onClick={() => setStep("university")}
+                className="flex w-full items-center justify-between gap-3 rounded-2xl border-2 border-indigo-500/30 bg-indigo-500/[0.04] px-4 py-3.5 text-left text-sm transition hover:border-indigo-500/65 hover:bg-indigo-500/[0.08] active:scale-[0.99]"
+              >
+                <span className="flex items-center gap-3 font-semibold text-foreground/90">
+                  <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600 text-white">
+                    <GraduationCap className="size-5" />
+                  </span>
+                  <span>
+                    <strong className="block text-sm font-extrabold">¿Vienes de una universidad? · Modo Universidad</strong>
+                    <span className="text-xs text-muted-foreground">Elige tu universidad y tu curso (TI o Programación)</span>
+                  </span>
+                </span>
+                <ArrowRight className="size-4 shrink-0 text-indigo-600" />
               </button>
             </motion.div>
+          </motion.section>
+        )}
+
+        {step === "university" && (
+          <motion.section key="step-university" {...motionProps} className="space-y-5">
+            <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
+              <Pybot size="sm" mood="thinking" className="shrink-0" />
+              <div className="rounded-3xl border bg-card px-5 py-4 shadow-xs">
+                <span className="inline-flex items-center gap-1.5 rounded-full bg-indigo-500/12 px-2.5 py-0.5 text-xs font-extrabold text-indigo-700 dark:text-indigo-300">
+                  <GraduationCap className="size-3.5" />
+                  Modo Universidad · Demo
+                </span>
+                <h1 className="font-heading mt-1.5 text-2xl font-extrabold tracking-tight sm:text-3xl">
+                  ¿De qué universidad vienes y qué curso llevas?
+                </h1>
+                <p className="mt-1 text-sm text-muted-foreground">
+                  Preparamos tu vista universitaria. Si entraste por accidente, toca la flecha atrás o cambia de curso arriba cuando quieras.
+                </p>
+              </div>
+            </div>
+
+            <div className="rounded-3xl border bg-card p-5 space-y-4">
+              <div>
+                <label htmlFor="welcome-uni-input" className="text-sm font-extrabold">
+                  1. ¿Cuál es tu universidad?
+                </label>
+                <div className="mt-2 flex flex-wrap gap-2">
+                  {UNIVERSITY_PRESETS.map((u) => (
+                    <button
+                      key={u}
+                      type="button"
+                      onClick={() => setUniName(u)}
+                      className={cn(
+                        "rounded-full border px-3.5 py-1.5 text-xs font-bold transition",
+                        uniName === u
+                          ? "border-indigo-600 bg-indigo-600 text-white"
+                          : "bg-background text-muted-foreground hover:border-indigo-500/40"
+                      )}
+                    >
+                      {u}
+                    </button>
+                  ))}
+                </div>
+                <Input
+                  id="welcome-uni-input"
+                  value={uniName}
+                  onChange={(e) => setUniName(e.target.value)}
+                  placeholder="O escribe el nombre de tu universidad…"
+                  className="mt-3 h-11 rounded-xl text-sm"
+                />
+              </div>
+
+              <div>
+                <p className="text-sm font-extrabold">2. ¿Qué curso estás cursando?</p>
+                <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
+                  <button
+                    type="button"
+                    aria-pressed={uniTrack === "ti"}
+                    onClick={() => setUniTrack("ti")}
+                    className={cn(
+                      "flex items-start gap-3 rounded-2xl border-2 p-4 text-left transition",
+                      uniTrack === "ti"
+                        ? "border-indigo-600 bg-indigo-500/8 shadow-xs"
+                        : "border-border bg-background hover:border-indigo-500/40"
+                    )}
+                  >
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600/15 text-indigo-600 dark:text-indigo-300">
+                      <Server className="size-5" />
+                    </span>
+                    <div>
+                      <p className="text-base font-extrabold">TI</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                        Tecnologías de la Información, redes, automatización y soporte con IA.
+                      </p>
+                    </div>
+                  </button>
+
+                  <button
+                    type="button"
+                    aria-pressed={uniTrack === "programacion"}
+                    onClick={() => setUniTrack("programacion")}
+                    className={cn(
+                      "flex items-start gap-3 rounded-2xl border-2 p-4 text-left transition",
+                      uniTrack === "programacion"
+                        ? "border-indigo-600 bg-indigo-500/8 shadow-xs"
+                        : "border-border bg-background hover:border-indigo-500/40"
+                    )}
+                  >
+                    <span className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-indigo-600/15 text-indigo-600 dark:text-indigo-300">
+                      <Terminal className="size-5" />
+                    </span>
+                    <div>
+                      <p className="text-base font-extrabold">Programación</p>
+                      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">
+                        Lógica, algoritmos, estructuras de datos y laboratorios evaluados.
+                      </p>
+                    </div>
+                  </button>
+                </div>
+              </div>
+
+              <div className="pt-2">
+                <Button
+                  type="button"
+                  size="lg"
+                  className="quest-button h-12 w-full rounded-2xl text-base font-extrabold"
+                  onClick={() => {
+                    progress.setUniversity(uniName || "Mi Universidad", uniTrack);
+                    router.push("/learn");
+                  }}
+                >
+                  <GraduationCap className="size-5" />
+                  Entrar al Modo Universidad
+                  <ArrowRight className="size-4" />
+                </Button>
+              </div>
+            </div>
           </motion.section>
         )}
 

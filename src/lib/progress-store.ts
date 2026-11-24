@@ -2,7 +2,7 @@
 
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
-import type { CourseId, JobProjectProgress, LeagueId, LessonResult, PortfolioItem, UserProgress } from "./types";
+import type { CourseId, JobProjectProgress, LeagueId, LessonResult, PortfolioItem, UniversityTrack, UserProgress } from "./types";
 import { getJobProject, hintsFor, looksIncomplete, projectPayout } from "./job-projects";
 import { trimImage, trimStdout, upsertJobPortfolio } from "./portfolio";
 import {
@@ -156,6 +156,7 @@ type ProgressState = UserProgress & {
   removePortfolioItem: (id: string) => void;
   setActiveCourse: (courseId: CourseId) => void;
   completeWelcome: (courseId: CourseId, level?: "zero" | "some") => void;
+  setUniversity: (name: string, track: UniversityTrack) => void;
   resetWelcome: () => void;
   completeAiProject: (projectId: string, title: string, description: string, artifactText: string) => boolean;
   unlockCourse: (courseId: CourseId) => boolean;
@@ -602,6 +603,15 @@ export const useProgress = create<ProgressState>()(
           onboarded: true,
           placementDone: true,
         }),
+      setUniversity: (name, track) =>
+        set({
+          activeCourseId: "universidad",
+          universityName: name.trim() || "Mi Universidad",
+          universityTrack: track,
+          welcomeCompleted: true,
+          onboarded: true,
+          placementDone: true,
+        }),
       resetWelcome: () => set({ welcomeCompleted: false }),
       completeAiProject: (projectId, title, description, artifactText) => {
         const body = artifactText.trim();
@@ -697,6 +707,7 @@ export const useProgress = create<ProgressState>()(
           "removePortfolioItem",
           "setActiveCourse",
           "completeWelcome",
+          "setUniversity",
           "resetWelcome",
           "completeAiProject",
           "unlockCourse",

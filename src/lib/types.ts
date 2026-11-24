@@ -13,7 +13,8 @@ export type ExerciseType =
 
 export type Difficulty = 1 | 2 | 3 | 4 | 5;
 
-export type CourseId = "python-ia" | "python-datos" | "agentes-ia";
+export type CourseId = "python-ia" | "python-datos" | "agentes-ia" | "universidad";
+export type UniversityTrack = "ti" | "programacion";
 
 export type AiProviderId = "openai" | "deepseek" | "gemini" | "openrouter" | "lmstudio";
 
@@ -225,6 +226,9 @@ export type UserProgress = {
   welcomeCompleted?: boolean;
   /** Self-reported starting experience picked during welcome. */
   experienceLevel?: "zero" | "some";
+  /** University mode metadata (demo). */
+  universityName?: string;
+  universityTrack?: UniversityTrack;
   /** Completed interactive AI track projects. */
   aiProjectsCompleted?: string[];
   /** One-time unlocks. The first units of each course stay free. */

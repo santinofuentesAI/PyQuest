@@ -123,6 +123,8 @@ function skipExamBank(courseId: CourseId): Exercise[] {
       return DATOS_BANK;
     case "agentes-ia":
       return AGENTES_BANK;
+    case "universidad":
+      return [];
     default: {
       const neverCourse: never = courseId;
       return neverCourse;

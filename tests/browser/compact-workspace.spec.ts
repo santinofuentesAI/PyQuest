@@ -217,3 +217,18 @@ test("Profile reset wipes all local data and returns to the first-time welcome s
   expect(state.xp).toBe(0);
   expect(state.welcomeCompleted).toBe(false);
 });
+
+test("University mode onboarding shows 2 locked demo modules and top-left course switcher changes routes", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.goto("/");
+  await page.getByRole("button", { name: /¿Vienes de una universidad\?/ }).click();
+  await page.getByRole("button", { name: "TEC", exact: true }).click();
+  await page.getByRole("button", { name: /^TI/ }).click();
+  await page.getByRole("button", { name: /Entrar al Modo Universidad/ }).click();
+  await expect(page).toHaveURL(/\/learn$/);
+  await expect(page.locator("#route-heading")).toHaveText("TEC · TI");
+  await expect(page.getByText("Bloqueado · Demo")).toHaveCount(2);
+  await page.getByRole("button", { name: /Cambiar curso/ }).click();
+  await page.getByRole("button", { name: /IA desde 0/ }).click();
+  await expect(page.locator("#route-heading")).toHaveText("IA desde 0");
+});

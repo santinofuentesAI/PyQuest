@@ -7,12 +7,16 @@ export { COURSE_CATALOG, COURSE_PRICE_USD, getCourseEntry };
 export type { CourseCatalogEntry };
 
 export function normalizeCourseId(id: string | undefined | null): CourseId {
-  if (id === "python-datos" || id === "agentes-ia" || id === "python-ia") return id;
+  if (id === "python-datos" || id === "agentes-ia" || id === "python-ia" || id === "universidad") return id;
   return DEFAULT_COURSE_ID;
 }
 
 export function isAiCourse(id: string | undefined | null): boolean {
   return normalizeCourseId(id) === "agentes-ia";
+}
+
+export function isUniversityCourse(id: string | undefined | null): boolean {
+  return normalizeCourseId(id) === "universidad";
 }
 
 export type TrackProfile = {
@@ -35,6 +39,17 @@ export function trackProfile(id: string | undefined | null): TrackProfile {
       labLabel: "Taller IA",
       labHint: "Simuladores interactivos de cómo piensa una IA",
       projectsLabel: "Retos IA",
+      preloadPyodide: false,
+    };
+  }
+  if (courseId === "universidad") {
+    return {
+      mode: "python",
+      shortLabel: "Universidad",
+      learnSubtitle: "Modo Universidad · Demo",
+      labLabel: "Laboratorio",
+      labHint: "Editor libre en tu navegador",
+      projectsLabel: "Proyectos",
       preloadPyodide: false,
     };
   }

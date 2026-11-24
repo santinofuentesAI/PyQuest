@@ -41,6 +41,7 @@ export const COURSE_SECTIONS: Record<CourseId, Section[]> = {
   "python-ia": SECTIONS,
   "python-datos": withAiReads(DATOS.sections),
   "agentes-ia": withAiReads(AGENTES.sections),
+  universidad: [],
 };
 
 export const ALL_SECTIONS: Section[] = (Object.values(COURSE_SECTIONS) as Section[][]).flat();
