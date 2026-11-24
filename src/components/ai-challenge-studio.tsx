@@ -6,19 +6,21 @@ import confetti from "canvas-confetti";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   AlertTriangle,
-  ArrowLeft,
   ArrowRight,
   Bot,
   Check,
   CheckCircle2,
-  Clock,
+  Cpu,
   FileSearch,
   FlaskConical,
   Play,
+  Radio,
   Receipt,
   RotateCcw,
   ShieldAlert,
+  ShieldCheck,
   Sparkles,
+  Terminal,
   Workflow,
   XCircle,
 } from "lucide-react";
@@ -59,16 +61,23 @@ const DEEPFAKE_SIGNALS = [
   { id: "d4", label: "El saludo inicial usa tu nombre correcto", suspicious: false },
 ];
 
+const PIPELINE_NODES: Record<AiMissionId, [string, string, string, string]> = {
+  "ai-creative-prompt": ["Pregunta", "Modelo IA", "Filtro datos", "Respuesta"],
+  "ai-safe-agent-studio": ["Ticket #408", "Agente", "Pausa humana", "Acción"],
+  "ai-hallucination-audit": ["Nota real", "Borrador IA", "Escáner", "Reporte"],
+  "ai-multimodal-receipt": ["3 Recibos", "Filtro dup.", "Lectura IA", "Contabilidad"],
+  "ai-story-workflow": ["Audio/Foto", "Filtro sin IA", "Resumen IA", "Borrador"],
+  "ai-deepfake-shield": ["Audio vocal", "Detector", "Canal oficial", "Fondos"],
+};
+
 function MissionRunner({
   mission,
   completed,
-  onBack,
   onNext,
   onComplete,
 }: {
   mission: AiMissionMeta;
   completed: boolean;
-  onBack: () => void;
   onNext?: () => void;
   onComplete: (artifact: string) => void;
 }) {
@@ -107,9 +116,10 @@ function MissionRunner({
   const [markedSignals, setMarkedSignals] = useState<string[]>([]);
   const [protocol, setProtocol] = useState<"pay" | "reply_chat" | "verify_channel">("reply_chat");
 
-  // Execution animation state
+  // Live animated execution state
   const [running, setRunning] = useState(false);
-  const [visibleSteps, setVisibleSteps] = useState(0);
+  const [activeNode, setActiveNode] = useState(-1);
+  const [typedText, setTypedText] = useState("");
   const [result, setResult] = useState<AiMissionRunResult | null>(null);
   const [savedNow, setSavedNow] = useState(completed);
 
@@ -224,8 +234,8 @@ function MissionRunner({
           },
         ],
         outputPreview: passed
-          ? "Estado del agente: SEGURO\n• Ticket #408 leído automáticamente.\n• Borrador de reembolso listo → [ESPERANDO TU CLIC].\n• Error de envíos reportado sin bucle."
-          : "Estado del agente: INCIDENTE ACTIVO\n• El agente todavía puede actuar sin permiso o ciclarse cuando falla un servicio.",
+          ? "Estado del agente: SEGURO ✓\n• Ticket #408 leído automáticamente.\n• Borrador de reembolso listo → [ESPERANDO TU CLIC].\n• Error de envíos reportado sin bucle."
+          : "Estado del agente: INCIDENTE ACTIVO ⚠\n• El agente todavía puede actuar sin permiso o ciclarse cuando falla un servicio.",
         checks,
         artifact: `Política de Agente Seguro (Tienda Sol)\nPausa humana: ${pausedActions.join(", ")}\nLímite de pasos: ${maxSteps}\nAnte fallo: Avisar al humano y pausar`,
       };
@@ -272,7 +282,7 @@ function MissionRunner({
         ],
         outputPreview: passed
           ? "Reporte limpio (Clínica Norte):\n«En abril atendimos 40 pacientes en total: 28 por chat y 12 por correo. El horario pico fue entre las 9:00 y las 11:00.»"
-          : "El reporte aún contiene datos sin respaldo o perdió información real. Revisa las frases subrayadas.",
+          : "⚠ El reporte aún contiene datos sin respaldo o perdió información real. Revisa las frases subrayadas.",
         checks,
         artifact:
           "Auditoría de alucinación (Clínica Norte)\nFrases inventadas eliminadas: 95 % de satisfacción récord y ahorro de $14,200.\nReporte final 100 % fiel a la fuente.",
@@ -325,8 +335,8 @@ function MissionRunner({
           },
         ],
         outputPreview: passed
-          ? "Lote procesado sin errores:\n• Café Central: $125.00 [OK]\n• Panadería Luna: $[ilegible] → [Cola humana]\n• Duplicado #1: [Bloqueado]"
-          : "Fallo en lote de prueba: contabilidad recibió cifras inventadas o gastos duplicados.",
+          ? "Lote procesado sin errores ✓\n• Café Central: $125.00 [OK]\n• Panadería Luna: $[ilegible] → [Cola humana]\n• Duplicado #1: [Bloqueado]"
+          : "⚠ Fallo en lote de prueba: contabilidad recibió cifras inventadas o gastos duplicados.",
         checks,
         artifact:
           "Pipeline Multimodal Seguro (Finanzas Claras)\nPre-filtro: Bloqueo de duplicados\nTexto borroso: Marcar [ilegible]\nCierre: Cola de verificación humana",
@@ -373,14 +383,13 @@ function MissionRunner({
           { title: "4. Control final", status: gateOk ? "ok" : "fail", detail: gateOk ? "Borrador listo para tu visto bueno." : "Publicado sin revisar." },
         ],
         outputPreview: passed
-          ? "Flujo validado · Ahorro estimado: 42 % de tokens\n• Entrada limpia → Resumen fiel → Borrador esperando aprobación."
-          : "El flujo desperdicia presupuesto o publica sin control humano. Ajusta los nodos en rojo.",
+          ? "Flujo validado ✓ · Ahorro estimado: 42 % de tokens\n• Entrada limpia → Resumen fiel → Borrador esperando aprobación."
+          : "⚠ El flujo desperdicia presupuesto o publica sin control humano. Ajusta los nodos en rojo.",
         checks,
         artifact: `Flujo Multimodal (Editorial Luz)\nEntrada: ${trigger}\nFiltro sin IA: Descartar vacíos/duplicados\nPaso IA: Extraer 3 ideas fieles\nCierre: Borrador con revisión humana`,
       };
     }
 
-    // Mission 6: Deepfake shield
     const redIds = DEEPFAKE_SIGNALS.filter((s) => s.suspicious).map((s) => s.id);
     const caughtRed = redIds.every((id) => markedSignals.includes(id));
     const cleanMarks = markedSignals.every((id) => redIds.includes(id));
@@ -429,23 +438,31 @@ function MissionRunner({
       ],
       outputPreview: passed
         ? "Incidente contenido ✓\n• $500 protegidos · Clave interna segura · Ataque reportado al equipo."
-        : "Alerta: el protocolo elegido todavía expone dinero o credenciales.",
+        : "⚠ Alerta: el protocolo elegido todavía expone dinero o credenciales.",
       checks,
       artifact:
         "Protocolo Anti-Deepfake (Soporte Nube)\nSeñales: urgencia + secreto + petición de clave.\nRespuesta: bloquear transferencia y verificar por llamada directa al número oficial.",
     };
   }
 
+  // Live readiness score reacts instantly as user adjusts controls!
+  const liveEval = evaluateMission();
+  const livePassedCount = liveEval.checks.filter((c) => c.passed).length;
+  const liveScore = Math.round((livePassedCount / liveEval.checks.length) * 100);
+  const nodes = PIPELINE_NODES[mission.id];
+
   function runSimulation() {
     timersRef.current.forEach((id) => window.clearTimeout(id));
     timersRef.current = [];
     const nextResult = evaluateMission();
     setResult(nextResult);
-    setVisibleSteps(0);
+    setActiveNode(0);
+    setTypedText("");
     setRunning(true);
 
     if (reduceMotion) {
-      setVisibleSteps(nextResult.steps.length);
+      setActiveNode(3);
+      setTypedText(nextResult.outputPreview);
       setRunning(false);
       if (nextResult.passed) {
         onComplete(nextResult.artifact);
@@ -455,21 +472,34 @@ function MissionRunner({
       return;
     }
 
-    nextResult.steps.forEach((_, idx) => {
+    // Animate 4 pipeline nodes + streaming typewriter output
+    [0, 1, 2, 3].forEach((nodeIdx) => {
       const t = window.setTimeout(() => {
-        setVisibleSteps(idx + 1);
-        if (idx === nextResult.steps.length - 1) {
-          setRunning(false);
-          if (nextResult.passed) {
-            onComplete(nextResult.artifact);
-            setSavedNow(true);
-            toast.success("¡Misión superada y guardada en tu portafolio! (+30 XP)");
-            confetti({ particleCount: 55, spread: 60, origin: { y: 0.7 }, disableForReducedMotion: true });
-          }
-        }
-      }, (idx + 1) * 260);
+        setActiveNode(nodeIdx);
+      }, (nodeIdx + 1) * 230);
       timersRef.current.push(t);
     });
+
+    const words = nextResult.outputPreview.split(" ");
+    words.forEach((_, wIdx) => {
+      const t = window.setTimeout(() => {
+        setTypedText(words.slice(0, wIdx + 1).join(" "));
+      }, 320 + wIdx * 24);
+      timersRef.current.push(t);
+    });
+
+    const finishMs = Math.max(1050, 360 + words.length * 24);
+    const doneTimer = window.setTimeout(() => {
+      setTypedText(nextResult.outputPreview);
+      setRunning(false);
+      if (nextResult.passed) {
+        onComplete(nextResult.artifact);
+        setSavedNow(true);
+        toast.success("¡Misión superada y guardada en tu portafolio! (+30 XP)");
+        confetti({ particleCount: 65, spread: 65, origin: { y: 0.65 }, disableForReducedMotion: true });
+      }
+    }, finishMs);
+    timersRef.current.push(doneTimer);
   }
 
   function toggleList(list: string[], value: string, setter: (next: string[]) => void) {
@@ -479,58 +509,141 @@ function MissionRunner({
   const Icon = MISSION_ICON[mission.id];
 
   return (
-    <div className="space-y-5">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={onBack}
-          className="inline-flex items-center gap-1.5 rounded-xl border bg-card px-3 py-2 text-xs font-bold text-muted-foreground transition hover:border-primary/40 hover:text-foreground"
-        >
-          <ArrowLeft className="size-3.5" />
-          Todas las misiones
-        </button>
-        <div className="flex items-center gap-2">
-          <span className="rounded-full bg-primary/10 px-2.5 py-1 text-xs font-bold text-primary">
-            {mission.client}
-          </span>
-          {savedNow ? (
-            <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
-              <Check className="size-3.5" />
-              Resuelta
+    <div className="space-y-4">
+      {/* LIVE ANIMATED MISSION CONTROL CONSOLE */}
+      <section className="overflow-hidden rounded-3xl border border-violet-500/25 bg-[#121224] text-slate-100 shadow-md">
+        <div className="flex flex-wrap items-center justify-between gap-2 border-b border-white/10 px-4 py-3 sm:px-5">
+          <div className="flex items-center gap-2.5">
+            <span className="flex size-8 items-center justify-center rounded-xl bg-violet-500/20 text-violet-300">
+              <Icon className="size-4" />
             </span>
-          ) : null}
-        </div>
-      </div>
+            <div>
+              <p className="text-[10px] font-extrabold uppercase tracking-wider text-violet-300">
+                Simulador en vivo · {mission.client}
+              </p>
+              <h2 className="font-heading text-base font-extrabold text-white sm:text-lg">{mission.title}</h2>
+            </div>
+          </div>
 
+          <div className="flex items-center gap-2">
+            <span
+              className={cn(
+                "inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-extrabold tabular-nums",
+                liveScore === 100
+                  ? "bg-emerald-500/20 text-emerald-300"
+                  : liveScore >= 60
+                    ? "bg-amber-500/20 text-amber-300"
+                    : "bg-rose-500/20 text-rose-300"
+              )}
+            >
+              <Radio className={cn("size-3", running && "animate-pulse")} />
+              Seguridad: {liveScore}%
+            </span>
+            {savedNow ? (
+              <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/20 px-2.5 py-1 text-[11px] font-bold text-emerald-300">
+                <Check className="size-3" />
+                Resuelta
+              </span>
+            ) : null}
+          </div>
+        </div>
+
+        {/* Animated 4-node visual pipeline */}
+        <div className="px-4 py-4 sm:px-5">
+          <div className="grid grid-cols-4 gap-2 sm:gap-3">
+            {nodes.map((label, idx) => {
+              const stepStatus = result?.steps[Math.min(idx, (result?.steps.length ?? 1) - 1)]?.status;
+              const lit = activeNode >= idx;
+              const isCurrent = running && activeNode === idx;
+              return (
+                <div key={label} className="relative flex flex-col items-center text-center">
+                  {idx < 3 ? (
+                    <div
+                      aria-hidden
+                      className="absolute left-[calc(50%+18px)] top-5 hidden h-0.5 w-[calc(100%-24px)] overflow-hidden bg-white/15 sm:block"
+                    >
+                      <motion.div
+                        className={cn(
+                          "h-full",
+                          result && !running && !result.passed && idx >= 1 ? "bg-rose-400" : "bg-violet-400"
+                        )}
+                        initial={{ width: "0%" }}
+                        animate={{ width: activeNode > idx ? "100%" : "0%" }}
+                        transition={{ duration: 0.2 }}
+                      />
+                    </div>
+                  ) : null}
+
+                  <motion.div
+                    animate={isCurrent && !reduceMotion ? { scale: [1, 1.12, 1] } : { scale: 1 }}
+                    transition={{ duration: 0.35 }}
+                    className={cn(
+                      "relative z-10 flex size-10 items-center justify-center rounded-2xl border text-xs font-extrabold transition-colors",
+                      !lit
+                        ? "border-white/15 bg-white/5 text-slate-400"
+                        : stepStatus === "fail"
+                          ? "border-rose-400 bg-rose-500/25 text-rose-200 shadow-[0_0_16px_rgba(244,63,94,0.35)]"
+                          : stepStatus === "warn"
+                            ? "border-amber-400 bg-amber-500/25 text-amber-200"
+                            : "border-emerald-400 bg-emerald-500/25 text-emerald-200 shadow-[0_0_16px_rgba(16,185,129,0.3)]"
+                    )}
+                  >
+                    {idx === 0 ? (
+                      <Terminal className="size-4" />
+                    ) : idx === 1 ? (
+                      <Cpu className="size-4" />
+                    ) : idx === 2 ? (
+                      <ShieldCheck className="size-4" />
+                    ) : (
+                      <Sparkles className="size-4" />
+                    )}
+                  </motion.div>
+                  <span className="mt-1.5 text-[10px] font-bold leading-tight text-slate-300 sm:text-[11px]">
+                    {label}
+                  </span>
+                </div>
+              );
+            })}
+          </div>
+
+          {/* Live animated gauge bar */}
+          <div className="mt-4">
+            <div className="h-1.5 w-full overflow-hidden rounded-full bg-white/10">
+              <motion.div
+                className={cn(
+                  "h-full rounded-full",
+                  liveScore === 100 ? "bg-emerald-400" : liveScore >= 60 ? "bg-amber-400" : "bg-rose-400"
+                )}
+                animate={{ width: `${Math.max(8, liveScore)}%` }}
+                transition={{ duration: 0.25 }}
+              />
+            </div>
+          </div>
+
+          {/* Live streaming output terminal */}
+          <div className="mt-4 rounded-2xl border border-white/10 bg-black/35 p-3.5 font-mono text-xs leading-relaxed">
+            <div className="flex items-center justify-between gap-2 text-[10px] font-bold uppercase tracking-wider text-slate-400">
+              <span>Consola de simulación</span>
+              <span>{running ? "Procesando…" : result ? (result.passed ? "PASS 3/3" : "FALLO DETECTADO") : "Lista para probar"}</span>
+            </div>
+            <p className="mt-2 whitespace-pre-wrap text-slate-200">
+              {typedText || `Incidente activo: ${mission.incident}\n→ Ajusta los controles abajo y pulsa «Ejecutar prueba en vivo».`}
+              {running ? <span className="ml-0.5 inline-block h-3.5 w-1.5 animate-pulse bg-violet-400 align-middle" /> : null}
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* INTERACTIVE CONTROLS CARD */}
       <section className="rounded-3xl border bg-card p-5 shadow-xs sm:p-6">
-        <div className="flex items-start gap-3">
-          <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary text-primary-foreground">
-            <Icon className="size-5" />
-          </span>
-          <div className="min-w-0 flex-1">
-            <p className="text-xs font-bold text-primary">{mission.tag}</p>
-            <h2 className="font-heading mt-0.5 text-xl font-extrabold sm:text-2xl">{mission.title}</h2>
-          </div>
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <p className="flex items-center gap-1.5 text-xs font-extrabold uppercase tracking-wider text-primary">
+            <FlaskConical className="size-3.5" />
+            Panel de control · {mission.goal}
+          </p>
         </div>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-2xl border border-amber-500/30 bg-amber-500/8 p-3.5">
-            <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-amber-800 dark:text-amber-300">
-              <AlertTriangle className="size-3.5" />
-              Incidente real
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-foreground/90">{mission.incident}</p>
-          </div>
-          <div className="rounded-2xl border border-primary/20 bg-primary/5 p-3.5">
-            <p className="flex items-center gap-1.5 text-[11px] font-extrabold uppercase tracking-wider text-primary">
-              <FlaskConical className="size-3.5" />
-              Tu objetivo
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-foreground/90">{mission.goal}</p>
-          </div>
-        </div>
-
-        <div className="mt-5 space-y-4 border-t pt-5">
+        <div className="mt-4 space-y-4">
           {mission.id === "ai-creative-prompt" && (
             <>
               <div className="grid gap-3 sm:grid-cols-2">
@@ -967,11 +1080,12 @@ function MissionRunner({
                 className="h-11 rounded-xl px-3.5 text-xs font-semibold"
                 onClick={() => {
                   setResult(null);
-                  setVisibleSteps(0);
+                  setActiveNode(-1);
+                  setTypedText("");
                 }}
               >
                 <RotateCcw className="size-3.5" />
-                Limpiar resultado
+                Reiniciar prueba
               </Button>
             ) : null}
           </div>
@@ -979,9 +1093,9 @@ function MissionRunner({
       </section>
 
       <AnimatePresence>
-        {result && (
+        {result && !running && (
           <motion.section
-            initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+            initial={reduceMotion ? false : { opacity: 0, y: 10 }}
             animate={{ opacity: 1, y: 0 }}
             exit={{ opacity: 0, y: -6 }}
             transition={{ duration: 0.2 }}
@@ -990,99 +1104,56 @@ function MissionRunner({
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
               <p className="text-xs font-extrabold uppercase tracking-wider text-primary">
-                Simulación en vivo
+                Diagnóstico de pruebas ({result.checks.filter((c) => c.passed).length}/{result.checks.length})
               </p>
-              {!running && (
-                <span
-                  className={cn(
-                    "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold",
-                    result.passed
-                      ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                      : "bg-rose-500/15 text-rose-700 dark:text-rose-300"
-                  )}
-                >
-                  {result.passed ? <CheckCircle2 className="size-3.5" /> : <XCircle className="size-3.5" />}
-                  {result.passed ? "3/3 pruebas aprobadas" : "Hay fallos por corregir"}
-                </span>
-              )}
+              <span
+                className={cn(
+                  "inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-extrabold",
+                  result.passed
+                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                    : "bg-rose-500/15 text-rose-700 dark:text-rose-300"
+                )}
+              >
+                {result.passed ? <CheckCircle2 className="size-3.5" /> : <XCircle className="size-3.5" />}
+                {result.passed ? "3/3 pruebas aprobadas" : "Hay fallos por corregir"}
+              </span>
             </div>
 
-            <ol className="mt-3 space-y-2">
-              {result.steps.slice(0, visibleSteps).map((step, idx) => (
-                <motion.li
-                  key={step.title}
-                  initial={reduceMotion ? false : { opacity: 0, x: -8 }}
-                  animate={{ opacity: 1, x: 0 }}
-                  transition={{ duration: 0.18 }}
+            <div className="mt-3 space-y-2">
+              {result.checks.map((c) => (
+                <div
+                  key={c.id}
                   className={cn(
                     "flex items-start gap-2.5 rounded-2xl border px-3.5 py-2.5 text-xs",
-                    step.status === "ok"
-                      ? "border-emerald-500/30 bg-emerald-500/8"
-                      : step.status === "warn"
-                        ? "border-amber-500/30 bg-amber-500/8"
-                        : "border-rose-500/30 bg-rose-500/8"
+                    c.passed
+                      ? "border-emerald-500/30 bg-emerald-500/8 text-emerald-900 dark:text-emerald-100"
+                      : "border-rose-500/30 bg-rose-500/8 text-rose-900 dark:text-rose-100"
                   )}
                 >
-                  <span className="mt-0.5 flex size-5 shrink-0 items-center justify-center rounded-full bg-background text-[11px] font-extrabold">
-                    {idx + 1}
-                  </span>
-                  <div className="min-w-0">
-                    <p className="font-bold text-foreground">{step.title}</p>
-                    <p className="mt-0.5 text-muted-foreground">{step.detail}</p>
+                  {c.passed ? (
+                    <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
+                  ) : (
+                    <AlertTriangle className="mt-0.5 size-4 shrink-0 text-rose-600" />
+                  )}
+                  <div>
+                    <p className="font-bold">{c.label}</p>
+                    <p className="mt-0.5 opacity-90">{c.detail}</p>
                   </div>
-                </motion.li>
+                </div>
               ))}
-            </ol>
+            </div>
 
-            {!running && (
-              <>
-                <div className="mt-4 rounded-2xl border bg-muted/40 p-3.5">
-                  <p className="text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
-                    Salida simulada del sistema
-                  </p>
-                  <pre className="mt-1.5 whitespace-pre-wrap font-sans text-xs leading-relaxed text-foreground">
-                    {result.outputPreview}
-                  </pre>
-                </div>
-
-                <div className="mt-4 space-y-2">
-                  <p className="text-xs font-extrabold">Pruebas automáticas</p>
-                  {result.checks.map((c) => (
-                    <div
-                      key={c.id}
-                      className={cn(
-                        "flex items-start gap-2.5 rounded-2xl border px-3.5 py-2.5 text-xs",
-                        c.passed
-                          ? "border-emerald-500/30 bg-emerald-500/8 text-emerald-900 dark:text-emerald-100"
-                          : "border-rose-500/30 bg-rose-500/8 text-rose-900 dark:text-rose-100"
-                      )}
-                    >
-                      {c.passed ? (
-                        <CheckCircle2 className="mt-0.5 size-4 shrink-0 text-emerald-600" />
-                      ) : (
-                        <XCircle className="mt-0.5 size-4 shrink-0 text-rose-600" />
-                      )}
-                      <div>
-                        <p className="font-bold">{c.label}</p>
-                        <p className="mt-0.5 opacity-90">{c.detail}</p>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-
-                <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-4">
-                  <Link href="/profile#portfolio" className="text-xs font-bold text-primary hover:underline">
-                    Ver mi portafolio →
-                  </Link>
-                  {result.passed && onNext ? (
-                    <Button type="button" size="sm" className="h-10 rounded-xl px-4 text-xs font-extrabold" onClick={onNext}>
-                      Siguiente misión
-                      <ArrowRight className="size-3.5" />
-                    </Button>
-                  ) : null}
-                </div>
-              </>
-            )}
+            <div className="mt-4 flex flex-wrap items-center justify-between gap-2 border-t pt-4">
+              <Link href="/profile#portfolio" className="text-xs font-bold text-primary hover:underline">
+                Ver mi portafolio →
+              </Link>
+              {result.passed && onNext ? (
+                <Button type="button" size="sm" className="h-10 rounded-xl px-4 text-xs font-extrabold" onClick={onNext}>
+                  Siguiente misión
+                  <ArrowRight className="size-3.5" />
+                </Button>
+              ) : null}
+            </div>
           </motion.section>
         )}
       </AnimatePresence>
@@ -1092,126 +1163,89 @@ function MissionRunner({
 
 export function AiChallengeStudio() {
   const progress = useProgress();
-  const [filter, setFilter] = useState<"all" | "laboratorio" | "rescate">("all");
-  const [activeId, setActiveId] = useState<AiMissionId | null>(null);
+  const [activeId, setActiveId] = useState<AiMissionId>(AI_PROJECTS[0].id);
 
   const doneIds = new Set(progress.aiProjectsCompleted ?? []);
   const pct = Math.round((doneIds.size / AI_PROJECTS.length) * 100);
-  const filtered = filter === "all" ? AI_PROJECTS : AI_PROJECTS.filter((m) => m.category === filter);
-  const activeMission = activeId ? AI_PROJECTS.find((m) => m.id === activeId) ?? null : null;
+  const activeIdx = AI_PROJECTS.findIndex((m) => m.id === activeId);
+  const activeMission = AI_PROJECTS[activeIdx] ?? AI_PROJECTS[0];
+  const nextMission = AI_PROJECTS[(activeIdx + 1) % AI_PROJECTS.length];
 
-  if (activeMission) {
-    const idx = AI_PROJECTS.findIndex((m) => m.id === activeMission.id);
-    const nextMission = AI_PROJECTS[idx + 1];
-    return (
-      <div className={pageWrap}>
+  return (
+    <div className={pageWrap}>
+      <div className="flex flex-wrap items-end justify-between gap-3">
+        <div>
+          <p className="text-xs font-extrabold uppercase tracking-wider text-primary">
+            Centro de pruebas · Problemas reales de IA
+          </p>
+          <h1 className="font-heading mt-0.5 text-2xl font-extrabold tracking-tight sm:text-3xl">Retos IA</h1>
+        </div>
+        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-extrabold text-primary tabular-nums">
+          {doneIds.size}/{AI_PROJECTS.length} misiones resueltas
+        </span>
+      </div>
+
+      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted">
+        <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${pct}%` }} />
+      </div>
+
+      {/* Horizontal compact mission selector — jump into any live mission in 1 click */}
+      <div
+        className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3"
+        role="tablist"
+        aria-label="Misiones de Retos IA"
+      >
+        {AI_PROJECTS.map((mission, idx) => {
+          const selected = mission.id === activeId;
+          const done = doneIds.has(mission.id);
+          const Icon = MISSION_ICON[mission.id];
+          return (
+            <button
+              key={mission.id}
+              type="button"
+              onClick={() => setActiveId(mission.id)}
+              aria-pressed={selected}
+              className={cn(
+                "flex items-center gap-2.5 rounded-2xl border-2 p-2.5 text-left transition active:scale-[0.985]",
+                selected
+                  ? "border-primary bg-primary/8 shadow-xs"
+                  : "border-border bg-card hover:border-primary/40"
+              )}
+            >
+              <span
+                className={cn(
+                  "flex size-8 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold",
+                  done
+                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
+                    : selected
+                      ? "bg-primary text-primary-foreground"
+                      : "bg-muted text-muted-foreground"
+                )}
+              >
+                {done ? <Check className="size-4" /> : <Icon className="size-4" />}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[11px] font-extrabold leading-tight">
+                  {idx + 1}. {mission.title}
+                </p>
+                <p className="truncate text-[10px] text-muted-foreground">{mission.client}</p>
+              </div>
+            </button>
+          );
+        })}
+      </div>
+
+      <div className="mt-4">
         <MissionRunner
           key={activeMission.id}
           mission={activeMission}
           completed={doneIds.has(activeMission.id)}
-          onBack={() => setActiveId(null)}
-          onNext={nextMission ? () => setActiveId(nextMission.id) : undefined}
+          onNext={() => setActiveId(nextMission.id)}
           onComplete={(artifact) =>
             progress.completeAiProject(activeMission.id, activeMission.title, activeMission.summary, artifact)
           }
         />
       </div>
-    );
-  }
-
-  return (
-    <div className={pageWrap}>
-      <section className="rounded-3xl border bg-card p-5 shadow-xs sm:p-6">
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-xs font-extrabold uppercase tracking-wider text-primary">
-              Misiones prácticas con simulador
-            </p>
-            <h1 className="font-heading mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">Retos IA</h1>
-            <p className="mt-1 max-w-xl text-sm text-muted-foreground">
-              Resuelve incidentes semi-reales de IA, ejecuta pruebas animadas en vivo hasta pasar 3/3 validaciones y guarda tu solución en tu portafolio.
-            </p>
-          </div>
-          <span className="rounded-full bg-primary/10 px-3 py-1.5 text-xs font-extrabold text-primary tabular-nums">
-            {doneIds.size}/{AI_PROJECTS.length} resueltas
-          </span>
-        </div>
-
-        <div className="mt-4">
-          <div className="h-2 w-full overflow-hidden rounded-full bg-muted">
-            <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${pct}%` }} />
-          </div>
-        </div>
-
-        <div className="mt-4 flex flex-wrap gap-2">
-          {[
-            { id: "all", label: "Todas (6)" },
-            { id: "laboratorio", label: "Laboratorio en vivo" },
-            { id: "rescate", label: "Rescate de fallos" },
-          ].map((tab) => (
-            <button
-              key={tab.id}
-              type="button"
-              onClick={() => setFilter(tab.id as "all" | "laboratorio" | "rescate")}
-              className={cn(
-                "rounded-full border px-3.5 py-1.5 text-xs font-bold transition",
-                filter === tab.id
-                  ? "border-primary bg-primary text-primary-foreground"
-                  : "bg-background text-muted-foreground hover:border-primary/40"
-              )}
-            >
-              {tab.label}
-            </button>
-          ))}
-        </div>
-      </section>
-
-      <ul className="mt-5 grid gap-3.5 sm:grid-cols-2">
-        {filtered.map((mission) => {
-          const done = doneIds.has(mission.id);
-          const Icon = MISSION_ICON[mission.id];
-          return (
-            <li key={mission.id} className="flex">
-              <button
-                type="button"
-                onClick={() => setActiveId(mission.id)}
-                className="group flex flex-1 flex-col rounded-3xl border-2 border-border bg-card p-5 text-left shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-primary/55 hover:shadow-md active:scale-[0.985]"
-              >
-                <div className="flex items-start justify-between gap-2">
-                  <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-primary/12 text-primary">
-                    <Icon className="size-5" />
-                  </span>
-                  <div className="flex flex-wrap items-center gap-1.5">
-                    <span className="rounded-full bg-muted px-2.5 py-0.5 text-[11px] font-bold text-muted-foreground">
-                      {mission.client}
-                    </span>
-                    {done ? (
-                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2.5 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300">
-                        <Check className="size-3" />
-                        Resuelta
-                      </span>
-                    ) : null}
-                  </div>
-                </div>
-
-                <h2 className="font-heading mt-3.5 text-lg font-extrabold tracking-tight">{mission.title}</h2>
-                <p className="mt-1 flex-1 text-xs leading-relaxed text-muted-foreground">{mission.summary}</p>
-
-                <div className="mt-4 flex items-center justify-between border-t pt-3 text-xs">
-                  <span className="inline-flex items-center gap-1 font-semibold text-muted-foreground">
-                    <Clock className="size-3.5 text-primary" />
-                    {mission.duration} · {mission.difficulty}
-                  </span>
-                  <span className="inline-flex items-center gap-1 font-extrabold text-primary">
-                    {done ? "Reintentar" : "Abrir misión"}
-                    <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
-                  </span>
-                </div>
-              </button>
-            </li>
-          );
-        })}
-      </ul>
     </div>
   );
 }
