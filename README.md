@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/assets/pyquest-hero.jpg" alt="PyQuest — Aprende Python e IA practicando" width="100%" />
+<img src="docs/assets/pyquest-hero.jpg" alt="PyQuest — Aprende IA desde 0 o Python desde 0" width="100%" />
 
 <br />
 
@@ -22,7 +22,7 @@ Clases interactivas de 5 minutos, sin instalar nada y pensadas para que cualquie
 ## ¿Cómo funciona PyQuest?
 
 <div align="center">
-  <img src="docs/assets/pyquest-how-it-works.jpg" alt="¿Cómo funciona PyQuest? 1. Elige tu camino (Python o IA) 2. Aprende jugando 3. Crea proyectos" width="100%" />
+  <img src="docs/assets/pyquest-how-it-works.jpg" alt="¿Cómo funciona PyQuest? 1. Elige tu ruta 2. Aprende jugando 3. Crea proyectos" width="100%" />
 </div>
 
 <br />

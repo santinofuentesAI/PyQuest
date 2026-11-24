@@ -1,8 +1,9 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
+import confetti from "canvas-confetti";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import {
   ArrowLeft,
@@ -35,10 +36,10 @@ import { cn } from "@/lib/utils";
 import type { CourseId } from "@/lib/types";
 
 const AI_TOUR = [
-  { icon: Map, title: "Aprender", text: "Clases cortas con simuladores animados de cómo funciona una IA." },
+  { icon: Map, title: "Aprender", text: "Clases cortas con conceptos interactivos y simuladores de IA." },
   { icon: Dumbbell, title: "Práctica", text: "Repasa prompts, tokens y detección de alucinaciones sin vidas." },
-  { icon: BriefcaseBusiness, title: "Retos IA", text: "Casos prácticos y constructores creativos para tu portafolio." },
-  { icon: FlaskConical, title: "Taller IA", text: "Juega libremente con temperatura, tokens, memoria y agentes." },
+  { icon: BriefcaseBusiness, title: "Retos IA", text: "Encargos tipo oficina con intro animada y pruebas 3/3." },
+  { icon: FlaskConical, title: "Taller IA", text: "Rayos X de tu Prompt, temperatura, tokens, memoria y agentes." },
 ];
 
 const PYTHON_TOUR = [
@@ -48,6 +49,18 @@ const PYTHON_TOUR = [
   { icon: FlaskConical, title: "Laboratorio", text: "Editor libre de Python con NumPy, Pandas y gráficos." },
 ];
 
+const AI_LIVE_SAMPLES = [
+  { prompt: "“El cielo es...”", top: "azul", pct: 78, alt: "gris 14%" },
+  { prompt: "“Un buen prompt define...”", top: "rol", pct: 84, alt: "formato 11%" },
+  { prompt: "“Si falta un dato real...”", top: "avisar", pct: 91, alt: "verificar 6%" },
+];
+
+const PY_LIVE_SAMPLES = [
+  { fn: "print", arg: '"Hola mundo"', out: "Hola mundo" },
+  { fn: "print", arg: "2 + 3 * 2", out: "8" },
+  { fn: "len", arg: '"PyQuest"', out: "7" },
+];
+
 export function WelcomeFlow() {
   const router = useRouter();
   const reduceMotion = useReducedMotion();
@@ -55,9 +68,24 @@ export function WelcomeFlow() {
   const [step, setStep] = useState<1 | 2 | 3>(1);
   const [courseId, setCourseId] = useState<CourseId>("agentes-ia");
   const [level, setLevel] = useState<"zero" | "some">("zero");
+  const [tick, setTick] = useState(0);
+
+  useEffect(() => {
+    if (reduceMotion || step !== 1) return;
+    const id = window.setInterval(() => setTick((t) => (t + 1) % 3), 2400);
+    return () => window.clearInterval(id);
+  }, [reduceMotion, step]);
+
+  useEffect(() => {
+    if (step === 3 && !reduceMotion) {
+      confetti({ particleCount: 45, spread: 60, origin: { y: 0.65 }, disableForReducedMotion: true });
+    }
+  }, [step, reduceMotion]);
 
   const aiMode = isAiCourse(courseId);
   const tour = aiMode ? AI_TOUR : PYTHON_TOUR;
+  const aiSample = AI_LIVE_SAMPLES[tick];
+  const pySample = PY_LIVE_SAMPLES[tick];
   const firstLessonHref =
     courseId === "agentes-ia"
       ? "/lesson/ag1-llm"
@@ -84,17 +112,26 @@ export function WelcomeFlow() {
   const motionProps = reduceMotion
     ? {}
     : {
-        initial: { opacity: 0, transform: "translateY(10px)" },
-        animate: { opacity: 1, transform: "translateY(0px)" },
-        exit: { opacity: 0, transform: "translateY(-8px)" },
-        transition: { duration: 0.22, ease: [0.23, 1, 0.32, 1] as const },
+        initial: { opacity: 0, y: 14, scale: 0.985 },
+        animate: { opacity: 1, y: 0, scale: 1 },
+        exit: { opacity: 0, y: -10, scale: 0.985 },
+        transition: { duration: 0.24, ease: [0.23, 1, 0.32, 1] as const },
       };
 
   return (
     <div className="relative mx-auto flex min-h-[calc(100dvh-8.5rem)] max-w-3xl flex-col justify-center overflow-x-clip px-4 py-6 pb-24 sm:px-6">
-      <div
+      {/* Ambient motion-graphics backdrop */}
+      <motion.div
         aria-hidden
-        className="pointer-events-none absolute -top-12 left-1/2 -z-10 h-56 w-[min(36rem,92vw)] -translate-x-1/2 rounded-full bg-primary/10 blur-3xl"
+        animate={reduceMotion ? undefined : { scale: [1, 1.08, 1], opacity: [0.55, 0.8, 0.55] }}
+        transition={{ duration: 7, repeat: Infinity, ease: "easeInOut" }}
+        className="pointer-events-none absolute -top-16 left-1/4 -z-10 h-64 w-64 -translate-x-1/2 rounded-full bg-violet-500/12 blur-3xl"
+      />
+      <motion.div
+        aria-hidden
+        animate={reduceMotion ? undefined : { scale: [1.06, 0.96, 1.06], opacity: [0.45, 0.7, 0.45] }}
+        transition={{ duration: 8, repeat: Infinity, ease: "easeInOut" }}
+        className="pointer-events-none absolute bottom-8 right-1/4 -z-10 h-60 w-60 translate-x-1/2 rounded-full bg-emerald-500/12 blur-3xl"
       />
 
       <div className="mb-6 flex items-center gap-3">
@@ -102,26 +139,31 @@ export function WelcomeFlow() {
           <button
             type="button"
             onClick={() => setStep((s) => (s === 3 ? 2 : 1))}
-            className="flex size-9 shrink-0 items-center justify-center rounded-xl border bg-card text-muted-foreground transition hover:border-primary/40 hover:text-foreground active:scale-95"
+            className="flex size-10 shrink-0 items-center justify-center rounded-xl border bg-card text-muted-foreground transition hover:border-primary/40 hover:text-foreground active:scale-95"
             aria-label="Paso anterior"
           >
             <ArrowLeft className="size-4" />
           </button>
         ) : (
-          <span className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-primary/20 bg-primary/8 px-3 py-1 text-[11px] font-extrabold text-primary">
+          <motion.span
+            initial={reduceMotion ? false : { opacity: 0, scale: 0.9 }}
+            animate={{ opacity: 1, scale: 1 }}
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-full border border-primary/25 bg-primary/8 px-3 py-1 text-xs font-extrabold text-primary"
+          >
             <Zap className="size-3.5" />
             Gratis · Sin registro
-          </span>
+          </motion.span>
         )}
         <div className="flex flex-1 gap-2" role="group" aria-label="Progreso de bienvenida">
           {[1, 2, 3].map((n) => (
-            <div
-              key={n}
-              className={cn(
-                "h-2 flex-1 rounded-full transition-colors duration-200",
-                n <= step ? "bg-primary" : "bg-primary/15"
-              )}
-            />
+            <div key={n} className="h-2 flex-1 overflow-hidden rounded-full bg-primary/15">
+              <motion.div
+                className="h-full rounded-full bg-primary"
+                initial={false}
+                animate={{ width: n <= step ? "100%" : "0%" }}
+                transition={{ duration: 0.28, ease: [0.23, 1, 0.32, 1] }}
+              />
+            </div>
           ))}
         </div>
         <span className="shrink-0 text-xs font-extrabold tabular-nums text-muted-foreground">{step}/3</span>
@@ -132,14 +174,28 @@ export function WelcomeFlow() {
           <motion.section key="step-1" {...motionProps} className="space-y-5">
             <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:items-center sm:text-left">
               <motion.div
-                animate={reduceMotion ? undefined : { y: [0, -4, 0] }}
-                transition={{ duration: 3.4, repeat: Infinity, ease: "easeInOut" }}
+                initial={reduceMotion ? false : { scale: 0.85, opacity: 0 }}
+                animate={reduceMotion ? { scale: 1, opacity: 1 } : { scale: 1, opacity: 1, y: [0, -5, 0] }}
+                transition={
+                  reduceMotion
+                    ? { duration: 0 }
+                    : {
+                        scale: { type: "spring", stiffness: 280, damping: 18 },
+                        opacity: { duration: 0.25 },
+                        y: { duration: 3.2, repeat: Infinity, ease: "easeInOut" },
+                      }
+                }
                 className="relative shrink-0"
               >
-                <div aria-hidden className="absolute inset-0 -z-10 scale-125 rounded-full bg-primary/15 blur-xl" />
+                <div aria-hidden className="absolute inset-0 -z-10 scale-125 rounded-full bg-primary/20 blur-xl" />
                 <Pybot size="md" mood="wave" />
               </motion.div>
-              <div className="relative flex-1 rounded-3xl border bg-card/95 px-5 py-4 shadow-sm backdrop-blur-xs">
+              <motion.div
+                initial={reduceMotion ? false : { opacity: 0, x: 10 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.28, delay: 0.06 }}
+                className="relative flex-1 rounded-3xl border bg-card/95 px-5 py-4 shadow-sm backdrop-blur-xs"
+              >
                 <div
                   aria-hidden
                   className="hidden sm:block absolute -left-2 top-1/2 size-4 -translate-y-1/2 rotate-45 border-b border-l bg-card"
@@ -147,31 +203,43 @@ export function WelcomeFlow() {
                 <h1 className="font-heading text-2xl font-extrabold tracking-tight sm:text-3xl">
                   ¡Hola! Soy Pybot. ¿Qué quieres aprender primero?
                 </h1>
-                <p className="mt-1.5 text-sm text-muted-foreground">
+                <p className="mt-1.5 text-sm text-muted-foreground sm:text-base">
                   Elige tu camino y haz tu primera clase interactiva ahora mismo. Puedes cambiar cuando quieras.
                 </p>
                 <div className="mt-3 flex flex-wrap items-center justify-center gap-2 sm:justify-start">
-                  <span className="inline-flex items-center gap-1 rounded-full bg-muted/70 px-2.5 py-1 text-[11px] font-bold text-foreground/80">
-                    <Clock className="size-3 text-primary" />
-                    5 min por clase
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-muted/70 px-2.5 py-1 text-[11px] font-bold text-foreground/80">
-                    <Sparkles className="size-3 text-primary" />
-                    100% interactivo
-                  </span>
-                  <span className="inline-flex items-center gap-1 rounded-full bg-muted/70 px-2.5 py-1 text-[11px] font-bold text-foreground/80">
-                    <Laptop className="size-3 text-primary" />
-                    Sin instalar nada
-                  </span>
+                  {[
+                    { icon: Clock, label: "5 min por clase" },
+                    { icon: Sparkles, label: "100% interactivo" },
+                    { icon: Laptop, label: "Sin instalar nada" },
+                  ].map((chip, idx) => {
+                    const ChipIcon = chip.icon;
+                    return (
+                      <motion.span
+                        key={chip.label}
+                        initial={reduceMotion ? false : { opacity: 0, y: 6 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ delay: 0.12 + idx * 0.06, duration: 0.2 }}
+                        className="inline-flex items-center gap-1.5 rounded-full bg-muted/70 px-3 py-1 text-xs font-bold text-foreground/85"
+                      >
+                        <ChipIcon className="size-3.5 text-primary" />
+                        {chip.label}
+                      </motion.span>
+                    );
+                  })}
                 </div>
-              </div>
+              </motion.div>
             </div>
 
-            <div className="grid gap-3.5 sm:grid-cols-2">
-              <button
+            <div className="grid gap-4 sm:grid-cols-2">
+              <motion.button
                 type="button"
+                initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.14, duration: 0.25 }}
+                whileHover={reduceMotion ? undefined : { y: -3 }}
+                whileTap={reduceMotion ? undefined : { scale: 0.985 }}
                 onClick={() => chooseCourse("agentes-ia")}
-                className="group relative flex flex-col overflow-hidden rounded-3xl border-2 border-border bg-card text-left shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-violet-500/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-[0.985]"
+                className="group relative flex flex-col overflow-hidden rounded-3xl border-2 border-border bg-card text-left shadow-xs transition-colors hover:border-violet-500/65 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <div className="h-1.5 w-full bg-violet-600" aria-hidden />
                 <div className="flex flex-1 flex-col p-5">
@@ -190,34 +258,57 @@ export function WelcomeFlow() {
                     Entiende cómo predice una IA con simuladores en vivo, domina prompts, multimodalidad y agentes seguros.
                   </p>
 
-                  <div className="mt-4 rounded-2xl border bg-muted/40 px-3 py-2.5 text-xs">
-                    <p className="text-[10px] font-extrabold uppercase tracking-wider text-muted-foreground">
-                      Vista previa en vivo
-                    </p>
-                    <div className="mt-1.5 flex flex-wrap items-center gap-1.5 font-medium">
-                      <span className="text-muted-foreground">“El cielo es...”</span>
-                      <span className="rounded-md bg-violet-600 px-2 py-0.5 text-[11px] font-bold text-white">
-                        azul 78%
-                      </span>
-                      <span className="rounded-md bg-background px-2 py-0.5 text-[11px] font-semibold text-muted-foreground">
-                        gris 14%
-                      </span>
+                  {/* Live animated LLM token prediction motion graphic */}
+                  <div className="mt-4 rounded-2xl border bg-muted/40 px-3.5 py-3 text-xs">
+                    <div className="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider text-muted-foreground">
+                      <span>Simulación en vivo</span>
+                      <span className="text-violet-600 dark:text-violet-300 tabular-nums">{aiSample.pct}%</span>
+                    </div>
+                    <AnimatePresence mode="wait">
+                      <motion.div
+                        key={aiSample.prompt}
+                        initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.2 }}
+                        className="mt-2 flex flex-wrap items-center gap-1.5 font-semibold"
+                      >
+                        <span className="text-muted-foreground">{aiSample.prompt}</span>
+                        <span className="rounded-md bg-violet-600 px-2 py-0.5 text-xs font-bold text-white">
+                          {aiSample.top} {aiSample.pct}%
+                        </span>
+                        <span className="rounded-md bg-background px-2 py-0.5 text-xs font-semibold text-muted-foreground">
+                          {aiSample.alt}
+                        </span>
+                      </motion.div>
+                    </AnimatePresence>
+                    <div className="mt-2 h-1.5 w-full overflow-hidden rounded-full bg-violet-500/15">
+                      <motion.div
+                        className="h-full rounded-full bg-violet-600"
+                        animate={{ width: `${aiSample.pct}%` }}
+                        transition={{ duration: 0.35 }}
+                      />
                     </div>
                   </div>
 
                   <div className="mt-4 flex items-center justify-between border-t pt-3.5 text-sm font-extrabold text-violet-700 dark:text-violet-300">
                     <span>Elegir IA desde 0</span>
-                    <span className="flex size-7 items-center justify-center rounded-full bg-violet-500/12 transition-transform group-hover:translate-x-0.5">
+                    <span className="flex size-8 items-center justify-center rounded-full bg-violet-500/12 transition-transform group-hover:translate-x-0.5">
                       <ArrowRight className="size-4" />
                     </span>
                   </div>
                 </div>
-              </button>
+              </motion.button>
 
-              <button
+              <motion.button
                 type="button"
+                initial={reduceMotion ? false : { opacity: 0, y: 14 }}
+                animate={{ opacity: 1, y: 0 }}
+                transition={{ delay: 0.2, duration: 0.25 }}
+                whileHover={reduceMotion ? undefined : { y: -3 }}
+                whileTap={reduceMotion ? undefined : { scale: 0.985 }}
                 onClick={() => chooseCourse("python-ia")}
-                className="group relative flex flex-col overflow-hidden rounded-3xl border-2 border-border bg-card text-left shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-emerald-500/60 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary active:scale-[0.985]"
+                className="group relative flex flex-col overflow-hidden rounded-3xl border-2 border-border bg-card text-left shadow-xs transition-colors hover:border-emerald-500/65 hover:shadow-md focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-primary"
               >
                 <div className="h-1.5 w-full bg-emerald-600" aria-hidden />
                 <div className="flex flex-1 flex-col p-5">
@@ -234,33 +325,51 @@ export function WelcomeFlow() {
                     Programa paso a paso desde cero ejecutando Python real, gráficas y proyectos directo en tu navegador.
                   </p>
 
-                  <div className="mt-4 rounded-2xl border bg-[#171628] px-3 py-2.5 font-mono text-[11px] text-[#c7fff0]">
-                    <p className="text-[10px] font-sans font-extrabold uppercase tracking-wider text-emerald-300/70">
-                      Consola integrada
-                    </p>
-                    <p className="mt-1 truncate">
-                      <span className="text-violet-300">print</span>(&quot;Hola mundo&quot;) <span className="text-emerald-400">→ Hola mundo</span>
-                    </p>
+                  {/* Live animated Python terminal motion graphic */}
+                  <div className="mt-4 rounded-2xl border bg-[#171628] px-3.5 py-3 font-mono text-xs text-[#c7fff0]">
+                    <div className="flex items-center justify-between font-sans text-[11px] font-extrabold uppercase tracking-wider text-emerald-300/75">
+                      <span>Consola integrada</span>
+                      <span className="size-2 rounded-full bg-emerald-400" />
+                    </div>
+                    <AnimatePresence mode="wait">
+                      <motion.p
+                        key={pySample.arg}
+                        initial={reduceMotion ? false : { opacity: 0, y: 4 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        exit={{ opacity: 0, y: -4 }}
+                        transition={{ duration: 0.2 }}
+                        className="mt-2 truncate"
+                      >
+                        <span className="text-violet-300">{pySample.fn}</span>({pySample.arg}){" "}
+                        <span className="text-emerald-400">→ {pySample.out}</span>
+                        <span className="ml-1 inline-block h-3.5 w-1.5 animate-pulse bg-emerald-300 align-middle" />
+                      </motion.p>
+                    </AnimatePresence>
                   </div>
 
                   <div className="mt-4 flex items-center justify-between border-t pt-3.5 text-sm font-extrabold text-emerald-700 dark:text-emerald-300">
                     <span>Elegir Python desde 0</span>
-                    <span className="flex size-7 items-center justify-center rounded-full bg-emerald-500/12 transition-transform group-hover:translate-x-0.5">
+                    <span className="flex size-8 items-center justify-center rounded-full bg-emerald-500/12 transition-transform group-hover:translate-x-0.5">
                       <ArrowRight className="size-4" />
                     </span>
                   </div>
                 </div>
-              </button>
+              </motion.button>
             </div>
 
-            <div className="pt-1">
+            <motion.div
+              initial={reduceMotion ? false : { opacity: 0, y: 8 }}
+              animate={{ opacity: 1, y: 0 }}
+              transition={{ delay: 0.26, duration: 0.2 }}
+              className="pt-1"
+            >
               <button
                 type="button"
                 onClick={() => chooseCourse("python-datos")}
-                className="flex w-full items-center justify-between gap-3 rounded-2xl border bg-card/80 px-4 py-3 text-left text-xs transition hover:border-primary/40 hover:bg-card active:scale-[0.99]"
+                className="flex w-full items-center justify-between gap-3 rounded-2xl border bg-card/85 px-4 py-3.5 text-left text-sm transition hover:border-primary/45 hover:bg-card active:scale-[0.99]"
               >
-                <span className="flex items-center gap-2.5 font-semibold text-foreground/85">
-                  <span className="flex size-8 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                <span className="flex items-center gap-3 font-semibold text-foreground/85">
+                  <span className="flex size-9 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                     <Table2 className="size-4" />
                   </span>
                   <span>
@@ -269,7 +378,7 @@ export function WelcomeFlow() {
                 </span>
                 <ArrowRight className="size-4 shrink-0 text-primary" />
               </button>
-            </div>
+            </motion.div>
           </motion.section>
         )}
 
@@ -278,53 +387,58 @@ export function WelcomeFlow() {
             <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
               <Pybot size="sm" mood="thinking" className="shrink-0" />
               <div className="rounded-3xl border bg-card px-5 py-4 shadow-xs">
-                <h1 className="font-heading text-2xl font-extrabold tracking-tight">
+                <h1 className="font-heading text-2xl font-extrabold tracking-tight sm:text-3xl">
                   ¿Cuánto sabes de {aiMode ? "Inteligencia Artificial" : "Python"} hoy?
                 </h1>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p className="mt-1 text-sm text-muted-foreground sm:text-base">
                   No es un examen: solo ajustamos tu bienvenida para que no te aburras ni te pierdas.
                 </p>
               </div>
             </div>
 
-            <div className="grid gap-3.5 sm:grid-cols-2">
-              <button
-                type="button"
-                onClick={() => chooseLevel("zero")}
-                className="group flex flex-col rounded-3xl border-2 border-border bg-card p-5 text-left transition duration-200 hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md active:scale-[0.985]"
-              >
-                <span className="flex size-11 items-center justify-center rounded-2xl bg-primary/12 text-primary">
-                  <Sprout className="size-5" />
-                </span>
-                <p className="mt-4 text-lg font-extrabold">Empiezo desde cero</p>
-                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted-foreground">
-                  {aiMode
+            <div className="grid gap-4 sm:grid-cols-2">
+              {[
+                {
+                  id: "zero" as const,
+                  icon: Sprout,
+                  title: "Empiezo desde cero",
+                  desc: aiMode
                     ? "Nunca estudié cómo funciona una IA por dentro. Quiero verlo fácil y visual."
-                    : "Nunca programé (o casi nada). Quiero avanzar desde mi primer print()."}
-                </p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-extrabold text-primary">
-                  Continuar <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-                </span>
-              </button>
-
-              <button
-                type="button"
-                onClick={() => chooseLevel("some")}
-                className="group flex flex-col rounded-3xl border-2 border-border bg-card p-5 text-left transition duration-200 hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md active:scale-[0.985]"
-              >
-                <span className="flex size-11 items-center justify-center rounded-2xl bg-primary/12 text-primary">
-                  <Compass className="size-5" />
-                </span>
-                <p className="mt-4 text-lg font-extrabold">Ya probé un poco</p>
-                <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted-foreground">
-                  {aiMode
+                    : "Nunca programé (o casi nada). Quiero avanzar desde mi primer print().",
+                },
+                {
+                  id: "some" as const,
+                  icon: Compass,
+                  title: "Ya probé un poco",
+                  desc: aiMode
                     ? "Uso chats de IA, pero quiero entender bien tokens, prompts y agentes. Luego puedo saltar temas."
-                    : "Conozco lo básico y quiero practicar en serio o hacer el examen rápido para saltar temas."}
-                </p>
-                <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-extrabold text-primary">
-                  Continuar <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
-                </span>
-              </button>
+                    : "Conozco lo básico y quiero practicar en serio o hacer el examen rápido para saltar temas.",
+                },
+              ].map((opt, idx) => {
+                const OptIcon = opt.icon;
+                return (
+                  <motion.button
+                    key={opt.id}
+                    type="button"
+                    initial={reduceMotion ? false : { opacity: 0, y: 12 }}
+                    animate={{ opacity: 1, y: 0 }}
+                    transition={{ delay: 0.06 + idx * 0.07, duration: 0.22 }}
+                    whileHover={reduceMotion ? undefined : { y: -2 }}
+                    whileTap={reduceMotion ? undefined : { scale: 0.985 }}
+                    onClick={() => chooseLevel(opt.id)}
+                    className="group flex flex-col rounded-3xl border-2 border-border bg-card p-5 text-left transition-colors hover:border-primary/60 hover:shadow-md"
+                  >
+                    <span className="flex size-12 items-center justify-center rounded-2xl bg-primary/12 text-primary">
+                      <OptIcon className="size-6" />
+                    </span>
+                    <p className="mt-4 text-xl font-extrabold">{opt.title}</p>
+                    <p className="mt-1.5 flex-1 text-sm leading-relaxed text-muted-foreground">{opt.desc}</p>
+                    <span className="mt-4 inline-flex items-center gap-1.5 text-sm font-extrabold text-primary">
+                      Continuar <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+                    </span>
+                  </motion.button>
+                );
+              })}
             </div>
           </motion.section>
         )}
@@ -334,31 +448,37 @@ export function WelcomeFlow() {
             <div className="flex flex-col items-center gap-4 text-center sm:flex-row sm:text-left">
               <Pybot size="sm" mood="celebrate" className="shrink-0" />
               <div className="rounded-3xl border bg-card px-5 py-4 shadow-xs">
-                <h1 className="font-heading text-2xl font-extrabold tracking-tight">
+                <h1 className="font-heading text-2xl font-extrabold tracking-tight sm:text-3xl">
                   ¡Tu espacio de {aiMode ? "IA desde 0" : "Python"} está listo!
                 </h1>
-                <p className="mt-1 text-sm text-muted-foreground">
+                <p className="mt-1 text-sm text-muted-foreground sm:text-base">
                   Para que no te pierdas, esto es lo que hace cada botón de tu barra inferior:
                 </p>
               </div>
             </div>
 
-            <ul className="grid gap-3 sm:grid-cols-2">
+            <ul className="grid gap-3.5 sm:grid-cols-2">
               {tour.map((item, idx) => {
                 const Icon = item.icon;
                 return (
-                  <li key={item.title} className="flex items-start gap-3 rounded-2xl border bg-card p-4 shadow-xs">
-                    <span className="relative flex size-10 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
+                  <motion.li
+                    key={item.title}
+                    initial={reduceMotion ? false : { opacity: 0, y: 10, scale: 0.97 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    transition={{ delay: 0.05 + idx * 0.06, duration: 0.22 }}
+                    className="flex items-start gap-3.5 rounded-2xl border bg-card p-4 shadow-xs"
+                  >
+                    <span className="relative flex size-11 shrink-0 items-center justify-center rounded-xl bg-primary/10 text-primary">
                       <Icon className="size-5" />
-                      <span className="absolute -right-1 -top-1 flex size-4 items-center justify-center rounded-full bg-primary text-[10px] font-extrabold text-primary-foreground">
+                      <span className="absolute -right-1 -top-1 flex size-5 items-center justify-center rounded-full bg-primary text-[11px] font-extrabold text-primary-foreground">
                         {idx + 1}
                       </span>
                     </span>
                     <div className="min-w-0">
-                      <p className="text-sm font-extrabold">{item.title}</p>
-                      <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{item.text}</p>
+                      <p className="text-base font-extrabold">{item.title}</p>
+                      <p className="mt-0.5 text-sm leading-relaxed text-muted-foreground">{item.text}</p>
                     </div>
-                  </li>
+                  </motion.li>
                 );
               })}
             </ul>
@@ -412,7 +532,7 @@ export function ReturningHome() {
               <h1 className="font-heading mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
                 ¡Hola de nuevo, {progress.displayName}!
               </h1>
-              <p className="mt-1 text-sm text-muted-foreground">
+              <p className="mt-1 text-sm text-muted-foreground sm:text-base">
                 Tu progreso está guardado en este dispositivo. Retoma tu siguiente clase o cambia de ruta en un toque.
               </p>
             </div>
@@ -443,10 +563,10 @@ export function ReturningHome() {
       </section>
 
       <section className="mt-8" aria-labelledby="switch-heading">
-        <h2 id="switch-heading" className="font-heading text-lg font-extrabold">
+        <h2 id="switch-heading" className="font-heading text-xl font-extrabold">
           Cambia entre IA y Python cuando quieras
         </h2>
-        <div className="mt-3 grid gap-3 sm:grid-cols-2">
+        <div className="mt-3 grid gap-3.5 sm:grid-cols-2">
           <button
             type="button"
             onClick={() => {
@@ -458,19 +578,19 @@ export function ReturningHome() {
               aiMode && "border-primary/60 ring-2 ring-primary/15"
             )}
           >
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-violet-600 text-white">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-violet-600 text-white">
               <Sparkles className="size-5" />
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <p className="text-base font-extrabold">IA desde 0</p>
                 {aiMode ? (
-                  <span className="rounded-full bg-primary/12 px-2 py-0.5 text-[10px] font-extrabold text-primary">
+                  <span className="rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-extrabold text-primary">
                     Activa
                   </span>
                 ) : null}
               </div>
-              <p className="text-xs text-muted-foreground">Simuladores de LLM, prompts y agentes (sin código).</p>
+              <p className="text-sm text-muted-foreground">Simuladores de LLM, prompts y encargos (sin código).</p>
             </div>
             <ArrowRight className="size-4 shrink-0 text-primary" />
           </button>
@@ -486,33 +606,33 @@ export function ReturningHome() {
               !aiMode && "border-primary/60 ring-2 ring-primary/15"
             )}
           >
-            <span className="flex size-11 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white">
+            <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-emerald-600 text-white">
               <Code2 className="size-5" />
             </span>
             <div className="min-w-0 flex-1">
               <div className="flex items-center gap-2">
                 <p className="text-base font-extrabold">Python desde 0</p>
                 {!aiMode ? (
-                  <span className="rounded-full bg-primary/12 px-2 py-0.5 text-[10px] font-extrabold text-primary">
+                  <span className="rounded-full bg-primary/12 px-2 py-0.5 text-[11px] font-extrabold text-primary">
                     Activa
                   </span>
                 ) : null}
               </div>
-              <p className="text-xs text-muted-foreground">Código real en el navegador, datos y proyectos.</p>
+              <p className="text-sm text-muted-foreground">Código real en el navegador, datos y proyectos.</p>
             </div>
             <ArrowRight className="size-4 shrink-0 text-primary" />
           </button>
         </div>
       </section>
 
-      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-xs text-muted-foreground">
+      <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm text-muted-foreground">
         <div className="flex flex-wrap items-center gap-4">
           <Link href="/library" className="inline-flex items-center gap-1.5 font-semibold text-primary hover:underline">
-            <BookOpen className="size-3.5" />
+            <BookOpen className="size-4" />
             Ver apuntes de {aiMode ? "IA" : "Python"}
           </Link>
           <Link href="/profile" className="inline-flex items-center gap-1.5 font-semibold hover:text-foreground">
-            <SlidersHorizontal className="size-3.5" />
+            <SlidersHorizontal className="size-4" />
             Ajustes y reinicio
           </Link>
         </div>
