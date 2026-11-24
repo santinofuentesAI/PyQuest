@@ -1,6 +1,6 @@
 import type { Exercise, ExerciseType, Lesson, UserProgress } from "./types";
-import { ALL_SECTIONS, UNITS } from "./curriculum";
-import { unitAccess } from "./courses";
+import { ALL_SECTIONS, sectionsForCourse, UNITS } from "./curriculum";
+import { isAiCourse, unitAccess } from "./courses";
 import { decayStrength } from "./gamification";
 
 const QUIZ_TYPES = new Set<ExerciseType>([
@@ -82,7 +82,10 @@ export type PracticeUnitOption = {
 export function practiceUnitOptions(progress: UserProgress, kind: PracticeKind = "all"): PracticeUnitOption[] {
   const lessonIds = new Set(practicedLessonIds(progress));
   const rows: PracticeUnitOption[] = [];
-  for (const section of ALL_SECTIONS) {
+  const sourceSections = isAiCourse(progress.activeCourseId)
+    ? sectionsForCourse("agentes-ia")
+    : ALL_SECTIONS.filter((s) => s.id !== "sag");
+  for (const section of sourceSections) {
     for (const unit of section.units) {
       const lessons = unit.lessons.filter((l) => lessonIds.has(l.id));
       const interpretCount = unit.lessons.reduce(

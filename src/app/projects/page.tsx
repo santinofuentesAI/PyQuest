@@ -1,23 +1,157 @@
 "use client";
 
+import { useState } from "react";
 import Link from "next/link";
-import { Check, Lock, Play, Wallet } from "lucide-react";
+import { Check, Lock, Play, Sparkles, Wallet } from "lucide-react";
+import { toast } from "sonner";
 import { SECTIONS } from "@/lib/curriculum";
+import { isAiCourse } from "@/lib/courses";
 import {
   isJobUnlocked,
   JOB_PROJECTS,
   projectPayout,
   projectsForSection,
 } from "@/lib/job-projects";
+import { AI_PROJECTS, type AiProject } from "@/content/ai-projects";
 import { useProgress } from "@/lib/progress-store";
-import { buttonVariants } from "@/components/ui/button";
+import { Button, buttonVariants } from "@/components/ui/button";
 import { cn, pageWrap } from "@/lib/utils";
+
+function AiProjectCard({
+  project,
+  completed,
+  onSave,
+}: {
+  project: AiProject;
+  completed: boolean;
+  onSave: (artifact: string) => void;
+}) {
+  const [picked, setPicked] = useState<string | null>(completed ? project.correctChoiceId : null);
+  const [checked, setChecked] = useState(completed);
+  const selected = project.choices.find((c) => c.id === picked);
+  const isRight = picked === project.correctChoiceId;
+
+  return (
+    <li className="rounded-3xl border bg-card p-5">
+      <div className="flex flex-wrap items-start justify-between gap-2">
+        <div>
+          <span className="rounded-full bg-primary/10 px-2.5 py-0.5 text-xs font-bold text-primary">{project.tag}</span>
+          <h2 className="font-heading mt-2 text-lg font-extrabold">{project.title}</h2>
+          <p className="mt-1 text-sm text-muted-foreground">{project.summary}</p>
+        </div>
+        {completed ? (
+          <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/12 px-2.5 py-1 text-xs font-bold text-emerald-700 dark:text-emerald-300">
+            <Check className="size-3.5" />
+            En portafolio
+          </span>
+        ) : null}
+      </div>
+
+      <div className="mt-4 whitespace-pre-line rounded-2xl border bg-muted/35 p-3.5 text-xs leading-relaxed text-foreground">
+        {project.scenario}
+      </div>
+
+      <div className="mt-3 space-y-2" role="radiogroup" aria-label={`Decisión para ${project.title}`}>
+        {project.choices.map((choice) => {
+          const on = picked === choice.id;
+          return (
+            <button
+              key={choice.id}
+              type="button"
+              role="radio"
+              aria-checked={on}
+              onClick={() => {
+                setPicked(choice.id);
+                setChecked(false);
+              }}
+              className={cn(
+                "flex w-full items-start gap-2.5 rounded-2xl border px-3.5 py-3 text-left text-xs leading-relaxed transition",
+                on ? "border-primary bg-primary/8 font-semibold" : "bg-background hover:border-primary/40"
+              )}
+            >
+              <span className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border border-primary/50">
+                {on ? <span className="size-2 rounded-full bg-primary" /> : null}
+              </span>
+              <span>{choice.label}</span>
+            </button>
+          );
+        })}
+      </div>
+
+      {checked && selected && (
+        <div
+          className={cn(
+            "mt-3 rounded-2xl border px-3.5 py-2.5 text-xs leading-relaxed",
+            isRight
+              ? "border-emerald-500/35 bg-emerald-500/10 text-emerald-800 dark:text-emerald-200"
+              : "border-rose-500/35 bg-rose-500/10 text-rose-800 dark:text-rose-200"
+          )}
+        >
+          <p className="font-bold">{isRight ? "¡Decisión acertada!" : "Piénsalo otra vez"}</p>
+          <p className="mt-0.5">{selected.why}</p>
+        </div>
+      )}
+
+      <div className="mt-4 flex flex-wrap items-center justify-between gap-2">
+        <Button
+          type="button"
+          size="sm"
+          disabled={!picked}
+          className="quest-button h-10 rounded-xl px-4 text-xs font-bold"
+          onClick={() => {
+            setChecked(true);
+            if (isRight) {
+              onSave(project.artifactTemplate);
+              toast.success("Reto IA guardado en tu portafolio (+30 XP)");
+            }
+          }}
+        >
+          <Sparkles className="size-3.5" />
+          {isRight && checked ? "Guardado en portafolio" : "Comprobar y guardar"}
+        </Button>
+        <Link href="/profile#portfolio" className="text-xs font-semibold text-primary hover:underline">
+          Ver portafolio →
+        </Link>
+      </div>
+    </li>
+  );
+}
 
 export default function ProjectsPage() {
   const progress = useProgress();
 
   if (!progress.hydrated) {
     return <p className="px-6 py-16 text-sm text-muted-foreground">Cargando proyectos…</p>;
+  }
+
+  if (isAiCourse(progress.activeCourseId)) {
+    const doneIds = new Set(progress.aiProjectsCompleted ?? []);
+    return (
+      <div className={pageWrap}>
+        <div className="flex flex-wrap items-end justify-between gap-3">
+          <div>
+            <h1 className="font-heading text-2xl font-extrabold tracking-tight sm:text-3xl">Retos IA</h1>
+            <p className="mt-1 max-w-xl text-sm text-muted-foreground">
+              Casos reales de auditoría, prompts y diseño de agentes seguros — sin escribir código. Cada reto se guarda en tu portafolio.
+            </p>
+          </div>
+          <span className="rounded-full border bg-card px-3 py-1.5 text-xs font-bold text-muted-foreground tabular-nums">
+            {doneIds.size}/{AI_PROJECTS.length} listos
+          </span>
+        </div>
+
+        <ul className="mt-6 space-y-4">
+          {AI_PROJECTS.map((project) => (
+            <AiProjectCard
+              key={project.id}
+              project={project}
+              completed={doneIds.has(project.id)}
+              onSave={(artifact) => progress.completeAiProject(project.id, project.title, project.summary, artifact)}
+            />
+          ))}
+        </ul>
+      </div>
+    );
   }
 
   const career = progress.jobUsd ?? 0;

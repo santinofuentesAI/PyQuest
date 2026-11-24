@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { UnitIcon } from "@/components/unit-icon";
 import { Pybot } from "@/components/pybot";
 import { useProgress } from "@/lib/progress-store";
+import { isAiCourse } from "@/lib/courses";
 import {
   buildPracticeLesson,
   poolForUnits,
@@ -116,7 +117,9 @@ export default function PracticePage() {
     );
   }
 
-  const activeKind = KINDS.find((k) => k.id === kind) ?? KINDS[0];
+  const aiMode = isAiCourse(progress.activeCourseId);
+  const visibleKinds = aiMode ? KINDS.filter((k) => k.id !== "code") : KINDS;
+  const activeKind = visibleKinds.find((k) => k.id === kind) ?? visibleKinds[0];
 
   return (
     <div className="mx-auto max-w-3xl px-4 py-6 pb-28 sm:px-6">
@@ -179,10 +182,12 @@ export default function PracticePage() {
 
       <section className="mt-6">
         <h2 className="text-sm font-bold text-muted-foreground">Tipo de ejercicio</h2>
-        <div className="mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-          {KINDS.map((k) => {
+        <div className={cn("mt-2 grid grid-cols-2 gap-2", visibleKinds.length === 3 ? "sm:grid-cols-3" : "sm:grid-cols-4")}>
+          {visibleKinds.map((k) => {
             const Icon = k.icon;
             const on = kind === k.id;
+            const label = aiMode && k.id === "all" ? "Todo IA" : k.label;
+            const hint = aiMode && k.id === "all" ? "Conceptos y revisión" : aiMode && k.id === "interpret" ? "Detectar alucinaciones" : k.hint;
             return (
               <button
                 key={k.id}
@@ -213,8 +218,8 @@ export default function PracticePage() {
                     <Icon className="size-4" />
                   </span>
                   <span className="min-w-0">
-                    <span className="block truncate text-sm font-bold">{k.label}</span>
-                    <span className="block truncate text-[11px] text-muted-foreground">{k.hint}</span>
+                    <span className="block truncate text-sm font-bold">{label}</span>
+                    <span className="block truncate text-[11px] text-muted-foreground">{hint}</span>
                   </span>
                 </span>
               </button>

@@ -51,7 +51,7 @@ export function PybotHelp({ inline = false }: { inline?: boolean }) {
     if (last instanceof HTMLElement) scrollIntoViewSoon(last);
   }, [lines, busy]);
 
-  if ((isImmersivePath(path) && !inline) || (path === "/playground" && !inline)) return null;
+  if ((isImmersivePath(path) && !inline) || (path === "/playground" && !inline) || (path === "/" && !inline)) return null;
 
   function context() {
     const nextId = continueLessonId(progress);

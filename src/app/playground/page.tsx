@@ -4,8 +4,10 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { ArrowRight, Code2, FileCode2, FolderOpen } from "lucide-react";
 import { Pybot } from "@/components/pybot";
+import { AiPlayground } from "@/components/ai-labs";
 import { buttonVariants } from "@/components/ui/button";
 import { useProgress } from "@/lib/progress-store";
+import { isAiCourse } from "@/lib/courses";
 import { LAB_BUILDS } from "@/lib/lab-builds";
 import { cn } from "@/lib/utils";
 
@@ -14,6 +16,10 @@ export default function PlaygroundPage() {
   const progress = useProgress();
   const draft = progress.labDraft;
   const hydrated = progress.hydrated;
+
+  if (hydrated && isAiCourse(progress.activeCourseId)) {
+    return <AiPlayground />;
+  }
 
   return (
     <div className="mx-auto max-w-3xl px-4 pt-6 pb-28 sm:px-6">

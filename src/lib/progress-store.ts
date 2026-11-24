@@ -76,6 +76,9 @@ const defaultProgress = (): UserProgress => ({
   jobProjects: {},
   portfolio: [],
   activeCourseId: DEFAULT_COURSE_ID,
+  welcomeCompleted: false,
+  experienceLevel: "zero",
+  aiProjectsCompleted: [],
   ownedCourseIds: [],
   schoolInterestAt: null,
   aiProvider: "openai",
@@ -151,6 +154,9 @@ type ProgressState = UserProgress & {
   addLabPortfolio: (item: { title: string; description: string; code: string; stdout?: string; image?: string }) => boolean;
   removePortfolioItem: (id: string) => void;
   setActiveCourse: (courseId: CourseId) => void;
+  completeWelcome: (courseId: CourseId, level?: "zero" | "some") => void;
+  resetWelcome: () => void;
+  completeAiProject: (projectId: string, title: string, description: string, artifactText: string) => boolean;
   unlockCourse: (courseId: CourseId) => boolean;
   registerSchoolInterest: () => void;
 };
@@ -573,6 +579,38 @@ export const useProgress = create<ProgressState>()(
         set({ portfolio: (get().portfolio ?? []).filter((i) => i.id !== id) });
       },
       setActiveCourse: (courseId) => set({ activeCourseId: normalizeCourseId(courseId) }),
+      completeWelcome: (courseId, level = "zero") =>
+        set({
+          activeCourseId: normalizeCourseId(courseId),
+          welcomeCompleted: true,
+          experienceLevel: level,
+          onboarded: true,
+          placementDone: true,
+        }),
+      resetWelcome: () => set({ welcomeCompleted: false }),
+      completeAiProject: (projectId, title, description, artifactText) => {
+        const body = artifactText.trim();
+        if (!body) return false;
+        const done = new Set(get().aiProjectsCompleted ?? []);
+        const isNew = !done.has(projectId);
+        done.add(projectId);
+        const entry: PortfolioItem = {
+          id: `ai-${projectId}`,
+          source: "lab",
+          title,
+          description,
+          code: body,
+          createdAt: Date.now(),
+        };
+        const rest = (get().portfolio ?? []).filter((item) => item.id !== entry.id);
+        set({
+          aiProjectsCompleted: [...done],
+          portfolio: [entry, ...rest],
+          xp: isNew ? get().xp + 30 : get().xp,
+          gems: isNew ? get().gems + 5 : get().gems,
+        });
+        return true;
+      },
       unlockCourse: (courseId) => {
         const id = normalizeCourseId(courseId);
         const owned = new Set(get().ownedCourseIds ?? []);
@@ -642,6 +680,9 @@ export const useProgress = create<ProgressState>()(
           "addLabPortfolio",
           "removePortfolioItem",
           "setActiveCourse",
+          "completeWelcome",
+          "resetWelcome",
+          "completeAiProject",
           "unlockCourse",
           "registerSchoolInterest",
         ]);
@@ -649,7 +690,7 @@ export const useProgress = create<ProgressState>()(
           Object.entries(state).filter(([key]) => !skip.has(key))
         ) as UserProgress;
       },
-      version: 7,
+      version: 8,
       migrate: (persisted, version) => {
         const p = (persisted ?? {}) as UserProgress;
         const hadProgress =
@@ -663,6 +704,9 @@ export const useProgress = create<ProgressState>()(
           unlockAll: Boolean(p.unlockAll) || (p.redeemedCodes ?? []).includes(FULL_UNLOCK_CODE),
           redeemedCodes: p.redeemedCodes ?? [],
           activeCourseId: normalizeCourseId(p.activeCourseId),
+          welcomeCompleted: typeof p.welcomeCompleted === "boolean" ? p.welcomeCompleted : hadProgress,
+          experienceLevel: p.experienceLevel === "some" ? "some" : "zero",
+          aiProjectsCompleted: Array.isArray(p.aiProjectsCompleted) ? p.aiProjectsCompleted : [],
           ownedCourseIds:
             p.ownedCourseIds ??
             (hadProgress || Boolean(p.unlockAll) ? [DEFAULT_COURSE_ID] : []),

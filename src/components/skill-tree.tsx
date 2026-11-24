@@ -4,7 +4,7 @@ import { useRef, useState } from "react";
 import Link from "next/link";
 import { ArrowRight, BookOpen, Check, ChevronDown, Compass, Lock, Play, RotateCcw } from "lucide-react";
 import { getSectionForUnit, sectionsForCourse, unitsForCourse } from "@/lib/curriculum";
-import { COURSE_CATALOG, formatCoursePrice, getCourseEntry, unitAccess } from "@/lib/courses";
+import { COURSE_CATALOG, formatCoursePrice, getCourseEntry, isAiCourse, unitAccess } from "@/lib/courses";
 import { canSkipToUnit } from "@/lib/skip-exam";
 import { continueLessonId, continueUnitId, isUnitUnlocked, useProgress } from "@/lib/progress-store";
 import { decayStrength } from "@/lib/gamification";
@@ -283,16 +283,18 @@ export function SkillTree({ highlight }: { highlight?: string }) {
         <ul className="space-y-2 px-4 pb-4 text-xs leading-relaxed text-muted-foreground">
           <li><strong>5 niveles por tema:</strong> al terminar el primero ya se desbloquea el siguiente tema. Los otros 4 son para profundizar.</li>
           <li><strong>Saltar temas:</strong> si ya sabes un tema bloqueado, tócalo para hacer un examen rápido de 20 preguntas (necesitas 16 aciertos).</li>
-          <li><strong>Cambiar de curso:</strong> abre <em>Explora tu ruta</em> arriba para alternar entre Python para IA, Datos y Agentes.</li>
+          <li><strong>Cambiar de ruta:</strong> usa el selector <em>IA / Python</em> arriba o abre <em>Explora tu ruta</em> cuando quieras.</li>
         </ul>
       </details>
 
       <div className="mt-4 grid grid-cols-2 gap-3">
-        <Link href="/courses" className="quest-card flex items-center gap-3 rounded-2xl p-3.5">
+        <Link href={isAiCourse(courseId) ? "/playground" : "/courses"} className="quest-card flex items-center gap-3 rounded-2xl p-3.5">
           <Compass className="size-5 shrink-0 text-primary" />
           <div className="min-w-0">
-            <p className="text-sm font-bold">Otros cursos</p>
-            <p className="truncate text-xs text-muted-foreground">IA, datos y agentes</p>
+            <p className="text-sm font-bold">{isAiCourse(courseId) ? "Taller IA" : "Otros cursos"}</p>
+            <p className="truncate text-xs text-muted-foreground">
+              {isAiCourse(courseId) ? "Simuladores visuales" : "IA, datos y Python"}
+            </p>
           </div>
         </Link>
         <Link href="/library" className="quest-card flex items-center gap-3 rounded-2xl p-3.5">

@@ -221,6 +221,12 @@ export type UserProgress = {
   labDraft?: string;
   /** Which learning path the map, practice and library follow. */
   activeCourseId: CourseId;
+  /** Whether the learner completed the first-time Duolingo-style welcome flow. */
+  welcomeCompleted?: boolean;
+  /** Self-reported starting experience picked during welcome. */
+  experienceLevel?: "zero" | "some";
+  /** Completed interactive AI track projects. */
+  aiProjectsCompleted?: string[];
   /** One-time unlocks. The first units of each course stay free. */
   ownedCourseIds: CourseId[];
   /** Local interest flag for school/bootcamp licensing — not a charge. */

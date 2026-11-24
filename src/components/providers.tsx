@@ -6,6 +6,7 @@ import { TooltipProvider } from "@/components/ui/tooltip";
 import { Toaster } from "@/components/ui/sonner";
 import { useEffect } from "react";
 import { useProgress } from "@/lib/progress-store";
+import { isAiCourse } from "@/lib/courses";
 import { preloadPython } from "@/lib/python-runtime";
 import { registerPyodideServiceWorker } from "@/lib/pyodide-cdn";
 import { applyPalette, DEFAULT_PALETTE, paletteById } from "@/lib/palettes";
@@ -32,7 +33,11 @@ function PaletteShell({ children }: { children: React.ReactNode }) {
 }
 
 export function Providers({ children }: { children: React.ReactNode }) {
+  const hydrated = useProgress((s) => s.hydrated);
+  const activeCourseId = useProgress((s) => s.activeCourseId);
+
   useEffect(() => {
+    if (!hydrated || isAiCourse(activeCourseId)) return;
     registerPyodideServiceWorker();
     const idleId =
       typeof window.requestIdleCallback === "function"
@@ -42,7 +47,7 @@ export function Providers({ children }: { children: React.ReactNode }) {
       if (typeof window.cancelIdleCallback === "function") window.cancelIdleCallback(idleId);
       else window.clearTimeout(idleId);
     };
-  }, []);
+  }, [hydrated, activeCourseId]);
 
   return (
     <MotionConfig reducedMotion="user"><PaletteShell>

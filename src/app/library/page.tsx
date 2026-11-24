@@ -5,6 +5,8 @@ import Link from "next/link";
 import { ArrowRight, Clock, Search } from "lucide-react";
 import { librarySections } from "@/lib/library";
 import { getUnit } from "@/lib/curriculum";
+import { isAiCourse } from "@/lib/courses";
+import { useProgress } from "@/lib/progress-store";
 import { Input } from "@/components/ui/input";
 import { UnitIcon } from "@/components/unit-icon";
 import type { LibraryBlock } from "@/content/library";
@@ -16,13 +18,20 @@ function blurb(blocks: LibraryBlock[]): string {
 }
 
 export default function LibraryPage() {
-  const sections = librarySections();
+  const activeCourseId = useProgress((s) => s.activeCourseId);
+  const aiMode = isAiCourse(activeCourseId);
+  const allSections = librarySections();
+  const visibleSections = useMemo(
+    () => (aiMode ? allSections.filter((s) => s.id === "sag") : allSections.filter((s) => s.id !== "sag")),
+    [allSections, aiMode]
+  );
+
   const [q, setQ] = useState("");
   const query = q.trim().toLowerCase();
 
   const filtered = useMemo(() => {
-    if (!query) return sections;
-    return sections
+    if (!query) return visibleSections;
+    return visibleSections
       .map((s) => ({
         ...s,
         articles: s.articles.filter((a) => {
@@ -43,9 +52,9 @@ export default function LibraryPage() {
         }),
       }))
       .filter((s) => s.articles.length > 0);
-  }, [sections, query]);
+  }, [visibleSections, query]);
 
-  const total = sections.reduce((n, s) => n + s.articles.length, 0);
+  const total = visibleSections.reduce((n, s) => n + s.articles.length, 0);
 
   return (
     <div className="mx-auto max-w-5xl px-4 py-6 pb-28 sm:px-6">
@@ -53,11 +62,13 @@ export default function LibraryPage() {
         <div>
           <h1 className="font-heading text-2xl font-extrabold tracking-tight sm:text-3xl">Librería</h1>
           <p className="mt-1 max-w-2xl text-sm text-muted-foreground">
-            {total} apuntes claros con ejemplos de Python que puedes editar y correr aquí mismo, sin gastar corazones.
+            {aiMode
+              ? `${total} guías claras sobre cómo funciona una IA, prompts y agentes — sin código.`
+              : `${total} apuntes claros con ejemplos de Python que puedes editar y correr aquí mismo, sin gastar corazones.`}
           </p>
         </div>
         <Link href="/playground" className="text-xs font-bold text-primary hover:underline">
-          Abrir laboratorio →
+          {aiMode ? "Abrir Taller IA →" : "Abrir laboratorio →"}
         </Link>
       </div>
 
@@ -66,7 +77,7 @@ export default function LibraryPage() {
         <Input
           value={q}
           onChange={(e) => setQ(e.target.value)}
-          placeholder="Buscar tema: print, listas, pandas, bucles…"
+          placeholder={aiMode ? "Buscar tema: tokens, temperatura, prompts, agentes…" : "Buscar tema: print, listas, pandas, bucles…"}
           aria-label="Buscar en la biblioteca"
           className="h-12 rounded-2xl bg-card pl-10"
         />
@@ -74,7 +85,7 @@ export default function LibraryPage() {
 
       {filtered.length === 0 && (
         <p className="mt-6 rounded-2xl border border-dashed px-4 py-8 text-center text-sm text-muted-foreground">
-          No encontramos nada con “{q.trim()}”. Prueba con “variables”, “listas” o “pandas”.
+          No encontramos nada con “{q.trim()}”. Prueba con {aiMode ? "“tokens” o “agentes”." : "“variables”, “listas” o “pandas”."}
         </p>
       )}
 
@@ -123,7 +134,7 @@ export default function LibraryPage() {
                         {blurb(article.blocks)}
                       </span>
                       <span className="mt-3 inline-flex items-center gap-1 text-xs font-bold text-primary">
-                        Leer y probar
+                        {aiMode ? "Leer guía" : "Leer y probar"}
                         <ArrowRight className="size-3.5 transition-transform group-hover:translate-x-0.5" />
                       </span>
                     </Link>

@@ -3,22 +3,39 @@ import type { Lesson, Unit } from "./types";
 
 export type BriefSlide = {
   label: string;
-  kind: "text" | "code" | "practice";
+  kind: "text" | "code" | "ai_sim" | "practice";
   kicker: string;
   title: string;
   body: string;
 };
 
-/** Opening level of a module explains the theme. Later levels only explain themselves. */
+/** Opening level of a module explains the theme. AI lessons open directly with an interactive simulator. */
 export function levelBriefing(lesson: Lesson, unit: Unit, guide?: LessonGuide, showCode = false): BriefSlide[] {
   const opensModule = unit.lessons[0]?.id === lesson.id;
+  const agents = unit.id.startsWith("ag");
   const practice: BriefSlide = {
     label: "A practicar",
     kind: "practice",
     kicker: "Ahora te toca",
     title: "A practicar",
-    body: "Los retos son de este nivel. Si quieres leer más, la librería está en el menú y no hace falta para esta clase.",
+    body: agents
+      ? "Pon a prueba lo que acabas de ver en el simulador con retos cortos. No necesitas saber código."
+      : "Los retos son de este nivel. Si quieres leer más, la librería está en el menú y no hace falta para esta clase.",
   };
+
+  if (agents) {
+    return [
+      {
+        label: "Explora en vivo",
+        kind: "ai_sim",
+        kicker: "Prueba antes de practicar",
+        title: lesson.title,
+        body: lesson.description,
+      },
+      practice,
+    ];
+  }
+
   const level: BriefSlide = {
     label: "Este nivel",
     kind: "text",
@@ -27,15 +44,12 @@ export function levelBriefing(lesson: Lesson, unit: Unit, guide?: LessonGuide, s
     body: lesson.description,
   };
 
-  const agents = unit.id.startsWith("ag");
   const example: BriefSlide = {
     label: "El ejemplo",
     kind: "code",
-    kicker: agents ? "Mira el ejemplo" : "Mira el código",
-    title: agents ? "Así se escribe" : "¿Qué mostrará Python?",
-    body: agents
-      ? "Léelo de arriba abajo. Luego lo practicas, sin pasar por la librería."
-      : "Lee el ejemplo de arriba abajo. Luego lo practicas, sin pasar por la librería.",
+    kicker: "Mira el código",
+    title: "¿Qué mostrará Python?",
+    body: "Lee el ejemplo de arriba abajo. Luego lo practicas, sin pasar por la librería.",
   };
 
   if (!opensModule || !guide) return showCode ? [level, example, practice] : [level, practice];

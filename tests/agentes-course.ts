@@ -23,7 +23,8 @@ function blobs(exercise: Exercise) {
 const units = unitsForCourse("agentes-ia");
 assert.equal(units.length, 3);
 const opening = units[0]?.lessons.map((lesson) => lesson.id) ?? [];
-assert.deepEqual(opening.slice(0, 5), ["ag1-4d", "ag1-delegar", "ag1-discernir", "ag1-diligencia", "ag1-prompt"]);
+assert.deepEqual(opening.slice(0, 5), ["ag1-llm", "ag1-tokens", "ag1-temperatura", "ag1-contexto", "ag1-criterio"]);
+assert.doesNotMatch(units[0]?.title ?? "", /4D/i);
 const inspection = units.flatMap((unit) => unit.lessons.flatMap((lesson) => lesson.exercises)).find((exercise) => exercise.type === "ai_interpret");
 assert.equal(inspection?.aiLabel, "Respuesta hecha por IA");
 assert.match(inspection?.starterCode ?? "", /Pedido:/);

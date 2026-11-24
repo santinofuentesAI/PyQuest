@@ -5,6 +5,7 @@ import { usePathname } from "next/navigation";
 import { Gem, Heart, Star } from "lucide-react";
 import { Pybot } from "@/components/pybot";
 import { useProgress } from "@/lib/progress-store";
+import { isAiCourse } from "@/lib/courses";
 import { HEART_REGEN_MS, MAX_HEARTS, heartSlotLabel, levelFromXp, msUntilNextHeart } from "@/lib/gamification";
 import { isImmersivePath } from "@/lib/chrome";
 import { useEffect, useState } from "react";
@@ -31,27 +32,56 @@ export function TopBar() {
   const lvl = levelFromXp(progress.xp);
   const until = msUntilNextHeart({ ...progress, heartsUpdatedAt: progress.heartsUpdatedAt }, now);
   const pct = Math.min(100, Math.round((lvl.into / Math.max(1, lvl.needed)) * 100));
-
   const isLanding = pathname === "/";
+  const aiMode = isAiCourse(progress.activeCourseId);
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-md">
-      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-4">
-        <Link href="/" className="flex items-center gap-2 font-heading text-base font-bold tracking-tight">
-          <Pybot size="xs" />
-          <span>PyQuest<span className="hidden text-primary sm:inline">.</span></span>
-        </Link>
+      <div className="mx-auto flex h-14 max-w-5xl items-center justify-between gap-2 px-3 sm:px-4">
+        <div className="flex items-center gap-2 sm:gap-3">
+          <Link href="/" className="flex items-center gap-2 font-heading text-base font-bold tracking-tight" aria-label="PyQuest inicio">
+            <Pybot size="xs" />
+            <span className={cn(!isLanding && "hidden sm:inline")}>
+              PyQuest<span className="text-primary">.</span>
+            </span>
+          </Link>
+          {!isLanding && (
+            <div
+              className="inline-flex items-center rounded-full border bg-muted/70 p-0.5 text-[11px] font-bold"
+              role="group"
+              aria-label="Cambiar entre IA y Python"
+            >
+              <button
+                type="button"
+                aria-pressed={aiMode}
+                onClick={() => progress.setActiveCourse("agentes-ia")}
+                className={cn(
+                  "rounded-full px-2.5 py-1 transition",
+                  aiMode ? "bg-primary text-primary-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                IA
+              </button>
+              <button
+                type="button"
+                aria-pressed={!aiMode}
+                onClick={() => progress.setActiveCourse("python-ia")}
+                className={cn(
+                  "rounded-full px-2.5 py-1 transition",
+                  !aiMode ? "bg-primary text-primary-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
+                )}
+              >
+                Python
+              </button>
+            </div>
+          )}
+        </div>
+
         {isLanding ? (
           <div className="flex items-center gap-2">
             <Link
-              href="/playground"
-              className="hidden h-9 items-center rounded-xl px-3 text-sm font-semibold text-muted-foreground transition hover:bg-muted hover:text-foreground sm:inline-flex"
-            >
-              Laboratorio
-            </Link>
-            <Link
               href="/learn"
-              className="inline-flex h-9 items-center rounded-xl bg-primary px-3.5 text-sm font-bold text-primary-foreground transition hover:opacity-95"
+              className="inline-flex h-9 items-center rounded-xl bg-primary px-3.5 text-xs font-bold text-primary-foreground transition hover:opacity-95 sm:text-sm"
             >
               Ir a clases
             </Link>

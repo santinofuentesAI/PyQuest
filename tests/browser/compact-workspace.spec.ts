@@ -122,18 +122,51 @@ test("AI settings stay collapsed until opened and keep the key in session storag
 });
 
 for (const width of [390, 1440]) {
-  test(`home explains PyQuest clearly without overflow at ${width}px`, async ({ page }) => {
+  test(`Duolingo-style welcome guides newcomers cleanly without overflow at ${width}px`, async ({ page }) => {
     await page.setViewportSize({ width, height: 844 });
     await page.goto("/");
-    await expect(page.getByRole("heading", { level: 1 })).toBeVisible();
-    await expect(page.getByRole("link", { name: /Empezar primera clase gratis|Continuar donde quedaste/ })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Elige tu curso" })).toBeVisible();
-    await expect(page.getByRole("heading", { name: "Qué hay en cada sección" })).toBeVisible();
-    const faq = page.locator("details.quest-disclosure").first();
-    await expect(faq).not.toHaveAttribute("open");
+    await expect(page.getByRole("heading", { name: /Soy Pybot/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Inteligencia Artificial desde 0/ })).toBeVisible();
+    await expect(page.getByRole("button", { name: /Python desde 0/ })).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(true);
-    await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(300);
-    await page.screenshot({ path: `test-results/home-clean-${width}.png`, fullPage: true, animations: "disabled" });
+    await page.screenshot({ path: `test-results/welcome-step1-${width}.png`, fullPage: true, animations: "disabled" });
+    await page.getByRole("button", { name: /Inteligencia Artificial desde 0/ }).click();
+    await expect(page.getByRole("button", { name: /Empiezo desde cero/ })).toBeVisible();
+    await page.getByRole("button", { name: /Empiezo desde cero/ }).click();
+    await expect(page.getByRole("button", { name: /Empezar mi primera clase gratis/ })).toBeVisible();
+    await expect(page.locator("main")).not.toContainText(/script\.py|NumPy|Pandas/);
+    await page.waitForTimeout(300);
+    await page.screenshot({ path: `test-results/welcome-step3-ai-${width}.png`, fullPage: true, animations: "disabled" });
+    await page.getByRole("button", { name: /Empezar mi primera clase gratis/ }).click();
+    await expect(page).toHaveURL(/\/lesson\/ag1-llm$/);
+    await expect(page.getByText(/Simulador · Predicción de palabra/)).toBeVisible();
+    await page.getByRole("button", { name: /Elegir la más probable/ }).click();
+    await expect(page.locator("main")).toContainText("azul");
   });
 }
+
+test("AI track isolates every main section from Python and runs LLM simulators", async ({ page }) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await page.addInitScript(() =>
+    localStorage.setItem(
+      "pyquest-progress-v1",
+      JSON.stringify({ version: 8, state: { activeCourseId: "agentes-ia", welcomeCompleted: true } })
+    )
+  );
+  await page.goto("/learn");
+  await expect(page.locator("#route-heading")).toHaveText("IA desde 0");
+  await expect(page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Taller IA" })).toBeVisible();
+  await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Taller IA" }).click();
+  await expect(page.getByRole("heading", { name: "Taller IA" })).toBeVisible();
+  await expect(page.locator("main")).not.toContainText(/script\.py|NumPy|Pandas|Python/);
+  await page.getByRole("tab", { name: "Temperatura" }).click();
+  await expect(page.getByRole("slider", { name: "Temperatura" })).toBeVisible();
+  await page.screenshot({ path: "test-results/ai-taller-390.png", fullPage: true, animations: "disabled" });
+  await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Retos IA" }).click();
+  await expect(page.getByRole("heading", { name: "Retos IA" })).toBeVisible();
+  await expect(page.locator("main")).not.toContainText(/script\.py|NumPy|Pandas|Python/);
+  await page.getByRole("navigation", { name: "Navegación principal" }).getByRole("link", { name: "Librería" }).click();
+  await expect(page.locator("main")).toContainText("¿Cómo funciona una IA por dentro?");
+  await expect(page.locator("main")).not.toContainText("Fundamentos absolutos");
+});

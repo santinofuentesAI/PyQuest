@@ -60,22 +60,22 @@ export const COURSE_CATALOG: CourseCatalogEntry[] = [
   },
   {
     id: "agentes-ia",
-    title: "Agentes de IA",
-    kicker: "Nuevo",
-    tagline: "Los 4D de Anthropic, prompts, MCP y harness.",
+    title: "IA desde 0",
+    kicker: "Sin código",
+    tagline: "Entiende cómo funciona un LLM, domina los prompts y diseña agentes con simuladores interactivos.",
     description:
-      "El primer tema es gratis: delegar, describir, discernir y ser diligente, y después el prompt, los tokens y el bucle del agente. Luego, MCP y un harness con permisos y evals.",
-    audience: "Quien ya habla con modelos y quiere construir agentes serios, interactivos y evaluables.",
+      "Empieza desde cero y sin programar: mira cómo una IA predice palabras, cuenta tokens y usa creatividad; luego aprende a escribir prompts claros y a diseñar agentes seguros con herramientas.",
+    audience: "Cualquier persona que quiera entender y dominar la Inteligencia Artificial desde cero.",
     includes: [
-      "Primer tema gratis: los 4D, prompts, tokens y el bucle del agente",
-      "Ejercicios de prompts, contratos y el bucle del agente",
-      "Evals con resultado esperado y presupuesto de pasos",
+      "Primer tema gratis: cómo piensa un LLM, tokens, temperatura y alucinaciones",
+      "Simuladores interactivos animados en cada clase (cero código)",
+      "Prompts efectivos, herramientas (MCP), permisos y pruebas de calidad",
     ],
-    comingSoon: "Servidores MCP de ejemplo, skills de collab y un harness más completo.",
+    comingSoon: "Más laboratorios visuales de RAG, flujos multi-agente y casos reales.",
     freeUnitCount: 1,
     priceUsd: COURSE_PRICE_USD,
-    accent: "#c2410c",
-    icon: "bot",
+    accent: "#7c3aed",
+    icon: "sparkles",
   },
 ];
 

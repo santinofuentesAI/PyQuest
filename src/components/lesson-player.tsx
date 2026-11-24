@@ -8,6 +8,7 @@ import { ArrowLeft, ArrowRight, Clock, Flame, Gem, Heart, X, Check, Star, Target
 import type { Exercise, Lesson } from "@/lib/types";
 import { checkExercise, type UserAnswer } from "@/lib/validators";
 import { AgentTerminal, agentScene } from "@/components/agent-terminal";
+import { AiLabScene, aiLabForLesson } from "@/components/ai-labs";
 import { ExerciseView, Hint } from "@/components/exercise-view";
 import { Button } from "@/components/ui/button";
 import { useProgress } from "@/lib/progress-store";
@@ -82,8 +83,9 @@ export function LessonPlayer({
     return () => cancelAnimationFrame(frame);
   }, [exercise?.id, started, done]);
   useEffect(() => {
+    if (ctx?.courseId === "agentes-ia") return;
     if (exercise?.type === "code" || exercise?.type === "data") preloadPython();
-  }, [exercise?.type]);
+  }, [ctx?.courseId, exercise?.type]);
 
   useEffect(() => {
     function onKey(e: KeyboardEvent) {
@@ -209,6 +211,16 @@ export function LessonPlayer({
       <p className="mt-3 text-xs font-bold text-muted-foreground">{introStep + 1} de {slides.length} · {slide.label}</p>
       <div key={introStep} className="quest-enter mt-5 flex-1 rounded-[1.75rem] border bg-card p-5 shadow-sm sm:p-7" aria-live="polite">
         {slide.kind === "text" && <div className="space-y-5"><p className="quest-kicker">{slide.kicker}</p><h2 className="mt-2 font-heading text-2xl font-extrabold">{slide.title}</h2><p className="mt-3 text-base leading-relaxed">{slide.body}</p></div>}
+        {slide.kind === "ai_sim" && (
+          <div className="space-y-4">
+            <div>
+              <p className="quest-kicker">{slide.kicker}</p>
+              <h2 className="mt-1 font-heading text-xl font-extrabold sm:text-2xl">{slide.title}</h2>
+              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{slide.body}</p>
+            </div>
+            {aiLabForLesson(lesson.id) ? <AiLabScene id={aiLabForLesson(lesson.id)!} /> : null}
+          </div>
+        )}
         {slide.kind === "code" && <div>{agentScene(lesson.id) ? <div className="mb-6"><AgentTerminal lessonId={lesson.id} /></div> : null}<p className="quest-kicker">{slide.kicker}</p><h2 className="mt-2 font-heading text-2xl font-extrabold">{slide.title}</h2><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{slide.body}</p>{guide ? <><pre className="mt-5 overflow-x-auto rounded-2xl bg-[#171628] p-4 text-sm leading-6 text-[#c7fff0]" aria-label={ctx?.courseId === "agentes-ia" ? "Ejemplo" : "Ejemplo de Python"}><code>{guide.code}</code></pre><Button variant="outline" className="mt-4 min-h-11 rounded-xl" onClick={() => setShowExampleOutput((v) => !v)} aria-expanded={showExampleOutput}>{showExampleOutput ? "Ocultar resultado" : "Ver resultado"}<Play className="size-4" /></Button>{showExampleOutput && <div className="mt-4 rounded-2xl border border-primary/25 bg-primary/5 p-4"><p className="text-xs font-extrabold uppercase tracking-wider text-primary">{ctx?.courseId === "agentes-ia" ? "Lectura" : "Salida"}</p><pre className="mt-2 whitespace-pre-wrap font-mono text-sm">{guide.output}</pre><p className="mt-4 text-sm leading-relaxed">{guide.explanation}</p></div>}</> : null}</div>}
         {slide.kind === "practice" && <div className="space-y-5"><p className="quest-kicker">{slide.kicker}</p><h2 className="mt-2 font-heading text-2xl font-extrabold">{slide.title}</h2><p className="mt-3 text-base leading-relaxed">{lesson.description}</p><p className="text-sm leading-relaxed text-muted-foreground">{slide.body}</p><div className="flex flex-wrap gap-4 text-xs font-bold text-muted-foreground"><span className="flex items-center gap-1"><Target className="size-4 text-primary" />{total} retos</span><span className="flex items-center gap-1"><Clock className="size-4 text-primary" />5–10 min</span><span className="flex items-center gap-1"><Star className="size-4 text-amber-500" />Hasta {lesson.xp} XP</span></div></div>}
       </div>

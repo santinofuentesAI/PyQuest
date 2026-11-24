@@ -11,6 +11,44 @@ export function normalizeCourseId(id: string | undefined | null): CourseId {
   return DEFAULT_COURSE_ID;
 }
 
+export function isAiCourse(id: string | undefined | null): boolean {
+  return normalizeCourseId(id) === "agentes-ia";
+}
+
+export type TrackProfile = {
+  mode: "ai" | "python";
+  shortLabel: string;
+  learnSubtitle: string;
+  labLabel: string;
+  labHint: string;
+  projectsLabel: string;
+  preloadPyodide: boolean;
+};
+
+export function trackProfile(id: string | undefined | null): TrackProfile {
+  const courseId = normalizeCourseId(id);
+  if (courseId === "agentes-ia") {
+    return {
+      mode: "ai",
+      shortLabel: "IA",
+      learnSubtitle: "IA desde 0 · sin código",
+      labLabel: "Taller IA",
+      labHint: "Simuladores interactivos de cómo piensa una IA",
+      projectsLabel: "Retos IA",
+      preloadPyodide: false,
+    };
+  }
+  return {
+    mode: "python",
+    shortLabel: "Python",
+    learnSubtitle: courseId === "python-datos" ? "Python para análisis de datos" : "Python desde 0",
+    labLabel: "Laboratorio",
+    labHint: "Editor libre de Python en tu navegador",
+    projectsLabel: "Proyectos",
+    preloadPyodide: true,
+  };
+}
+
 export function ownedCourseIds(progress: Pick<UserProgress, "ownedCourseIds" | "unlockAll" | "redeemedCodes">): CourseId[] {
   if (hasFullUnlock(progress)) return COURSE_CATALOG.map((c) => c.id);
   return Array.from(new Set((progress.ownedCourseIds ?? []).map(normalizeCourseId)));
