@@ -22,9 +22,11 @@ assert.equal(later.some((slide) => slide.kind === "code"), false);
 const agents = getUnit("ag1");
 assert.ok(agents);
 const agentSlides = levelBriefing(agents.lessons[0], agents, getLessonGuide("ag1"), true);
-assert.equal(agentSlides.length, 2);
-assert.equal(agentSlides[0].kind, "ai_sim");
-assert.equal(agentSlides[1].kind, "practice");
+assert.equal(agentSlides.length, 3);
+assert.equal(agentSlides[0].kind, "ai_summary");
+assert.ok(agentSlides[0].realWorld);
+assert.equal(agentSlides[1].kind, "ai_sim");
+assert.equal(agentSlides[2].kind, "practice");
 assert.doesNotMatch(agentSlides.map((s) => `${s.title} ${s.kicker} ${s.body}`).join(" "), /Python/i);
 
 console.log("Level briefing keeps the module explanation on the first level and practice on every level.");

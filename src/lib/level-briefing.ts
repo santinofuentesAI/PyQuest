@@ -1,15 +1,19 @@
+import { AI_LESSON_BRIEFS } from "./ai-lesson-briefs";
 import type { LessonGuide } from "./lesson-guides";
 import type { Lesson, Unit } from "./types";
 
 export type BriefSlide = {
   label: string;
-  kind: "text" | "code" | "ai_sim" | "practice";
+  kind: "text" | "code" | "ai_summary" | "ai_sim" | "practice";
   kicker: string;
   title: string;
   body: string;
+  realWorld?: string;
+  keyPoints?: string[];
+  caution?: string;
 };
 
-/** Opening level of a module explains the theme. AI lessons open directly with an interactive simulator. */
+/** Opening level of a module explains the theme. AI lessons open with a realistic summary + live simulator. */
 export function levelBriefing(lesson: Lesson, unit: Unit, guide?: LessonGuide, showCode = false): BriefSlide[] {
   const opensModule = unit.lessons[0]?.id === lesson.id;
   const agents = unit.id.startsWith("ag");
@@ -19,21 +23,30 @@ export function levelBriefing(lesson: Lesson, unit: Unit, guide?: LessonGuide, s
     kicker: "Ahora te toca",
     title: "A practicar",
     body: agents
-      ? "Pon a prueba lo que acabas de ver en el simulador con retos cortos. No necesitas saber código."
+      ? "Pon a prueba lo que acabas de ver con retos cortos y variados. No necesitas saber código."
       : "Los retos son de este nivel. Si quieres leer más, la librería está en el menú y no hace falta para esta clase.",
   };
 
   if (agents) {
-    return [
-      {
-        label: "Explora en vivo",
-        kind: "ai_sim",
-        kicker: "Prueba antes de practicar",
-        title: lesson.title,
-        body: lesson.description,
-      },
-      practice,
-    ];
+    const brief = AI_LESSON_BRIEFS[lesson.id];
+    const summarySlide: BriefSlide = {
+      label: "Resumen realista",
+      kind: "ai_summary",
+      kicker: "Antes de empezar",
+      title: lesson.title,
+      body: brief?.summary ?? lesson.description,
+      realWorld: brief?.realWorld,
+      keyPoints: brief?.keyPoints,
+      caution: brief?.caution,
+    };
+    const simSlide: BriefSlide = {
+      label: "Pruébalo en vivo",
+      kind: "ai_sim",
+      kicker: "Simulador interactivo",
+      title: "Míralo en acción",
+      body: lesson.description,
+    };
+    return [summarySlide, simSlide, practice];
   }
 
   const level: BriefSlide = {

@@ -65,4 +65,31 @@ export const TRACK_LIBRARY: LibraryArticle[] = [
     ] },
     { type: "callout", tone: "warn", text: "Un agente siempre debe tener límite de pasos y confirmación humana antes de borrar, enviar o pagar." },
   ]),
+  a("ag4", "IA con imágenes, voz y PDFs", "IA desde 0", 6, [
+    { type: "p", text: "Los modelos multimodales analizan capturas, documentos y notas de voz, pero siguen prediciendo patrones y pueden adivinar si la imagen es borrosa o el audio tiene ruido." },
+    { type: "list", items: [
+      "Fotos y recibos: exige marcar [ilegible] cuando un número no se vea claro.",
+      "PDFs largos: pide página y cita literal para verificar en segundos.",
+      "Voz: revisa nombres propios, fechas y montos antes de compartir minutas.",
+    ] },
+    { type: "callout", tone: "tip", text: "Sube gráficas completas con título y ejes visibles para evitar interpretaciones inventadas." },
+  ]),
+  a("ag5", "Automatizaciones y flujos sin código", "IA desde 0", 6, [
+    { type: "p", text: "Un buen flujo automático combina un disparador, reglas fijas para lo exacto, IA para texto libre y manejo de errores para detenerse con seguridad." },
+    { type: "list", items: [
+      "Divide un proceso grande en 3 o 4 pasos pequeños y fáciles de probar.",
+      "Usa reglas fijas primero: son instantáneas, gratis y no alucinan.",
+      "Mantén revisión humana antes de enviar mensajes importantes hacia afuera.",
+    ] },
+    { type: "callout", tone: "warn", text: "Fija siempre límites de repeticiones y costo para evitar bucles accidentales." },
+  ]),
+  a("ag6", "Privacidad, sesgos y verificación", "IA desde 0", 6, [
+    { type: "p", text: "El criterio humano sigue siendo clave: cuida qué datos compartes, detecta prejuicios heredados en las respuestas y comprueba audios urgentes o citas antes de confiar." },
+    { type: "list", items: [
+      "Anonimiza nombres, teléfonos y claves antes de pegar casos reales.",
+      "Abre y verifica todo enlace o referencia que genere una IA.",
+      "Ante audios urgentes pidiendo dinero o claves, confirma siempre por otro canal.",
+    ] },
+    { type: "callout", tone: "idea", text: "Transparencia, privacidad y verificación te convierten en un usuario profesional de IA." },
+  ]),
 ];

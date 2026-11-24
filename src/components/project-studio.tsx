@@ -70,7 +70,7 @@ export function ProjectStudio() {
           <div className="mt-5 rounded-2xl border border-primary/20 bg-primary/5 p-4"><p className="flex items-center gap-2 font-bold"><Target className="size-4 text-primary" /> Resultado que demostrarás</p><p className="mt-1 text-sm text-muted-foreground">{project.outcome}</p></div>
           <div className="mt-5 flex flex-wrap gap-2">{project.skills.map((skill) => <span key={skill} className="rounded-full border bg-muted/40 px-3 py-1 text-xs font-bold">{skill}</span>)}</div>
 
-          <div className="mt-7"><div className="flex items-center justify-between"><h3 className="font-bold">Tablero de entrega</h3><span className="text-sm font-bold text-primary">{completed.length}/{total} · {progress}%</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-gradient-to-r from-violet-500 to-cyan-400 transition-all" style={{ width: `${progress}%` }} /></div></div>
+          <div className="mt-7"><div className="flex items-center justify-between"><h3 className="font-bold">Tablero de entrega</h3><span className="text-sm font-bold text-primary">{completed.length}/{total} · {progress}%</span></div><div className="mt-2 h-2 overflow-hidden rounded-full bg-muted"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progress}%` }} /></div></div>
           <Checklist title="Construye" items={project.milestones} prefix="m" checked={completed} onToggle={toggle} />
           <Checklist title="Entrega" items={project.deliverables} prefix="d" checked={completed} onToggle={toggle} />
         </div>

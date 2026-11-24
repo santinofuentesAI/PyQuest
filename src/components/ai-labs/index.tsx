@@ -1,17 +1,27 @@
 "use client";
 
 import { useState } from "react";
-import { Bot, Brain, Flame, Layers, MessageSquare, Sparkles } from "lucide-react";
+import { Bot, Brain, Flame, Image as ImageIcon, Layers, MessageSquare, Sparkles, Workflow } from "lucide-react";
 import { NextTokenSim } from "./next-token-sim";
 import { TokenizerSim } from "./tokenizer-sim";
 import { TemperatureSim } from "./temperature-sim";
 import { ContextWindowSim } from "./context-window-sim";
 import { AgentLoopSim } from "./agent-loop-sim";
+import { MultimodalSim } from "./multimodal-sim";
+import { WorkflowSim } from "./workflow-sim";
 import { AgentTerminal } from "@/components/agent-terminal";
 import { Pybot } from "@/components/pybot";
 import { cn } from "@/lib/utils";
 
-export type AiLabId = "next-token" | "tokenizer" | "temperature" | "context-window" | "prompt-builder" | "agent-loop";
+export type AiLabId =
+  | "next-token"
+  | "tokenizer"
+  | "temperature"
+  | "context-window"
+  | "prompt-builder"
+  | "agent-loop"
+  | "multimodal"
+  | "workflow";
 
 export function aiLabForLesson(lessonId: string): AiLabId | null {
   if (lessonId === "ag1-llm") return "next-token";
@@ -20,6 +30,9 @@ export function aiLabForLesson(lessonId: string): AiLabId | null {
   if (lessonId === "ag1-contexto" || lessonId === "ag1-criterio") return "context-window";
   if (lessonId.startsWith("ag2-")) return "prompt-builder";
   if (lessonId.startsWith("ag3-")) return "agent-loop";
+  if (lessonId.startsWith("ag4-")) return "multimodal";
+  if (lessonId.startsWith("ag5-")) return "workflow";
+  if (lessonId.startsWith("ag6-")) return "context-window";
   return null;
 }
 
@@ -37,6 +50,10 @@ export function AiLabScene({ id }: { id: AiLabId }) {
       return <AgentTerminal lessonId="ag1-engineering" />;
     case "agent-loop":
       return <AgentLoopSim />;
+    case "multimodal":
+      return <MultimodalSim />;
+    case "workflow":
+      return <WorkflowSim />;
   }
 }
 
@@ -47,6 +64,8 @@ const LAB_TABS: { id: AiLabId; label: string; icon: typeof Sparkles; summary: st
   { id: "context-window", label: "Memoria", icon: Brain, summary: "Llena la ventana de contexto para ver por qué una IA olvida reglas." },
   { id: "prompt-builder", label: "Prompts", icon: MessageSquare, summary: "Activa piezas (rol, tarea, evidencia, formato) y compara la respuesta." },
   { id: "agent-loop", label: "Agente", icon: Bot, summary: "Recorre el ciclo Pensar → Herramienta → Resultado → Permiso humano." },
+  { id: "multimodal", label: "Visión y PDF", icon: ImageIcon, summary: "Compara qué ve bien una IA en fotos, PDFs y audio, y dónde suele fallar." },
+  { id: "workflow", label: "Flujos", icon: Workflow, summary: "Combina reglas simples, IA, errores y revisión humana en un flujo." },
 ];
 
 export function AiPlayground() {

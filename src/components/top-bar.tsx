@@ -123,7 +123,7 @@ export function TopBar() {
       </div>
       {!isLanding && (
         <div className="h-1 bg-muted">
-          <div className="h-full bg-gradient-to-r from-violet-500 to-cyan-400 transition-all" style={{ width: `${pct}%` }} />
+          <div className="h-full bg-primary transition-all" style={{ width: `${pct}%` }} />
         </div>
       )}
     </header>

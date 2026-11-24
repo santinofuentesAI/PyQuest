@@ -634,6 +634,23 @@ def inspect_reply(eid, prompt, artifact, questions):
     }
 
 
+def token_order(eid, prompt, blocks, order, explanation, xp=14, difficulty=2, hint=None):
+    sol = "".join(next(b["code"] for b in blocks if b["id"] == i) for i in order)
+    d = {
+        "id": eid,
+        "type": "token_order",
+        "prompt": prompt,
+        "difficulty": difficulty,
+        "xp": xp,
+        "hint": hint,
+        "explanation": explanation,
+        "solution": sol,
+        "blocks": blocks,
+        "correctOrder": order,
+    }
+    return {k: v for k, v in d.items() if v is not None}
+
+
 def agentes_course() -> dict:
     """IA desde 0: cómo funciona un LLM, prompts que funcionan y agentes con herramientas. Sin código."""
     ag1 = unit(
@@ -1676,6 +1693,1022 @@ def agentes_course() -> dict:
         ],
     )
 
+    ag4 = unit(
+        "ag4",
+        4,
+        "IA con imágenes, voz y PDFs",
+        "Aprende cómo la IA lee fotos, contratos largos y notas de voz, y dónde suele cometer errores.",
+        "image",
+        [
+            lesson(
+                "ag4-vision",
+                "Cómo ve una foto",
+                "Qué distingue bien una IA en capturas o pizarras y cuándo conviene pedirle que marque lo ilegible.",
+                [
+                    mc(
+                        "ag4-vis-e1",
+                        "Subes la foto de una pizarra de clase. ¿Para qué sirve mejor la IA?",
+                        [
+                            ("a", "Pasar las ideas principales a apuntes ordenados"),
+                            ("b", "Adivinar el texto que salió cortado fuera de la foto"),
+                            ("c", "Leer un número borroso con 100 % de certeza"),
+                        ],
+                        "a",
+                        "Con texto grande y claro ordena muy bien; si algo está borroso o cortado, no puede estar segura.",
+                    ),
+                    find_err(
+                        "ag4-vis-e2",
+                        "Este prompt para leer un ticket tiene un fallo que provoca inventos. ¿Cuál es?",
+                        [
+                            ("a", "No le permite marcar [ilegible] si un número está borroso"),
+                            ("b", "Pedir que responda en español"),
+                            ("c", "Subir una sola foto por mensaje"),
+                        ],
+                        "a",
+                        "Sin permiso para decir [ilegible], el modelo suele adivinar dígitos parecidos como 3 y 8.",
+                        starter="Prompt: Transcribe todos los precios de este ticket sin dejar ninguno vacío.",
+                    ),
+                    matching(
+                        "ag4-vis-e3",
+                        "Relaciona cada imagen con la expectativa realista.",
+                        [
+                            {"id": "l1", "text": "Captura nítida de una gráfica"},
+                            {"id": "l2", "text": "Foto oscura de factura arrugada"},
+                            {"id": "l3", "text": "Gráfica recortada sin eje Y"},
+                        ],
+                        [
+                            {"id": "r1", "text": "Resume bien la tendencia principal"},
+                            {"id": "r2", "text": "Riesgo alto de confundir números"},
+                            {"id": "r3", "text": "Puede inventar qué miden las barras"},
+                        ],
+                        {"l1": "r1", "l2": "r2", "l3": "r3"},
+                        "La calidad de la imagen y el contexto completo deciden la fiabilidad de la lectura.",
+                    ),
+                    fill(
+                        "ag4-vis-e4",
+                        "Completa la regla para fotos con texto borroso.",
+                        "Si un dato de la imagen no se distingue claro, pide a la IA que escriba ___.",
+                        [{"accepted": ["[ilegible]", "ilegible", "No consta", "no legible"]}],
+                        "Obligar a marcar lo borroso evita que complete cifras al azar.",
+                        hint="Indica que no se puede leer.",
+                    ),
+                    token_order(
+                        "ag4-vis-e5",
+                        "Construye el prompt pieza por pieza para leer una captura sin inventos.",
+                        [
+                            {"id": "a", "code": "Transcribe esta captura "},
+                            {"id": "b", "code": "en una tabla "},
+                            {"id": "c", "code": "y marca [ilegible] "},
+                            {"id": "d", "code": "si falta nitidez."},
+                        ],
+                        ["a", "b", "c", "d"],
+                        "Tarea + formato + regla anti-inventos funciona igual en imágenes.",
+                    ),
+                ],
+                level=1,
+            ),
+            lesson(
+                "ag4-documentos",
+                "PDFs y contratos largos",
+                "Cómo extraer cláusulas o tablas de documentos largos sin perder detalles del medio.",
+                [
+                    mc(
+                        "ag4-doc-e1",
+                        "Tienes un contrato de 25 páginas y quieres revisar las condiciones de cancelación. ¿Qué conviene pedir?",
+                        [
+                            ("a", "«Busca cancelación, resume en 3 puntos y cita página y frase exacta»"),
+                            ("b", "«Resume todo el contrato en 1 palabra»"),
+                            ("c", "«Dime si me conviene firmarlo sin darte contexto»"),
+                        ],
+                        "a",
+                        "Pedir página y cita literal te permite verificar la cláusula real en segundos.",
+                    ),
+                    mc(
+                        "ag4-doc-e2",
+                        "¿Dónde fallan más seguido los modelos al leer un PDF?",
+                        [
+                            ("a", "En tablas escaneadas con muchas columnas o texto girado"),
+                            ("b", "En párrafos cortos con texto seleccionable"),
+                            ("c", "En títulos grandes de portada"),
+                        ],
+                        "a",
+                        "Las tablas escaneadas pueden desalinear filas y mover un precio a otro producto.",
+                    ),
+                    fill(
+                        "ag4-doc-e3",
+                        "Completa qué hace verificable cualquier resumen de PDF.",
+                        "Pide siempre que cite el número de ___ donde encontró cada dato.",
+                        [{"accepted": ["página", "pagina", "sección", "seccion"]}],
+                        "Una cita con página te ahorra leer 25 hojas pero te da control total.",
+                        hint="Dónde está ubicado dentro del documento.",
+                    ),
+                    reorder(
+                        "ag4-doc-e4",
+                        "Ordena el flujo seguro para revisar un documento extenso.",
+                        [
+                            {"id": "a", "code": "Divide el PDF por secciones si es enorme"},
+                            {"id": "b", "code": "Pide extraer puntos clave citando página"},
+                            {"id": "c", "code": "Comprueba dos cifras o tablas directamente en el PDF"},
+                            {"id": "d", "code": "Redacta tu conclusión final"},
+                        ],
+                        ["a", "b", "c", "d"],
+                        "Así combinas velocidad de lectura con verificación humana.",
+                    ),
+                    mc(
+                        "ag4-doc-e5",
+                        "Un PDF es en realidad 20 fotos escaneadas de baja calidad. ¿Qué debes hacer?",
+                        [
+                            ("a", "Revisar manualmente cifras, nombres y totales importantes"),
+                            ("b", "Confiar al 100 % sin abrir el archivo"),
+                            ("c", "Subir la temperatura a 1.4"),
+                        ],
+                        "a",
+                        "Los escaneos borrosos son mucho más propensos a errores de lectura que el texto digital.",
+                    ),
+                ],
+                level=2,
+            ),
+            lesson(
+                "ag4-voz",
+                "Audio, notas de voz y reuniones",
+                "Convierte audio en minutas útiles detectando dónde suelen fallar las transcripciones.",
+                [
+                    mc(
+                        "ag4-voz-e1",
+                        "Grabas una nota de voz de 3 minutos con ideas desordenadas. ¿Qué sabe hacer muy bien la IA?",
+                        [
+                            ("a", "Transcribirla y ordenarla en una lista limpia de tareas"),
+                            ("b", "Adivinar quién estaba en la sala si nunca se presentaron"),
+                            ("c", "Corregir datos que olvidaste mencionar"),
+                        ],
+                        "a",
+                        "Pasar voz desordenada a tareas concretas es uno de los usos más rápidos y seguros.",
+                    ),
+                    matching(
+                        "ag4-voz-e2",
+                        "Empareja cada dificultad del audio con su riesgo al transcribir.",
+                        [
+                            {"id": "l1", "text": "Nombres propios o marcas poco comunes"},
+                            {"id": "l2", "text": "Dos personas hablando a la vez"},
+                            {"id": "l3", "text": "Cifras dichas muy rápido"},
+                        ],
+                        [
+                            {"id": "r1", "text": "Se escriben parecido pero con ortografía incorrecta"},
+                            {"id": "r2", "text": "Asigna una frase a la persona equivocada"},
+                            {"id": "r3", "text": "Confunde montos como 15 y 50"},
+                        ],
+                        {"l1": "r1", "l2": "r2", "l3": "r3"},
+                        "Siempre revisa nombres, responsables y cifras antes de enviar una minuta.",
+                    ),
+                    fill(
+                        "ag4-voz-e3",
+                        "Completa qué revisar antes de compartir el resumen de una reunión.",
+                        "Antes de enviar la minuta, verifica nombres, fechas y ___ mencionados.",
+                        [{"accepted": ["cifras", "números", "numeros", "montos", "acuerdos"]}],
+                        "Esos tres elementos son los más sensibles a errores de transcripción.",
+                        hint="Por ejemplo: precios, horas o cantidades.",
+                    ),
+                    find_err(
+                        "ag4-voz-e4",
+                        "¿Qué error cometió este equipo al usar IA en su reunión?",
+                        [
+                            ("a", "Envió la minuta automática a clientes sin revisar nombres ni compromisos"),
+                            ("b", "Grabó la reunión con buen micrófono"),
+                            ("c", "Pidió resumir en 4 acuerdos concretos"),
+                        ],
+                        "a",
+                        "Un error de transcripción en un monto o compromiso puede generar malentendidos serios.",
+                        starter="Flujo: Grabar llamada -> Transcribir con IA -> Enviar directo a 30 clientes.",
+                    ),
+                    mc(
+                        "ag4-voz-e5",
+                        "Si en tu reunión usan términos internos de tu empresa, ¿qué mejora la transcripción?",
+                        [
+                            ("a", "Dar una mini lista con esos nombres exactos en el prompt de resumen"),
+                            ("b", "Hablar más rápido para ahorrar tiempo"),
+                            ("c", "Poner música de fondo"),
+                        ],
+                        "a",
+                        "Dar el glosario correcto ayuda al modelo a corregir nombres mal transcritos.",
+                    ),
+                ],
+                level=3,
+            ),
+            lesson(
+                "ag4-limites",
+                "Límites visuales y de contexto",
+                "Por qué ver una imagen o escuchar un audio no vuelve infalible a la IA.",
+                [
+                    mc(
+                        "ag4-lim-e1",
+                        "Envías una captura sin explicar qué quieres. ¿Qué suele pasar?",
+                        [
+                            ("a", "La IA describe todo por encima en vez de resolver tu duda concreta"),
+                            ("b", "Lee tu mente automáticamente"),
+                            ("c", "Borra la captura"),
+                        ],
+                        "a",
+                        "Acompaña siempre la imagen con una pregunta clara y concreta.",
+                    ),
+                    token_order(
+                        "ag4-lim-e2",
+                        "Ordena las piezas para pedir ayuda con una captura de pantalla.",
+                        [
+                            {"id": "a", "code": "Mira esta captura: "},
+                            {"id": "b", "code": "dime qué significa "},
+                            {"id": "c", "code": "el aviso rojo "},
+                            {"id": "d", "code": "en 2 líneas."},
+                        ],
+                        ["a", "b", "c", "d"],
+                        "Señalar qué mirar y en qué formato quieres la ayuda ahorra varios turnos.",
+                    ),
+                    fill(
+                        "ag4-lim-e3",
+                        "Completa qué necesita una gráfica para interpretarse bien.",
+                        "Para no inventar conclusiones, una gráfica debe mostrar título, unidades y ___.",
+                        [{"accepted": ["ejes", "n", "escala", "valores"]}],
+                        "Sin ejes visibles, cualquier barra puede malinterpretarse.",
+                        hint="Las líneas horizontal y vertical con números.",
+                    ),
+                    mc(
+                        "ag4-lim-e4",
+                        "Si subes 12 fotos a la vez en un mismo mensaje, ¿qué riesgo aparece?",
+                        [
+                            ("a", "Consumes mucho contexto y el modelo mezcla detalles de una foto con otra"),
+                            ("b", "Las fotos se vuelven más nítidas"),
+                            ("c", "Se reduce el consumo de tokens"),
+                        ],
+                        "a",
+                        "Agrupar de 1 a 3 imágenes por tarea concreta mantiene alta la precisión.",
+                    ),
+                    matching(
+                        "ag4-lim-e5",
+                        "Empareja cada problema multimodal con su solución rápida.",
+                        [
+                            {"id": "l1", "text": "Foto recortada sin contexto"},
+                            {"id": "l2", "text": "Texto pequeño o borroso"},
+                            {"id": "l3", "text": "10 archivos mezclados"},
+                        ],
+                        [
+                            {"id": "r1", "text": "Sube la captura completa o explica por escrito"},
+                            {"id": "r2", "text": "Acerca la cámara o exige [ilegible]"},
+                            {"id": "r3", "text": "Procesa por bloques pequeños"},
+                        ],
+                        {"l1": "r1", "l2": "r2", "l3": "r3"},
+                        "Entradas limpias = resultados confiables.",
+                    ),
+                ],
+                level=4,
+            ),
+            lesson(
+                "ag4-taller",
+                "Taller multimodal práctico",
+                "Elige el mejor enfoque para facturas, apuntes y notas de voz del día a día.",
+                [
+                    mc(
+                        "ag4-tal-e1",
+                        "Quieres pasar 4 recibos de viaje a una tabla de gastos. ¿Qué instrucción es mejor?",
+                        [
+                            ("a", "«Extrae fecha, comercio y total en tabla. Si un monto está borroso, escribe [revisar].»"),
+                            ("b", "«Calcula mis impuestos del año con estas fotos.»"),
+                            ("c", "«Haz un resumen poético de mis compras.»"),
+                        ],
+                        "a",
+                        "Estructura clara + marca de revisión para números dudosos.",
+                    ),
+                    inspect_reply(
+                        "ag4-tal-e2",
+                        "Revisa esta extracción de un recibo hecha por IA.",
+                        "Foto: Café Sol · Total parcialmente cortado: $1_5.00\n"
+                        "Respuesta de la IA:\n"
+                        "Comercio: Café Sol\n"
+                        "Total: $145.00",
+                        [
+                            reply_question(
+                                "¿Qué hizo mal la IA en esta extracción?",
+                                "Adivinó el dígito faltante (4) en lugar de avisar que estaba cortado",
+                                [
+                                    "Leyó mal el nombre Café Sol",
+                                    "Puso el signo de pesos",
+                                    "No hizo nada mal",
+                                ],
+                                "Si un dígito está cortado, debe marcar [ilegible] o pedir confirmación.",
+                                4,
+                                4,
+                            ),
+                        ],
+                    ),
+                    fill(
+                        "ag4-tal-e3",
+                        "Completa la regla de oro en documentos importantes.",
+                        "En recibos o contratos, verifica los ___ clave directamente en el original.",
+                        [{"accepted": ["totales", "números", "numeros", "datos", "montos"]}],
+                        "La IA prepara la tabla; tú validas las cifras finales.",
+                        hint="Las cantidades finales.",
+                    ),
+                    reorder(
+                        "ag4-tal-e4",
+                        "Ordena cómo convertir una nota de voz en un plan claro.",
+                        [
+                            {"id": "a", "code": "Graba en un lugar con poco ruido"},
+                            {"id": "b", "code": "Pide transcribir y separar en 3 viñetas de acción"},
+                            {"id": "c", "code": "Corrige nombres propios y fechas"},
+                            {"id": "d", "code": "Guarda la lista final en tus pendientes"},
+                        ],
+                        ["a", "b", "c", "d"],
+                        "En menos de 2 minutos pasas de audio desordenado a tareas claras.",
+                    ),
+                    mc(
+                        "ag4-tal-e5",
+                        "¿Cuál es la ventaja principal de combinar texto + imagen o audio en IA?",
+                        [
+                            ("a", "Trabajas directo sobre fotos, documentos y voz sin transcribir todo a mano"),
+                            ("b", "Ya no necesitas revisar nunca más ningún dato"),
+                            ("c", "Elimina por completo las alucinaciones"),
+                        ],
+                        "a",
+                        "Ahorras muchísimo trabajo manual manteniendo tu revisión en los puntos clave.",
+                    ),
+                ],
+                level=5,
+            ),
+        ],
+    )
+
+    ag5 = unit(
+        "ag5",
+        5,
+        "Automatizaciones y flujos sin código",
+        "Conecta disparadores, reglas simples e IA para ahorrar tiempo en tareas repetitivas.",
+        "workflow",
+        [
+            lesson(
+                "ag5-disparadores",
+                "Disparadores y acciones",
+                "Todo flujo automático tiene un evento que lo inicia y una cadena de pasos útiles.",
+                [
+                    mc(
+                        "ag5-dis-e1",
+                        "¿Qué es un «disparador» (trigger) en una automatización?",
+                        [
+                            ("a", "El evento que arranca el flujo, como recibir un formulario o llegar las 9:00"),
+                            ("b", "Un botón para borrar la computadora"),
+                            ("c", "Una contraseña secreta"),
+                        ],
+                        "a",
+                        "Sin disparador, el flujo tendría que ejecutarse manualmente cada vez.",
+                    ),
+                    matching(
+                        "ag5-dis-e2",
+                        "Relaciona cada parte del flujo con su ejemplo.",
+                        [
+                            {"id": "l1", "text": "Disparador"},
+                            {"id": "l2", "text": "Paso con IA"},
+                            {"id": "l3", "text": "Acción final"},
+                        ],
+                        [
+                            {"id": "r1", "text": "Llega una consulta nueva en la web"},
+                            {"id": "r2", "text": "Resume la duda en 2 líneas y sugiere respuesta"},
+                            {"id": "r3", "text": "Guarda el borrador en tu bandeja"},
+                        ],
+                        {"l1": "r1", "l2": "r2", "l3": "r3"},
+                        "Disparador + proceso + acción es la estructura de casi toda automatización.",
+                    ),
+                    fill(
+                        "ag5-dis-e3",
+                        "Completa qué tareas conviene automatizar primero.",
+                        "Empieza automatizando tareas ___ donde un error no cause daño grave.",
+                        [{"accepted": ["repetitivas", "frecuentes", "rutinarias", "simples"]}],
+                        "Ganarás horas cada semana con riesgo mínimo.",
+                        hint="Las que haces igual muchas veces.",
+                    ),
+                    reorder(
+                        "ag5-dis-e4",
+                        "Ordena un flujo automático de soporte seguro.",
+                        [
+                            {"id": "a", "code": "Llega un mensaje de cliente"},
+                            {"id": "b", "code": "Clasifica el tema del mensaje"},
+                            {"id": "c", "code": "Prepara un borrador con tu política"},
+                            {"id": "d", "code": "Espera tu revisión antes de enviar"},
+                        ],
+                        ["a", "b", "c", "d"],
+                        "Automatizar el borrador ahorra 80 % del tiempo y mantiene el control humano.",
+                    ),
+                    mc(
+                        "ag5-dis-e5",
+                        "¿Qué tarea NO deberías automatizar por completo al empezar?",
+                        [
+                            ("a", "Aprobar transferencias bancarias sin revisión humana"),
+                            ("b", "Etiquetar correos recibidos por tema"),
+                            ("c", "Resumir notas de reunión en un borrador"),
+                        ],
+                        "a",
+                        "Las acciones financieras o irreversibles requieren confirmación humana.",
+                    ),
+                ],
+                level=1,
+            ),
+            lesson(
+                "ag5-pasos",
+                "Pasos pequeños y encadenados",
+                "Por qué dividir un flujo en 3 pasos simples supera a un solo prompt gigante.",
+                [
+                    mc(
+                        "ag5-pas-e1",
+                        "¿Por qué funciona mejor dividir una automatización en 3 pasos pequeños?",
+                        [
+                            ("a", "Cada paso hace una sola cosa clara y es mucho más fácil detectar dónde falló"),
+                            ("b", "Para gastar más batería"),
+                            ("c", "Porque la IA no puede leer más de 10 palabras"),
+                        ],
+                        "a",
+                        "Separar «extraer», «resumir» y «formatear» reduce errores y facilita corregir.",
+                    ),
+                    token_order(
+                        "ag5-pas-e2",
+                        "Arma la secuencia lógica de un flujo de estudio.",
+                        [
+                            {"id": "a", "code": "Cuando guardo una nota -> "},
+                            {"id": "b", "code": "extraer 3 ideas clave -> "},
+                            {"id": "c", "code": "crear 2 preguntas -> "},
+                            {"id": "d", "code": "guardar en repaso."},
+                        ],
+                        ["a", "b", "c", "d"],
+                        "Cada paso alimenta al siguiente con una salida limpia.",
+                    ),
+                    fill(
+                        "ag5-pas-e3",
+                        "Completa la ventaja de pasos pequeños.",
+                        "Si un flujo falla en el paso 2, saber exactamente qué paso falló facilita ___ rápido.",
+                        [{"accepted": ["corregir", "arreglar", "reparar", "depurar"]}],
+                        "En flujos gigantes de un solo bloque es muy difícil saber qué parte falló.",
+                        hint="Arreglar el error.",
+                    ),
+                    find_err(
+                        "ag5-pas-e4",
+                        "¿Qué fallo de diseño tiene este flujo?",
+                        [
+                            ("a", "Le pide a un solo paso gigante leer, traducir, decidir precios y enviar 50 correos"),
+                            ("b", "Empieza cada viernes a las 18:00"),
+                            ("c", "Guarda un registro de lo que hizo"),
+                        ],
+                        "a",
+                        "Un solo paso sobrecargado mezcla responsabilidades y multiplica fallos.",
+                        starter="Paso único: Lee todo el archivo, traduce, calcula descuentos y envía correos.",
+                    ),
+                    mc(
+                        "ag5-pas-e5",
+                        "Si el paso 1 extrae datos limpios, ¿qué logra el paso 2?",
+                        [
+                            ("a", "Trabajar con información ordenada y cometer menos errores"),
+                            ("b", "Ignorar el paso 1"),
+                            ("c", "Inventar nuevos datos"),
+                        ],
+                        "a",
+                        "Una salida limpia del paso anterior mejora toda la cadena.",
+                    ),
+                ],
+                level=2,
+            ),
+            lesson(
+                "ag5-reglas",
+                "Cuándo usar reglas simples vs IA",
+                "No todo necesita IA: aprende cuándo basta un filtro exacto para ahorrar costo y evitar errores.",
+                [
+                    mc(
+                        "ag5-reg-e1",
+                        "Si el asunto del correo dice exactamente «Factura», quieres moverlo a Contabilidad. ¿Qué conviene usar?",
+                        [
+                            ("a", "Una regla fija simple: es gratis, instantánea y nunca alucina"),
+                            ("b", "Un modelo grande de IA para pensar qué significa «Factura»"),
+                            ("c", "Un generador de imágenes"),
+                        ],
+                        "a",
+                        "Si una regla exacta resuelve el problema, úsala antes que la IA.",
+                    ),
+                    matching(
+                        "ag5-reg-e2",
+                        "Decide cuándo usar regla fija y cuándo usar IA.",
+                        [
+                            {"id": "l1", "text": "Detectar si un campo obligatorio viene vacío"},
+                            {"id": "l2", "text": "Resumir una queja larga escrita en texto libre"},
+                            {"id": "l3", "text": "Redirigir correos con la palabra exacta «Urgente»"},
+                        ],
+                        [
+                            {"id": "r1", "text": "Regla fija simple"},
+                            {"id": "r2", "text": "Modelo de IA"},
+                            {"id": "r3", "text": "Regla fija simple"},
+                        ],
+                        {"l1": "r1", "l2": "r2", "l3": "r3"},
+                        "Combina reglas deterministas para lo exacto e IA para el lenguaje libre.",
+                    ),
+                    fill(
+                        "ag5-reg-e3",
+                        "Completa cuándo brilla la IA frente a una regla fija.",
+                        "La IA aporta valor real cuando la entrada es ___ libre y variable.",
+                        [{"accepted": ["texto", "lenguaje", "mensaje"]}],
+                        "Para reglas exactas de sí/no, una condición fija es imbatible.",
+                        hint="Palabras escritas por personas sin formato fijo.",
+                    ),
+                    mc(
+                        "ag5-reg-e4",
+                        "¿Qué ventaja económica tiene filtrar primero con reglas fijas antes de llamar a la IA?",
+                        [
+                            ("a", "Solo pagas o consumes IA en los mensajes que de verdad la necesitan"),
+                            ("b", "Aumenta la factura al doble"),
+                            ("c", "Hace más lento el proceso"),
+                        ],
+                        "a",
+                        "Filtrar spam o mensajes obvios con reglas fijas ahorra muchísimo presupuesto.",
+                    ),
+                    mc(
+                        "ag5-reg-e5",
+                        "En un flujo híbrido (regla + IA), ¿qué va primero normalmente?",
+                        [
+                            ("a", "Las reglas rápidas de limpieza y validación"),
+                            ("b", "Enviar el correo al cliente antes de leerlo"),
+                            ("c", "Subir la temperatura al máximo"),
+                        ],
+                        "a",
+                        "Validar que existan los datos antes de llamar a la IA evita llamadas inútiles.",
+                    ),
+                ],
+                level=3,
+            ),
+            lesson(
+                "ag5-errores",
+                "Qué pasa cuando algo falla",
+                "Prepara tus flujos para datos vacíos, servicios caídos y límites de costo.",
+                [
+                    mc(
+                        "ag5-err-e1",
+                        "Un cliente envía un formulario sin escribir su mensaje. ¿Qué debe hacer el flujo?",
+                        [
+                            ("a", "Detenerse y avisar que falta el mensaje, sin enviar respuesta vacía"),
+                            ("b", "Inventar una duda cualquiera y responderla"),
+                            ("c", "Mandar un correo con texto «undefined»"),
+                        ],
+                        "a",
+                        "Validar entradas vacías evita enviar mensajes rotos o ridículos.",
+                    ),
+                    find_err(
+                        "ag5-err-e2",
+                        "¿Qué le falta a este flujo automático para ser seguro?",
+                        [
+                            ("a", "Un límite de repeticiones y un aviso si el servicio falla"),
+                            ("b", "Más colores en los botones"),
+                            ("c", "Ejecutarse 100 veces por segundo"),
+                        ],
+                        "a",
+                        "Sin límite de reintentos, un fallo temporal puede repetir la misma acción sin parar.",
+                        starter="Si falla la respuesta, vuelve a intentar para siempre hasta que funcione.",
+                    ),
+                    fill(
+                        "ag5-err-e3",
+                        "Completa qué hacer si un paso de IA devuelve un error.",
+                        "Si un paso falla, guarda el caso en pendientes y envía un ___ al responsable.",
+                        [{"accepted": ["aviso", "alerta", "mensaje", "reporte"]}],
+                        "Nunca ocultes fallos en silencio si afectan a personas reales.",
+                        hint="Una notificación.",
+                    ),
+                    matching(
+                        "ag5-err-e4",
+                        "Conecta cada fallo con su protección correcta.",
+                        [
+                            {"id": "l1", "text": "El servicio de IA está lento o caído"},
+                            {"id": "l2", "text": "Llega un formulario incompleto"},
+                            {"id": "l3", "text": "Un flujo se repite por error"},
+                        ],
+                        [
+                            {"id": "r1", "text": "Tiempo de espera máximo + guardar en cola"},
+                            {"id": "r2", "text": "Validación previa antes de llamar a la IA"},
+                            {"id": "r3", "text": "Límite máximo de pasos y costo"},
+                        ],
+                        {"l1": "r1", "l2": "r2", "l3": "r3"},
+                        "Pensar en fallos convierte una demo bonita en una herramienta confiable.",
+                    ),
+                    mc(
+                        "ag5-err-e5",
+                        "¿Por qué conviene poner un tope mensual o diario de uso en flujos automáticos?",
+                        [
+                            ("a", "Para evitar sorpresas de costo si llega un pico inesperado o un bucle"),
+                            ("b", "Para impedir que funcione el lunes"),
+                            ("c", "No sirve de nada"),
+                        ],
+                        "a",
+                        "Los límites de presupuesto protegen tu bolsillo y frenan bucles accidentales.",
+                    ),
+                ],
+                level=4,
+            ),
+            lesson(
+                "ag5-flujo",
+                "Diseña tu automatización",
+                "Integra disparador, regla fija, IA, manejo de errores y revisión humana.",
+                [
+                    reorder(
+                        "ag5-flu-e1",
+                        "Ordena una automatización profesional de principio a fin.",
+                        [
+                            {"id": "a", "code": "Disparador: llega nuevo documento"},
+                            {"id": "b", "code": "Regla: comprobar que no esté vacío"},
+                            {"id": "c", "code": "IA: resumir en 3 viñetas verificables"},
+                            {"id": "d", "code": "Humano: aprobar antes de publicar"},
+                        ],
+                        ["a", "b", "c", "d"],
+                        "Validación previa + IA enfocada + revisión humana.",
+                    ),
+                    mc(
+                        "ag5-flu-e2",
+                        "¿Cómo sabes si tu automatización realmente te ahorra trabajo?",
+                        [
+                            ("a", "La pruebas con 10 casos reales (incluidos errores) y mides cuánto tiempo ahorra"),
+                            ("b", "La activas sin probarla nunca"),
+                            ("c", "Le preguntas a la IA si le gustó el diseño"),
+                        ],
+                        "a",
+                        "Medir en casos reales te confirma si funciona o si te genera más revisiones.",
+                    ),
+                    fill(
+                        "ag5-flu-e3",
+                        "Completa la regla para envíos externos automáticos.",
+                        "Antes de que un flujo envíe mensajes a clientes reales, añade una pausa de ___ humana.",
+                        [{"accepted": ["revisión", "revision", "confirmación", "confirmacion", "aprobación"]}],
+                        "Especialmente en los primeros meses de un flujo nuevo.",
+                        hint="Mirar y aprobar antes de enviar.",
+                    ),
+                    mc(
+                        "ag5-flu-e4",
+                        "Si un flujo falla 3 veces seguidas en el mismo tipo de mensaje, ¿qué haces?",
+                        [
+                            ("a", "Ajustar el paso o regla que falló y volver a probar esos casos"),
+                            ("b", "Ignorarlo para siempre"),
+                            ("c", "Quitar todas las validaciones"),
+                        ],
+                        "a",
+                        "Los errores reales son la mejor pista para mejorar el flujo.",
+                    ),
+                    mc(
+                        "ag5-flu-e5",
+                        "¿Cuál es el mayor superpoder de unir reglas simples + IA?",
+                        [
+                            ("a", "Velocidad y orden automático manteniendo precisión y control"),
+                            ("b", "Eliminar por completo el criterio humano"),
+                            ("c", "Evitar comprobar datos importantes"),
+                        ],
+                        "a",
+                        "Tú diseñas el sistema y decides dónde importa tu criterio.",
+                    ),
+                ],
+                level=5,
+            ),
+        ],
+    )
+
+    ag6 = unit(
+        "ag6",
+        6,
+        "Privacidad, sesgos y verificación",
+        "Cuida tus datos, detecta prejuicios en respuestas de IA y comprueba deepfakes o citas falsas.",
+        "shield",
+        [
+            lesson(
+                "ag6-privacidad",
+                "Privacidad y datos sensibles",
+                "Qué nunca debes pegar en un chat público y cómo anonimizar ejemplos reales.",
+                [
+                    mc(
+                        "ag6-pri-e1",
+                        "Necesitas mejorar un correo para un cliente real llamado Carlos Pérez con su teléfono y RFC. ¿Qué haces antes de pegarlo?",
+                        [
+                            ("a", "Reemplazas nombre, teléfono y RFC por datos ficticios como «Cliente A»"),
+                            ("b", "Pegas todos los datos privados porque el chat es rápido"),
+                            ("c", "Pegas también su contraseña"),
+                        ],
+                        "a",
+                        "Anonimizar lleva 5 segundos y protege la privacidad de tus clientes y la tuya.",
+                    ),
+                    find_err(
+                        "ag6-pri-e2",
+                        "¿Qué riesgo grave tiene este mensaje enviado a un chat público?",
+                        [
+                            ("a", "Incluye una clave privada de acceso que nunca debe compartirse"),
+                            ("b", "Pide ayuda para resumir un texto"),
+                            ("c", "Está escrito en español"),
+                        ],
+                        "a",
+                        "Claves, tokens y contraseñas deben quedarse fuera de cualquier chat de IA.",
+                        starter="Hola IA, revisa por qué falla mi cuenta usando mi clave sk-live-987654321.",
+                    ),
+                    fill(
+                        "ag6-pri-e3",
+                        "Completa la técnica para pedir ayuda sin exponer datos reales.",
+                        "Antes de pegar un caso real, ___ nombres, teléfonos y documentos.",
+                        [{"accepted": ["anonimiza", "oculta", "borra", "quita", "reemplaza"]}],
+                        "Usar «Persona A» o «Empresa X» mantiene la utilidad del ejemplo sin exponer a nadie.",
+                        hint="Cambiar datos reales por genéricos.",
+                    ),
+                    matching(
+                        "ag6-pri-e4",
+                        "Clasifica cada dato según puedas pegarlo o no en un chat público.",
+                        [
+                            {"id": "l1", "text": "Un borrador genérico sin nombres reales"},
+                            {"id": "l2", "text": "Historial médico con nombre y DNI"},
+                            {"id": "l3", "text": "Tu contraseña o clave bancaria"},
+                        ],
+                        [
+                            {"id": "r1", "text": "Seguro de compartir"},
+                            {"id": "r2", "text": "Prohibido sin anonimizar y autorización"},
+                            {"id": "r3", "text": "Nunca compartir"},
+                        ],
+                        {"l1": "r1", "l2": "r2", "l3": "r3"},
+                        "Distinguir datos públicos, internos y secretos evita filtraciones.",
+                    ),
+                    mc(
+                        "ag6-pri-e5",
+                        "¿Qué conviene revisar en la configuración de tu herramienta de IA si trabajas con documentos de empresa?",
+                        [
+                            ("a", "Si el proveedor usa tus conversaciones para entrenar futuros modelos o tiene modo privado"),
+                            ("b", "Solo el tamaño de la letra"),
+                            ("c", "Únicamente el color del ícono"),
+                        ],
+                        "a",
+                        "Las cuentas empresariales suelen desactivar el entrenamiento con tus datos por defecto.",
+                    ),
+                ],
+                level=1,
+            ),
+            lesson(
+                "ag6-sesgos",
+                "Sesgos en datos y respuestas",
+                "Por qué una IA puede reproducir estereotipos y cómo pedir criterios objetivos.",
+                [
+                    mc(
+                        "ag6-ses-e1",
+                        "¿De dónde salen los sesgos o prejuicios en las respuestas de una IA?",
+                        [
+                            ("a", "De los patrones y desequilibrios presentes en los millones de textos humanos con que aprendió"),
+                            ("b", "De un error del monitor"),
+                            ("c", "La IA no puede tener sesgos nunca"),
+                        ],
+                        "a",
+                        "Si los textos históricos repiten un estereotipo, el modelo puede imitarlo si no se corrige.",
+                    ),
+                    mc(
+                        "ag6-ses-e2",
+                        "¿Por qué es mala idea dejar que una IA decida sola a quién contratar o aprobar?",
+                        [
+                            ("a", "Puede discriminar de forma oculta y las decisiones sobre personas exigen criterio humano transparente"),
+                            ("b", "Porque siempre elige al primero alfabéticamente"),
+                            ("c", "Porque no sabe leer archivos"),
+                        ],
+                        "a",
+                        "En selección, créditos o evaluaciones escolares, la decisión final debe ser humana y auditable.",
+                    ),
+                    fill(
+                        "ag6-ses-e3",
+                        "Completa qué ayuda a reducir respuestas sesgadas.",
+                        "En lugar de pedir «elige al mejor candidato», define ___ objetivos y medibles.",
+                        [{"accepted": ["criterios", "requisitos", "puntos", "reglas"]}],
+                        "Criterios claros como experiencia verificable evitan corazonadas subjetivas.",
+                        hint="Reglas claras para evaluar a todos igual.",
+                    ),
+                    matching(
+                        "ag6-ses-e4",
+                        "Une cada situación con una práctica justa.",
+                        [
+                            {"id": "l1", "text": "Evaluar 20 solicitudes"},
+                            {"id": "l2", "text": "Generar imágenes de profesiones"},
+                            {"id": "l3", "text": "Calificar un ensayo"},
+                        ],
+                        [
+                            {"id": "r1", "text": "Usar rúbrica objetiva y revisar tú cada descarte"},
+                            {"id": "r2", "text": "Pedir diversidad realista en tus descripciones"},
+                            {"id": "r3", "text": "Usar la IA solo como apoyo; la nota final la pones tú"},
+                        ],
+                        {"l1": "r1", "l2": "r2", "l3": "r3"},
+                        "La tecnología apoya; la responsabilidad ética es siempre de las personas.",
+                    ),
+                    mc(
+                        "ag6-ses-e5",
+                        "Si notas que una respuesta repite un estereotipo injusto, ¿qué puedes hacer?",
+                        [
+                            ("a", "Señalarlo, pedir un enfoque neutral basado en hechos y no publicarlo tal cual"),
+                            ("b", "Publicarlo sin leer porque lo dijo la máquina"),
+                            ("c", "Repetir el mismo pedido 10 veces"),
+                        ],
+                        "a",
+                        "Tu criterio detecta lo que el modelo pasa por alto.",
+                    ),
+                ],
+                level=2,
+            ),
+            lesson(
+                "ag6-deepfakes",
+                "Deepfakes y señales de engaño",
+                "Cómo protegerte de audios, imágenes y mensajes sintéticos usados para estafas.",
+                [
+                    mc(
+                        "ag6-df-e1",
+                        "Recibes un audio de voz idéntica a la de tu jefe pidiendo transferir dinero urgente en 5 minutos sin llamar. ¿Qué haces?",
+                        [
+                            ("a", "Cuelgas y verificas llamando directamente a su número oficial o por otro canal"),
+                            ("b", "Transfieres rápido porque la voz suena idéntica"),
+                            ("c", "Le respondes pidiendo el código por el mismo chat sospechoso"),
+                        ],
+                        "a",
+                        "Clonar una voz tarda segundos hoy. Urgencia extrema + dinero = verificación por otro canal siempre.",
+                    ),
+                    matching(
+                        "ag6-df-e2",
+                        "Relaciona cada señal de alerta con su posible truco.",
+                        [
+                            {"id": "l1", "text": "Urgencia extrema + secreto + dinero"},
+                            {"id": "l2", "text": "Manos con dedos raros o texto ilegible de fondo"},
+                            {"id": "l3", "text": "Noticia impactante sin fuente ni fecha"},
+                        ],
+                        [
+                            {"id": "r1", "text": "Posible estafa con voz o video clonado"},
+                            {"id": "r2", "text": "Posible imagen generada o editada con IA"},
+                            {"id": "r3", "text": "Posible desinformación sintética"},
+                        ],
+                        {"l1": "r1", "l2": "r2", "l3": "r3"},
+                        "Frenar 30 segundos y comprobar la fuente desactiva casi cualquier engaño.",
+                    ),
+                    fill(
+                        "ag6-df-e3",
+                        "Completa la regla ante pedidos urgentes por audio o video.",
+                        "Ante un pedido urgente de dinero o claves, verifica siempre por otro ___.",
+                        [{"accepted": ["canal", "medio", "teléfono", "telefono"]}],
+                        "Si te escriben por WhatsApp o correo raro, llama al número real que ya conoces.",
+                        hint="Otra vía de comunicación.",
+                    ),
+                    mc(
+                        "ag6-df-e4",
+                        "Una foto viral muestra algo increíble. ¿Cuál es la forma más fiable de comprobarla?",
+                        [
+                            ("a", "Buscarla en medios confiables o ver si existe la fuente original"),
+                            ("b", "Preguntarle a la gente en comentarios si parece real"),
+                            ("c", "Compartirla rápido antes de que la borren"),
+                        ],
+                        "a",
+                        "No amplifiques contenido dudoso sin confirmar su origen.",
+                    ),
+                    mc(
+                        "ag6-df-e5",
+                        "¿Cuál es el mayor indicador de que un mensaje intenta manipularte?",
+                        [
+                            ("a", "Presión emocional para que actúes ya mismo sin verificar"),
+                            ("b", "Que tenga buena ortografía"),
+                            ("c", "Que esté escrito en dos párrafos"),
+                        ],
+                        "a",
+                        "La prisa artificial busca apagar tu sentido crítico.",
+                    ),
+                ],
+                level=3,
+            ),
+            lesson(
+                "ag6-citas",
+                "Verificar citas y enlaces",
+                "Cómo comprobar referencias académicas, leyes y estadísticas que genera una IA.",
+                [
+                    mc(
+                        "ag6-cit-e1",
+                        "Una IA te entrega 3 artículos con autores reales y enlaces web para tu tarea. ¿Qué debes hacer?",
+                        [
+                            ("a", "Abrir cada enlace y comprobar que el título y autor existen de verdad"),
+                            ("b", "Copiar la bibliografía directo porque tiene formato APA perfecto"),
+                            ("c", "Cambiar el año por si acaso"),
+                        ],
+                        "a",
+                        "Los modelos mezclan nombres reales con títulos inventados con frecuencia.",
+                    ),
+                    inspect_reply(
+                        "ag6-cit-e2",
+                        "Detecta el fallo en esta respuesta con supuestas fuentes.",
+                        "Pedido: Dame un estudio real sobre sueño y memoria.\n"
+                        "Respuesta de la IA:\n"
+                        "Estudio: «Sleep and Recall 2024», Dra. M. López.\n"
+                        "Enlace: https://ejemplo-inexistente.org/estudio-999",
+                        [
+                            reply_question(
+                                "¿Por qué NO puedes citar esto sin verificar?",
+                                "Los LLMs suelen inventar títulos plausibles y enlaces rotos si no buscan en la web real",
+                                [
+                                    "Porque el título está en inglés",
+                                    "Porque es de 2024",
+                                    "Sí se puede citar directo sin abrir el enlace",
+                                ],
+                                "Si no abres el enlace y confirmas el estudio, arriesgas presentar una cita falsa.",
+                                3,
+                                4,
+                            ),
+                        ],
+                    ),
+                    fill(
+                        "ag6-cit-e3",
+                        "Completa la regla básica antes de citar un enlace de IA.",
+                        "Nunca incluyas un enlace generado por IA sin ___ primero.",
+                        [{"accepted": ["abrirlo", "comprobarlo", "verificarlo", "revisarlo"]}],
+                        "Un clic de 3 segundos evita vergüenzas académicas o laborales.",
+                        hint="Hacer clic para ver si existe.",
+                    ),
+                    mc(
+                        "ag6-cit-e4",
+                        "Si usaste IA para ordenar o mejorar la redacción de un trabajo, ¿qué es lo más honesto?",
+                        [
+                            ("a", "Aclararlo según las reglas de tu escuela o equipo y responsabilizarte del contenido"),
+                            ("b", "Decir que la IA lo inventó todo para no corregir errores"),
+                            ("c", "No leer el texto final antes de entregarlo"),
+                        ],
+                        "a",
+                        "Transparencia + revisión humana te da lo mejor de ambos mundos.",
+                    ),
+                    reorder(
+                        "ag6-cit-e5",
+                        "Ordena la verificación exprés de un dato generado por IA.",
+                        [
+                            {"id": "a", "code": "Detecta cifras, leyes o citas clave"},
+                            {"id": "b", "code": "Busca o abre la fuente primaria oficial"},
+                            {"id": "c", "code": "Corrige o elimina lo que no tenga respaldo"},
+                            {"id": "d", "code": "Publica con seguridad"},
+                        ],
+                        ["a", "b", "c", "d"],
+                        "Cuatro pasos simples para no equivocarte en lo importante.",
+                    ),
+                ],
+                level=4,
+            ),
+            lesson(
+                "ag6-criterio",
+                "Tu criterio profesional con IA",
+                "Integra todo lo aprendido para usar la IA con seguridad, creatividad y criterio propio.",
+                [
+                    matching(
+                        "ag6-cri-e1",
+                        "Conecta cada herramienta mental con el problema que resuelve.",
+                        [
+                            {"id": "l1", "text": "Bajar la temperatura + pegar fuente"},
+                            {"id": "l2", "text": "Permisos mínimos + confirmación humana"},
+                            {"id": "l3", "text": "Anonimizar + comprobar enlaces"},
+                        ],
+                        [
+                            {"id": "r1", "text": "Reduce alucinaciones en resúmenes"},
+                            {"id": "r2", "text": "Hace seguros a los agentes"},
+                            {"id": "r3", "text": "Protege privacidad y veracidad"},
+                        ],
+                        {"l1": "r1", "l2": "r2", "l3": "r3"},
+                        "Ya conoces el mapa completo de la IA moderna sin necesitar código.",
+                    ),
+                    token_order(
+                        "ag6-cri-e2",
+                        "Arma la fórmula completa de un buen uso de IA.",
+                        [
+                            {"id": "a", "code": "Prompt claro + "},
+                            {"id": "b", "code": "fuente real + "},
+                            {"id": "c", "code": "permisos mínimos + "},
+                            {"id": "d", "code": "revisión humana."},
+                        ],
+                        ["a", "b", "c", "d"],
+                        "Esas cuatro piezas resumen toda la ruta de IA desde 0.",
+                    ),
+                    fill(
+                        "ag6-cri-e3",
+                        "Completa quién mantiene el control al trabajar con IA.",
+                        "La IA acelera el borrador y la búsqueda, pero el ___ final siempre es tuyo.",
+                        [{"accepted": ["criterio", "control", "juicio", "voto"]}],
+                        "Usar IA bien te hace más capaz, nunca dependiente a ciegas.",
+                        hint="Tu capacidad de decidir qué está bien.",
+                    ),
+                    mc(
+                        "ag6-cri-e4",
+                        "Cuando cambias una instrucción importante en tu flujo de IA, ¿qué es lo más recomendable?",
+                        [
+                            ("a", "Probarlo otra vez con casos reales antes de usarlo con datos importantes"),
+                            ("b", "Asumir que mejoró todo sin probarlo"),
+                            ("c", "Subir la temperatura al máximo siempre"),
+                        ],
+                        "a",
+                        "Volver a probar tras cada cambio evita sorpresas en el mundo real.",
+                    ),
+                    mc(
+                        "ag6-cri-e5",
+                        "¡Felicidades! ¿Qué dominas ahora al terminar los 6 módulos de IA desde 0?",
+                        [
+                            ("a", "Cómo piensa un LLM, prompts, agentes, multimodalidad, automatización y verificación"),
+                            ("b", "Solo memorizaste definiciones sin ejemplos reales"),
+                            ("c", "Solo aprendiste a abrir un chat"),
+                        ],
+                        "a",
+                        "Completaste todo el recorrido práctico de Inteligencia Artificial desde cero.",
+                    ),
+                ],
+                level=5,
+            ),
+        ],
+    )
+
     return {
         "courseId": "agentes-ia",
         "sections": [
@@ -1683,10 +2716,10 @@ def agentes_course() -> dict:
                 "id": "sag",
                 "index": 0,
                 "title": "IA desde 0",
-                "subtitle": "Cómo funciona una IA por dentro, prompts que funcionan y agentes",
+                "subtitle": "Cómo funciona una IA, prompts, agentes, multimodalidad, flujos y verificación",
                 "color": "#7c3aed",
                 "accent": "#c4b5fd",
-                "units": [ag1, ag2, ag3],
+                "units": [ag1, ag2, ag3, ag4, ag5, ag6],
             }
         ],
     }

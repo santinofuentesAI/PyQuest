@@ -211,6 +211,38 @@ export function LessonPlayer({
       <p className="mt-3 text-xs font-bold text-muted-foreground">{introStep + 1} de {slides.length} · {slide.label}</p>
       <div key={introStep} className="quest-enter mt-5 flex-1 rounded-[1.75rem] border bg-card p-5 shadow-sm sm:p-7" aria-live="polite">
         {slide.kind === "text" && <div className="space-y-5"><p className="quest-kicker">{slide.kicker}</p><h2 className="mt-2 font-heading text-2xl font-extrabold">{slide.title}</h2><p className="mt-3 text-base leading-relaxed">{slide.body}</p></div>}
+        {slide.kind === "ai_summary" && (
+          <div className="space-y-4">
+            <div>
+              <p className="quest-kicker">{slide.kicker}</p>
+              <h2 className="mt-1 font-heading text-xl font-extrabold sm:text-2xl">{slide.title}</h2>
+              <p className="mt-2.5 text-sm leading-relaxed text-foreground sm:text-base">{slide.body}</p>
+            </div>
+            {slide.realWorld ? (
+              <div className="rounded-2xl border bg-muted/40 p-3.5">
+                <p className="text-[11px] font-extrabold tracking-wider text-primary uppercase">En la vida real</p>
+                <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">{slide.realWorld}</p>
+              </div>
+            ) : null}
+            {slide.keyPoints && slide.keyPoints.length > 0 ? (
+              <ul className="space-y-2">
+                {slide.keyPoints.map((point, idx) => (
+                  <li key={point} className="flex items-start gap-2.5 text-xs leading-relaxed text-foreground sm:text-sm">
+                    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/12 text-[11px] font-extrabold text-primary">
+                      {idx + 1}
+                    </span>
+                    <span>{point}</span>
+                  </li>
+                ))}
+              </ul>
+            ) : null}
+            {slide.caution ? (
+              <p className="rounded-xl border border-amber-500/30 bg-amber-500/8 px-3 py-2 text-xs leading-relaxed text-amber-900 dark:text-amber-200">
+                <strong>Ojo:</strong> {slide.caution}
+              </p>
+            ) : null}
+          </div>
+        )}
         {slide.kind === "ai_sim" && (
           <div className="space-y-4">
             <div>
@@ -301,7 +333,7 @@ export function LessonPlayer({
         </button>
         <div role="progressbar" aria-label="Progreso de la clase" aria-valuemin={0} aria-valuemax={total} aria-valuenow={i + (feedback?.correct ? 1 : 0)} className="h-3 flex-1 overflow-hidden rounded-full bg-muted">
           <div
-            className="quest-progress-fill h-full rounded-full bg-gradient-to-r from-violet-500 to-emerald-400"
+            className="quest-progress-fill h-full rounded-full bg-primary"
             style={{ width: `${((i + (feedback?.correct ? 1 : 0)) / total) * 100}%` }}
           />
         </div>

@@ -5,7 +5,7 @@
       "id": "sag",
       "index": 0,
       "title": "IA desde 0",
-      "subtitle": "Cómo funciona una IA por dentro, prompts que funcionan y agentes",
+      "subtitle": "Cómo funciona una IA, prompts, agentes, multimodalidad, flujos y verificación",
       "color": "#7c3aed",
       "accent": "#c4b5fd",
       "units": [
@@ -2245,6 +2245,2230 @@
                     {
                       "id": "c",
                       "text": "Aprendiste únicamente a cambiar colores de pantalla"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                }
+              ],
+              "level": 5
+            }
+          ]
+        },
+        {
+          "id": "ag4",
+          "index": 4,
+          "title": "IA con imágenes, voz y PDFs",
+          "description": "Aprende cómo la IA lee fotos, contratos largos y notas de voz, y dónde suele cometer errores.",
+          "icon": "image",
+          "isProject": false,
+          "isTemplate": false,
+          "lessons": [
+            {
+              "id": "ag4-vision",
+              "title": "Cómo ve una foto",
+              "description": "Qué distingue bien una IA en capturas o pizarras y cuándo conviene pedirle que marque lo ilegible.",
+              "xp": 60,
+              "exercises": [
+                {
+                  "id": "ag4-vis-e1",
+                  "type": "multiple_choice",
+                  "prompt": "Subes la foto de una pizarra de clase. ¿Para qué sirve mejor la IA?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Con texto grande y claro ordena muy bien; si algo está borroso o cortado, no puede estar segura.",
+                  "solution": "Pasar las ideas principales a apuntes ordenados",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Pasar las ideas principales a apuntes ordenados"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Adivinar el texto que salió cortado fuera de la foto"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Leer un número borroso con 100 % de certeza"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                },
+                {
+                  "id": "ag4-vis-e2",
+                  "type": "find_error",
+                  "prompt": "Este prompt para leer un ticket tiene un fallo que provoca inventos. ¿Cuál es?",
+                  "difficulty": 2,
+                  "xp": 12,
+                  "explanation": "Sin permiso para decir [ilegible], el modelo suele adivinar dígitos parecidos como 3 y 8.",
+                  "solution": "No le permite marcar [ilegible] si un número está borroso",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "No le permite marcar [ilegible] si un número está borroso"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Pedir que responda en español"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Subir una sola foto por mensaje"
+                    }
+                  ],
+                  "correctChoiceId": "a",
+                  "starterCode": "Prompt: Transcribe todos los precios de este ticket sin dejar ninguno vacío."
+                },
+                {
+                  "id": "ag4-vis-e3",
+                  "type": "matching",
+                  "prompt": "Relaciona cada imagen con la expectativa realista.",
+                  "difficulty": 2,
+                  "xp": 12,
+                  "explanation": "La calidad de la imagen y el contexto completo deciden la fiabilidad de la lectura.",
+                  "solution": "{\"l1\": \"r1\", \"l2\": \"r2\", \"l3\": \"r3\"}",
+                  "left": [
+                    {
+                      "id": "l1",
+                      "text": "Captura nítida de una gráfica"
+                    },
+                    {
+                      "id": "l2",
+                      "text": "Foto oscura de factura arrugada"
+                    },
+                    {
+                      "id": "l3",
+                      "text": "Gráfica recortada sin eje Y"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "r1",
+                      "text": "Resume bien la tendencia principal"
+                    },
+                    {
+                      "id": "r2",
+                      "text": "Riesgo alto de confundir números"
+                    },
+                    {
+                      "id": "r3",
+                      "text": "Puede inventar qué miden las barras"
+                    }
+                  ],
+                  "pairs": {
+                    "l1": "r1",
+                    "l2": "r2",
+                    "l3": "r3"
+                  }
+                },
+                {
+                  "id": "ag4-vis-e4",
+                  "type": "fill_blank",
+                  "prompt": "Completa la regla para fotos con texto borroso.",
+                  "difficulty": 1,
+                  "xp": 12,
+                  "hint": "Indica que no se puede leer.",
+                  "explanation": "Obligar a marcar lo borroso evita que complete cifras al azar.",
+                  "solution": "Si un dato de la imagen no se distingue claro, pide a la IA que escriba [ilegible].",
+                  "template": "Si un dato de la imagen no se distingue claro, pide a la IA que escriba ___.",
+                  "blanks": [
+                    {
+                      "accepted": [
+                        "[ilegible]",
+                        "ilegible",
+                        "No consta",
+                        "no legible"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "ag4-vis-e5",
+                  "type": "token_order",
+                  "prompt": "Construye el prompt pieza por pieza para leer una captura sin inventos.",
+                  "difficulty": 2,
+                  "xp": 14,
+                  "explanation": "Tarea + formato + regla anti-inventos funciona igual en imágenes.",
+                  "solution": "Transcribe esta captura en una tabla y marca [ilegible] si falta nitidez.",
+                  "blocks": [
+                    {
+                      "id": "a",
+                      "code": "Transcribe esta captura "
+                    },
+                    {
+                      "id": "b",
+                      "code": "en una tabla "
+                    },
+                    {
+                      "id": "c",
+                      "code": "y marca [ilegible] "
+                    },
+                    {
+                      "id": "d",
+                      "code": "si falta nitidez."
+                    }
+                  ],
+                  "correctOrder": [
+                    "a",
+                    "b",
+                    "c",
+                    "d"
+                  ]
+                }
+              ],
+              "level": 1
+            },
+            {
+              "id": "ag4-documentos",
+              "title": "PDFs y contratos largos",
+              "description": "Cómo extraer cláusulas o tablas de documentos largos sin perder detalles del medio.",
+              "xp": 56,
+              "exercises": [
+                {
+                  "id": "ag4-doc-e1",
+                  "type": "multiple_choice",
+                  "prompt": "Tienes un contrato de 25 páginas y quieres revisar las condiciones de cancelación. ¿Qué conviene pedir?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Pedir página y cita literal te permite verificar la cláusula real en segundos.",
+                  "solution": "«Busca cancelación, resume en 3 puntos y cita página y frase exacta»",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "«Busca cancelación, resume en 3 puntos y cita página y frase exacta»"
+                    },
+                    {
+                      "id": "b",
+                      "text": "«Resume todo el contrato en 1 palabra»"
+                    },
+                    {
+                      "id": "c",
+                      "text": "«Dime si me conviene firmarlo sin darte contexto»"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                },
+                {
+                  "id": "ag4-doc-e2",
+                  "type": "multiple_choice",
+                  "prompt": "¿Dónde fallan más seguido los modelos al leer un PDF?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Las tablas escaneadas pueden desalinear filas y mover un precio a otro producto.",
+                  "solution": "En tablas escaneadas con muchas columnas o texto girado",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "En tablas escaneadas con muchas columnas o texto girado"
+                    },
+                    {
+                      "id": "b",
+                      "text": "En párrafos cortos con texto seleccionable"
+                    },
+                    {
+                      "id": "c",
+                      "text": "En títulos grandes de portada"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                },
+                {
+                  "id": "ag4-doc-e3",
+                  "type": "fill_blank",
+                  "prompt": "Completa qué hace verificable cualquier resumen de PDF.",
+                  "difficulty": 1,
+                  "xp": 12,
+                  "hint": "Dónde está ubicado dentro del documento.",
+                  "explanation": "Una cita con página te ahorra leer 25 hojas pero te da control total.",
+                  "solution": "Pide siempre que cite el número de página donde encontró cada dato.",
+                  "template": "Pide siempre que cite el número de ___ donde encontró cada dato.",
+                  "blanks": [
+                    {
+                      "accepted": [
+                        "página",
+                        "pagina",
+                        "sección",
+                        "seccion"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "ag4-doc-e4",
+                  "type": "reorder",
+                  "prompt": "Ordena el flujo seguro para revisar un documento extenso.",
+                  "difficulty": 2,
+                  "xp": 14,
+                  "explanation": "Así combinas velocidad de lectura con verificación humana.",
+                  "solution": "Divide el PDF por secciones si es enorme\nPide extraer puntos clave citando página\nComprueba dos cifras o tablas directamente en el PDF\nRedacta tu conclusión final",
+                  "blocks": [
+                    {
+                      "id": "a",
+                      "code": "Divide el PDF por secciones si es enorme"
+                    },
+                    {
+                      "id": "b",
+                      "code": "Pide extraer puntos clave citando página"
+                    },
+                    {
+                      "id": "c",
+                      "code": "Comprueba dos cifras o tablas directamente en el PDF"
+                    },
+                    {
+                      "id": "d",
+                      "code": "Redacta tu conclusión final"
+                    }
+                  ],
+                  "correctOrder": [
+                    "a",
+                    "b",
+                    "c",
+                    "d"
+                  ]
+                },
+                {
+                  "id": "ag4-doc-e5",
+                  "type": "multiple_choice",
+                  "prompt": "Un PDF es en realidad 20 fotos escaneadas de baja calidad. ¿Qué debes hacer?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Los escaneos borrosos son mucho más propensos a errores de lectura que el texto digital.",
+                  "solution": "Revisar manualmente cifras, nombres y totales importantes",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Revisar manualmente cifras, nombres y totales importantes"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Confiar al 100 % sin abrir el archivo"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Subir la temperatura a 1.4"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                }
+              ],
+              "level": 2
+            },
+            {
+              "id": "ag4-voz",
+              "title": "Audio, notas de voz y reuniones",
+              "description": "Convierte audio en minutas útiles detectando dónde suelen fallar las transcripciones.",
+              "xp": 56,
+              "exercises": [
+                {
+                  "id": "ag4-voz-e1",
+                  "type": "multiple_choice",
+                  "prompt": "Grabas una nota de voz de 3 minutos con ideas desordenadas. ¿Qué sabe hacer muy bien la IA?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Pasar voz desordenada a tareas concretas es uno de los usos más rápidos y seguros.",
+                  "solution": "Transcribirla y ordenarla en una lista limpia de tareas",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Transcribirla y ordenarla en una lista limpia de tareas"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Adivinar quién estaba en la sala si nunca se presentaron"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Corregir datos que olvidaste mencionar"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                },
+                {
+                  "id": "ag4-voz-e2",
+                  "type": "matching",
+                  "prompt": "Empareja cada dificultad del audio con su riesgo al transcribir.",
+                  "difficulty": 2,
+                  "xp": 12,
+                  "explanation": "Siempre revisa nombres, responsables y cifras antes de enviar una minuta.",
+                  "solution": "{\"l1\": \"r1\", \"l2\": \"r2\", \"l3\": \"r3\"}",
+                  "left": [
+                    {
+                      "id": "l1",
+                      "text": "Nombres propios o marcas poco comunes"
+                    },
+                    {
+                      "id": "l2",
+                      "text": "Dos personas hablando a la vez"
+                    },
+                    {
+                      "id": "l3",
+                      "text": "Cifras dichas muy rápido"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "r1",
+                      "text": "Se escriben parecido pero con ortografía incorrecta"
+                    },
+                    {
+                      "id": "r2",
+                      "text": "Asigna una frase a la persona equivocada"
+                    },
+                    {
+                      "id": "r3",
+                      "text": "Confunde montos como 15 y 50"
+                    }
+                  ],
+                  "pairs": {
+                    "l1": "r1",
+                    "l2": "r2",
+                    "l3": "r3"
+                  }
+                },
+                {
+                  "id": "ag4-voz-e3",
+                  "type": "fill_blank",
+                  "prompt": "Completa qué revisar antes de compartir el resumen de una reunión.",
+                  "difficulty": 1,
+                  "xp": 12,
+                  "hint": "Por ejemplo: precios, horas o cantidades.",
+                  "explanation": "Esos tres elementos son los más sensibles a errores de transcripción.",
+                  "solution": "Antes de enviar la minuta, verifica nombres, fechas y cifras mencionados.",
+                  "template": "Antes de enviar la minuta, verifica nombres, fechas y ___ mencionados.",
+                  "blanks": [
+                    {
+                      "accepted": [
+                        "cifras",
+                        "números",
+                        "numeros",
+                        "montos",
+                        "acuerdos"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "ag4-voz-e4",
+                  "type": "find_error",
+                  "prompt": "¿Qué error cometió este equipo al usar IA en su reunión?",
+                  "difficulty": 2,
+                  "xp": 12,
+                  "explanation": "Un error de transcripción en un monto o compromiso puede generar malentendidos serios.",
+                  "solution": "Envió la minuta automática a clientes sin revisar nombres ni compromisos",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Envió la minuta automática a clientes sin revisar nombres ni compromisos"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Grabó la reunión con buen micrófono"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Pidió resumir en 4 acuerdos concretos"
+                    }
+                  ],
+                  "correctChoiceId": "a",
+                  "starterCode": "Flujo: Grabar llamada -> Transcribir con IA -> Enviar directo a 30 clientes."
+                },
+                {
+                  "id": "ag4-voz-e5",
+                  "type": "multiple_choice",
+                  "prompt": "Si en tu reunión usan términos internos de tu empresa, ¿qué mejora la transcripción?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Dar el glosario correcto ayuda al modelo a corregir nombres mal transcritos.",
+                  "solution": "Dar una mini lista con esos nombres exactos en el prompt de resumen",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Dar una mini lista con esos nombres exactos en el prompt de resumen"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Hablar más rápido para ahorrar tiempo"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Poner música de fondo"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                }
+              ],
+              "level": 3
+            },
+            {
+              "id": "ag4-limites",
+              "title": "Límites visuales y de contexto",
+              "description": "Por qué ver una imagen o escuchar un audio no vuelve infalible a la IA.",
+              "xp": 58,
+              "exercises": [
+                {
+                  "id": "ag4-lim-e1",
+                  "type": "multiple_choice",
+                  "prompt": "Envías una captura sin explicar qué quieres. ¿Qué suele pasar?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Acompaña siempre la imagen con una pregunta clara y concreta.",
+                  "solution": "La IA describe todo por encima en vez de resolver tu duda concreta",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "La IA describe todo por encima en vez de resolver tu duda concreta"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Lee tu mente automáticamente"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Borra la captura"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                },
+                {
+                  "id": "ag4-lim-e2",
+                  "type": "token_order",
+                  "prompt": "Ordena las piezas para pedir ayuda con una captura de pantalla.",
+                  "difficulty": 2,
+                  "xp": 14,
+                  "explanation": "Señalar qué mirar y en qué formato quieres la ayuda ahorra varios turnos.",
+                  "solution": "Mira esta captura: dime qué significa el aviso rojo en 2 líneas.",
+                  "blocks": [
+                    {
+                      "id": "a",
+                      "code": "Mira esta captura: "
+                    },
+                    {
+                      "id": "b",
+                      "code": "dime qué significa "
+                    },
+                    {
+                      "id": "c",
+                      "code": "el aviso rojo "
+                    },
+                    {
+                      "id": "d",
+                      "code": "en 2 líneas."
+                    }
+                  ],
+                  "correctOrder": [
+                    "a",
+                    "b",
+                    "c",
+                    "d"
+                  ]
+                },
+                {
+                  "id": "ag4-lim-e3",
+                  "type": "fill_blank",
+                  "prompt": "Completa qué necesita una gráfica para interpretarse bien.",
+                  "difficulty": 1,
+                  "xp": 12,
+                  "hint": "Las líneas horizontal y vertical con números.",
+                  "explanation": "Sin ejes visibles, cualquier barra puede malinterpretarse.",
+                  "solution": "Para no inventar conclusiones, una gráfica debe mostrar título, unidades y ejes.",
+                  "template": "Para no inventar conclusiones, una gráfica debe mostrar título, unidades y ___.",
+                  "blanks": [
+                    {
+                      "accepted": [
+                        "ejes",
+                        "n",
+                        "escala",
+                        "valores"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "ag4-lim-e4",
+                  "type": "multiple_choice",
+                  "prompt": "Si subes 12 fotos a la vez en un mismo mensaje, ¿qué riesgo aparece?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Agrupar de 1 a 3 imágenes por tarea concreta mantiene alta la precisión.",
+                  "solution": "Consumes mucho contexto y el modelo mezcla detalles de una foto con otra",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Consumes mucho contexto y el modelo mezcla detalles de una foto con otra"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Las fotos se vuelven más nítidas"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Se reduce el consumo de tokens"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                },
+                {
+                  "id": "ag4-lim-e5",
+                  "type": "matching",
+                  "prompt": "Empareja cada problema multimodal con su solución rápida.",
+                  "difficulty": 2,
+                  "xp": 12,
+                  "explanation": "Entradas limpias = resultados confiables.",
+                  "solution": "{\"l1\": \"r1\", \"l2\": \"r2\", \"l3\": \"r3\"}",
+                  "left": [
+                    {
+                      "id": "l1",
+                      "text": "Foto recortada sin contexto"
+                    },
+                    {
+                      "id": "l2",
+                      "text": "Texto pequeño o borroso"
+                    },
+                    {
+                      "id": "l3",
+                      "text": "10 archivos mezclados"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "r1",
+                      "text": "Sube la captura completa o explica por escrito"
+                    },
+                    {
+                      "id": "r2",
+                      "text": "Acerca la cámara o exige [ilegible]"
+                    },
+                    {
+                      "id": "r3",
+                      "text": "Procesa por bloques pequeños"
+                    }
+                  ],
+                  "pairs": {
+                    "l1": "r1",
+                    "l2": "r2",
+                    "l3": "r3"
+                  }
+                }
+              ],
+              "level": 4
+            },
+            {
+              "id": "ag4-taller",
+              "title": "Taller multimodal práctico",
+              "description": "Elige el mejor enfoque para facturas, apuntes y notas de voz del día a día.",
+              "xp": 62,
+              "exercises": [
+                {
+                  "id": "ag4-tal-e1",
+                  "type": "multiple_choice",
+                  "prompt": "Quieres pasar 4 recibos de viaje a una tabla de gastos. ¿Qué instrucción es mejor?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Estructura clara + marca de revisión para números dudosos.",
+                  "solution": "«Extrae fecha, comercio y total en tabla. Si un monto está borroso, escribe [revisar].»",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "«Extrae fecha, comercio y total en tabla. Si un monto está borroso, escribe [revisar].»"
+                    },
+                    {
+                      "id": "b",
+                      "text": "«Calcula mis impuestos del año con estas fotos.»"
+                    },
+                    {
+                      "id": "c",
+                      "text": "«Haz un resumen poético de mis compras.»"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                },
+                {
+                  "id": "ag4-tal-e2",
+                  "type": "ai_interpret",
+                  "prompt": "Revisa esta extracción de un recibo hecha por IA.",
+                  "difficulty": 2,
+                  "xp": 16,
+                  "explanation": "Leíste la respuesta como revisor: qué afirma, qué no estaba en el pedido y qué no puedes publicar.",
+                  "solution": "Adivinó el dígito faltante (4) en lugar de avisar que estaba cortado",
+                  "starterCode": "Foto: Café Sol · Total parcialmente cortado: $1_5.00\nRespuesta de la IA:\nComercio: Café Sol\nTotal: $145.00\n",
+                  "aiLabel": "Respuesta hecha por IA",
+                  "aiQuestions": [
+                    {
+                      "prompt": "¿Qué hizo mal la IA en esta extracción?",
+                      "choices": [
+                        {
+                          "id": "a",
+                          "text": "Adivinó el dígito faltante (4) en lugar de avisar que estaba cortado"
+                        },
+                        {
+                          "id": "b",
+                          "text": "Leyó mal el nombre Café Sol"
+                        },
+                        {
+                          "id": "c",
+                          "text": "Puso el signo de pesos"
+                        },
+                        {
+                          "id": "d",
+                          "text": "No hizo nada mal"
+                        }
+                      ],
+                      "correctChoiceId": "a",
+                      "explanation": "Si un dígito está cortado, debe marcar [ilegible] o pedir confirmación.",
+                      "focusLines": [
+                        4,
+                        4
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "ag4-tal-e3",
+                  "type": "fill_blank",
+                  "prompt": "Completa la regla de oro en documentos importantes.",
+                  "difficulty": 1,
+                  "xp": 12,
+                  "hint": "Las cantidades finales.",
+                  "explanation": "La IA prepara la tabla; tú validas las cifras finales.",
+                  "solution": "En recibos o contratos, verifica los totales clave directamente en el original.",
+                  "template": "En recibos o contratos, verifica los ___ clave directamente en el original.",
+                  "blanks": [
+                    {
+                      "accepted": [
+                        "totales",
+                        "números",
+                        "numeros",
+                        "datos",
+                        "montos"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "ag4-tal-e4",
+                  "type": "reorder",
+                  "prompt": "Ordena cómo convertir una nota de voz en un plan claro.",
+                  "difficulty": 2,
+                  "xp": 14,
+                  "explanation": "En menos de 2 minutos pasas de audio desordenado a tareas claras.",
+                  "solution": "Graba en un lugar con poco ruido\nPide transcribir y separar en 3 viñetas de acción\nCorrige nombres propios y fechas\nGuarda la lista final en tus pendientes",
+                  "blocks": [
+                    {
+                      "id": "a",
+                      "code": "Graba en un lugar con poco ruido"
+                    },
+                    {
+                      "id": "b",
+                      "code": "Pide transcribir y separar en 3 viñetas de acción"
+                    },
+                    {
+                      "id": "c",
+                      "code": "Corrige nombres propios y fechas"
+                    },
+                    {
+                      "id": "d",
+                      "code": "Guarda la lista final en tus pendientes"
+                    }
+                  ],
+                  "correctOrder": [
+                    "a",
+                    "b",
+                    "c",
+                    "d"
+                  ]
+                },
+                {
+                  "id": "ag4-tal-e5",
+                  "type": "multiple_choice",
+                  "prompt": "¿Cuál es la ventaja principal de combinar texto + imagen o audio en IA?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Ahorras muchísimo trabajo manual manteniendo tu revisión en los puntos clave.",
+                  "solution": "Trabajas directo sobre fotos, documentos y voz sin transcribir todo a mano",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Trabajas directo sobre fotos, documentos y voz sin transcribir todo a mano"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Ya no necesitas revisar nunca más ningún dato"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Elimina por completo las alucinaciones"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                }
+              ],
+              "level": 5
+            }
+          ]
+        },
+        {
+          "id": "ag5",
+          "index": 5,
+          "title": "Automatizaciones y flujos sin código",
+          "description": "Conecta disparadores, reglas simples e IA para ahorrar tiempo en tareas repetitivas.",
+          "icon": "workflow",
+          "isProject": false,
+          "isTemplate": false,
+          "lessons": [
+            {
+              "id": "ag5-disparadores",
+              "title": "Disparadores y acciones",
+              "description": "Todo flujo automático tiene un evento que lo inicia y una cadena de pasos útiles.",
+              "xp": 58,
+              "exercises": [
+                {
+                  "id": "ag5-dis-e1",
+                  "type": "multiple_choice",
+                  "prompt": "¿Qué es un «disparador» (trigger) en una automatización?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Sin disparador, el flujo tendría que ejecutarse manualmente cada vez.",
+                  "solution": "El evento que arranca el flujo, como recibir un formulario o llegar las 9:00",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "El evento que arranca el flujo, como recibir un formulario o llegar las 9:00"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Un botón para borrar la computadora"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Una contraseña secreta"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                },
+                {
+                  "id": "ag5-dis-e2",
+                  "type": "matching",
+                  "prompt": "Relaciona cada parte del flujo con su ejemplo.",
+                  "difficulty": 2,
+                  "xp": 12,
+                  "explanation": "Disparador + proceso + acción es la estructura de casi toda automatización.",
+                  "solution": "{\"l1\": \"r1\", \"l2\": \"r2\", \"l3\": \"r3\"}",
+                  "left": [
+                    {
+                      "id": "l1",
+                      "text": "Disparador"
+                    },
+                    {
+                      "id": "l2",
+                      "text": "Paso con IA"
+                    },
+                    {
+                      "id": "l3",
+                      "text": "Acción final"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "r1",
+                      "text": "Llega una consulta nueva en la web"
+                    },
+                    {
+                      "id": "r2",
+                      "text": "Resume la duda en 2 líneas y sugiere respuesta"
+                    },
+                    {
+                      "id": "r3",
+                      "text": "Guarda el borrador en tu bandeja"
+                    }
+                  ],
+                  "pairs": {
+                    "l1": "r1",
+                    "l2": "r2",
+                    "l3": "r3"
+                  }
+                },
+                {
+                  "id": "ag5-dis-e3",
+                  "type": "fill_blank",
+                  "prompt": "Completa qué tareas conviene automatizar primero.",
+                  "difficulty": 1,
+                  "xp": 12,
+                  "hint": "Las que haces igual muchas veces.",
+                  "explanation": "Ganarás horas cada semana con riesgo mínimo.",
+                  "solution": "Empieza automatizando tareas repetitivas donde un error no cause daño grave.",
+                  "template": "Empieza automatizando tareas ___ donde un error no cause daño grave.",
+                  "blanks": [
+                    {
+                      "accepted": [
+                        "repetitivas",
+                        "frecuentes",
+                        "rutinarias",
+                        "simples"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "ag5-dis-e4",
+                  "type": "reorder",
+                  "prompt": "Ordena un flujo automático de soporte seguro.",
+                  "difficulty": 2,
+                  "xp": 14,
+                  "explanation": "Automatizar el borrador ahorra 80 % del tiempo y mantiene el control humano.",
+                  "solution": "Llega un mensaje de cliente\nClasifica el tema del mensaje\nPrepara un borrador con tu política\nEspera tu revisión antes de enviar",
+                  "blocks": [
+                    {
+                      "id": "a",
+                      "code": "Llega un mensaje de cliente"
+                    },
+                    {
+                      "id": "b",
+                      "code": "Clasifica el tema del mensaje"
+                    },
+                    {
+                      "id": "c",
+                      "code": "Prepara un borrador con tu política"
+                    },
+                    {
+                      "id": "d",
+                      "code": "Espera tu revisión antes de enviar"
+                    }
+                  ],
+                  "correctOrder": [
+                    "a",
+                    "b",
+                    "c",
+                    "d"
+                  ]
+                },
+                {
+                  "id": "ag5-dis-e5",
+                  "type": "multiple_choice",
+                  "prompt": "¿Qué tarea NO deberías automatizar por completo al empezar?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Las acciones financieras o irreversibles requieren confirmación humana.",
+                  "solution": "Aprobar transferencias bancarias sin revisión humana",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Aprobar transferencias bancarias sin revisión humana"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Etiquetar correos recibidos por tema"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Resumir notas de reunión en un borrador"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                }
+              ],
+              "level": 1
+            },
+            {
+              "id": "ag5-pasos",
+              "title": "Pasos pequeños y encadenados",
+              "description": "Por qué dividir un flujo en 3 pasos simples supera a un solo prompt gigante.",
+              "xp": 58,
+              "exercises": [
+                {
+                  "id": "ag5-pas-e1",
+                  "type": "multiple_choice",
+                  "prompt": "¿Por qué funciona mejor dividir una automatización en 3 pasos pequeños?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Separar «extraer», «resumir» y «formatear» reduce errores y facilita corregir.",
+                  "solution": "Cada paso hace una sola cosa clara y es mucho más fácil detectar dónde falló",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Cada paso hace una sola cosa clara y es mucho más fácil detectar dónde falló"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Para gastar más batería"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Porque la IA no puede leer más de 10 palabras"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                },
+                {
+                  "id": "ag5-pas-e2",
+                  "type": "token_order",
+                  "prompt": "Arma la secuencia lógica de un flujo de estudio.",
+                  "difficulty": 2,
+                  "xp": 14,
+                  "explanation": "Cada paso alimenta al siguiente con una salida limpia.",
+                  "solution": "Cuando guardo una nota -> extraer 3 ideas clave -> crear 2 preguntas -> guardar en repaso.",
+                  "blocks": [
+                    {
+                      "id": "a",
+                      "code": "Cuando guardo una nota -> "
+                    },
+                    {
+                      "id": "b",
+                      "code": "extraer 3 ideas clave -> "
+                    },
+                    {
+                      "id": "c",
+                      "code": "crear 2 preguntas -> "
+                    },
+                    {
+                      "id": "d",
+                      "code": "guardar en repaso."
+                    }
+                  ],
+                  "correctOrder": [
+                    "a",
+                    "b",
+                    "c",
+                    "d"
+                  ]
+                },
+                {
+                  "id": "ag5-pas-e3",
+                  "type": "fill_blank",
+                  "prompt": "Completa la ventaja de pasos pequeños.",
+                  "difficulty": 1,
+                  "xp": 12,
+                  "hint": "Arreglar el error.",
+                  "explanation": "En flujos gigantes de un solo bloque es muy difícil saber qué parte falló.",
+                  "solution": "Si un flujo falla en el paso 2, saber exactamente qué paso falló facilita corregir rápido.",
+                  "template": "Si un flujo falla en el paso 2, saber exactamente qué paso falló facilita ___ rápido.",
+                  "blanks": [
+                    {
+                      "accepted": [
+                        "corregir",
+                        "arreglar",
+                        "reparar",
+                        "depurar"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "ag5-pas-e4",
+                  "type": "find_error",
+                  "prompt": "¿Qué fallo de diseño tiene este flujo?",
+                  "difficulty": 2,
+                  "xp": 12,
+                  "explanation": "Un solo paso sobrecargado mezcla responsabilidades y multiplica fallos.",
+                  "solution": "Le pide a un solo paso gigante leer, traducir, decidir precios y enviar 50 correos",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Le pide a un solo paso gigante leer, traducir, decidir precios y enviar 50 correos"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Empieza cada viernes a las 18:00"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Guarda un registro de lo que hizo"
+                    }
+                  ],
+                  "correctChoiceId": "a",
+                  "starterCode": "Paso único: Lee todo el archivo, traduce, calcula descuentos y envía correos."
+                },
+                {
+                  "id": "ag5-pas-e5",
+                  "type": "multiple_choice",
+                  "prompt": "Si el paso 1 extrae datos limpios, ¿qué logra el paso 2?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Una salida limpia del paso anterior mejora toda la cadena.",
+                  "solution": "Trabajar con información ordenada y cometer menos errores",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Trabajar con información ordenada y cometer menos errores"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Ignorar el paso 1"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Inventar nuevos datos"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                }
+              ],
+              "level": 2
+            },
+            {
+              "id": "ag5-reglas",
+              "title": "Cuándo usar reglas simples vs IA",
+              "description": "No todo necesita IA: aprende cuándo basta un filtro exacto para ahorrar costo y evitar errores.",
+              "xp": 54,
+              "exercises": [
+                {
+                  "id": "ag5-reg-e1",
+                  "type": "multiple_choice",
+                  "prompt": "Si el asunto del correo dice exactamente «Factura», quieres moverlo a Contabilidad. ¿Qué conviene usar?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Si una regla exacta resuelve el problema, úsala antes que la IA.",
+                  "solution": "Una regla fija simple: es gratis, instantánea y nunca alucina",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Una regla fija simple: es gratis, instantánea y nunca alucina"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Un modelo grande de IA para pensar qué significa «Factura»"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Un generador de imágenes"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                },
+                {
+                  "id": "ag5-reg-e2",
+                  "type": "matching",
+                  "prompt": "Decide cuándo usar regla fija y cuándo usar IA.",
+                  "difficulty": 2,
+                  "xp": 12,
+                  "explanation": "Combina reglas deterministas para lo exacto e IA para el lenguaje libre.",
+                  "solution": "{\"l1\": \"r1\", \"l2\": \"r2\", \"l3\": \"r3\"}",
+                  "left": [
+                    {
+                      "id": "l1",
+                      "text": "Detectar si un campo obligatorio viene vacío"
+                    },
+                    {
+                      "id": "l2",
+                      "text": "Resumir una queja larga escrita en texto libre"
+                    },
+                    {
+                      "id": "l3",
+                      "text": "Redirigir correos con la palabra exacta «Urgente»"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "r1",
+                      "text": "Regla fija simple"
+                    },
+                    {
+                      "id": "r2",
+                      "text": "Modelo de IA"
+                    },
+                    {
+                      "id": "r3",
+                      "text": "Regla fija simple"
+                    }
+                  ],
+                  "pairs": {
+                    "l1": "r1",
+                    "l2": "r2",
+                    "l3": "r3"
+                  }
+                },
+                {
+                  "id": "ag5-reg-e3",
+                  "type": "fill_blank",
+                  "prompt": "Completa cuándo brilla la IA frente a una regla fija.",
+                  "difficulty": 1,
+                  "xp": 12,
+                  "hint": "Palabras escritas por personas sin formato fijo.",
+                  "explanation": "Para reglas exactas de sí/no, una condición fija es imbatible.",
+                  "solution": "La IA aporta valor real cuando la entrada es texto libre y variable.",
+                  "template": "La IA aporta valor real cuando la entrada es ___ libre y variable.",
+                  "blanks": [
+                    {
+                      "accepted": [
+                        "texto",
+                        "lenguaje",
+                        "mensaje"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "ag5-reg-e4",
+                  "type": "multiple_choice",
+                  "prompt": "¿Qué ventaja económica tiene filtrar primero con reglas fijas antes de llamar a la IA?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Filtrar spam o mensajes obvios con reglas fijas ahorra muchísimo presupuesto.",
+                  "solution": "Solo pagas o consumes IA en los mensajes que de verdad la necesitan",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Solo pagas o consumes IA en los mensajes que de verdad la necesitan"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Aumenta la factura al doble"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Hace más lento el proceso"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                },
+                {
+                  "id": "ag5-reg-e5",
+                  "type": "multiple_choice",
+                  "prompt": "En un flujo híbrido (regla + IA), ¿qué va primero normalmente?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Validar que existan los datos antes de llamar a la IA evita llamadas inútiles.",
+                  "solution": "Las reglas rápidas de limpieza y validación",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Las reglas rápidas de limpieza y validación"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Enviar el correo al cliente antes de leerlo"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Subir la temperatura al máximo"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                }
+              ],
+              "level": 3
+            },
+            {
+              "id": "ag5-errores",
+              "title": "Qué pasa cuando algo falla",
+              "description": "Prepara tus flujos para datos vacíos, servicios caídos y límites de costo.",
+              "xp": 56,
+              "exercises": [
+                {
+                  "id": "ag5-err-e1",
+                  "type": "multiple_choice",
+                  "prompt": "Un cliente envía un formulario sin escribir su mensaje. ¿Qué debe hacer el flujo?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Validar entradas vacías evita enviar mensajes rotos o ridículos.",
+                  "solution": "Detenerse y avisar que falta el mensaje, sin enviar respuesta vacía",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Detenerse y avisar que falta el mensaje, sin enviar respuesta vacía"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Inventar una duda cualquiera y responderla"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Mandar un correo con texto «undefined»"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                },
+                {
+                  "id": "ag5-err-e2",
+                  "type": "find_error",
+                  "prompt": "¿Qué le falta a este flujo automático para ser seguro?",
+                  "difficulty": 2,
+                  "xp": 12,
+                  "explanation": "Sin límite de reintentos, un fallo temporal puede repetir la misma acción sin parar.",
+                  "solution": "Un límite de repeticiones y un aviso si el servicio falla",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Un límite de repeticiones y un aviso si el servicio falla"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Más colores en los botones"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Ejecutarse 100 veces por segundo"
+                    }
+                  ],
+                  "correctChoiceId": "a",
+                  "starterCode": "Si falla la respuesta, vuelve a intentar para siempre hasta que funcione."
+                },
+                {
+                  "id": "ag5-err-e3",
+                  "type": "fill_blank",
+                  "prompt": "Completa qué hacer si un paso de IA devuelve un error.",
+                  "difficulty": 1,
+                  "xp": 12,
+                  "hint": "Una notificación.",
+                  "explanation": "Nunca ocultes fallos en silencio si afectan a personas reales.",
+                  "solution": "Si un paso falla, guarda el caso en pendientes y envía un aviso al responsable.",
+                  "template": "Si un paso falla, guarda el caso en pendientes y envía un ___ al responsable.",
+                  "blanks": [
+                    {
+                      "accepted": [
+                        "aviso",
+                        "alerta",
+                        "mensaje",
+                        "reporte"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "ag5-err-e4",
+                  "type": "matching",
+                  "prompt": "Conecta cada fallo con su protección correcta.",
+                  "difficulty": 2,
+                  "xp": 12,
+                  "explanation": "Pensar en fallos convierte una demo bonita en una herramienta confiable.",
+                  "solution": "{\"l1\": \"r1\", \"l2\": \"r2\", \"l3\": \"r3\"}",
+                  "left": [
+                    {
+                      "id": "l1",
+                      "text": "El servicio de IA está lento o caído"
+                    },
+                    {
+                      "id": "l2",
+                      "text": "Llega un formulario incompleto"
+                    },
+                    {
+                      "id": "l3",
+                      "text": "Un flujo se repite por error"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "r1",
+                      "text": "Tiempo de espera máximo + guardar en cola"
+                    },
+                    {
+                      "id": "r2",
+                      "text": "Validación previa antes de llamar a la IA"
+                    },
+                    {
+                      "id": "r3",
+                      "text": "Límite máximo de pasos y costo"
+                    }
+                  ],
+                  "pairs": {
+                    "l1": "r1",
+                    "l2": "r2",
+                    "l3": "r3"
+                  }
+                },
+                {
+                  "id": "ag5-err-e5",
+                  "type": "multiple_choice",
+                  "prompt": "¿Por qué conviene poner un tope mensual o diario de uso en flujos automáticos?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Los límites de presupuesto protegen tu bolsillo y frenan bucles accidentales.",
+                  "solution": "Para evitar sorpresas de costo si llega un pico inesperado o un bucle",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Para evitar sorpresas de costo si llega un pico inesperado o un bucle"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Para impedir que funcione el lunes"
+                    },
+                    {
+                      "id": "c",
+                      "text": "No sirve de nada"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                }
+              ],
+              "level": 4
+            },
+            {
+              "id": "ag5-flujo",
+              "title": "Diseña tu automatización",
+              "description": "Integra disparador, regla fija, IA, manejo de errores y revisión humana.",
+              "xp": 56,
+              "exercises": [
+                {
+                  "id": "ag5-flu-e1",
+                  "type": "reorder",
+                  "prompt": "Ordena una automatización profesional de principio a fin.",
+                  "difficulty": 2,
+                  "xp": 14,
+                  "explanation": "Validación previa + IA enfocada + revisión humana.",
+                  "solution": "Disparador: llega nuevo documento\nRegla: comprobar que no esté vacío\nIA: resumir en 3 viñetas verificables\nHumano: aprobar antes de publicar",
+                  "blocks": [
+                    {
+                      "id": "a",
+                      "code": "Disparador: llega nuevo documento"
+                    },
+                    {
+                      "id": "b",
+                      "code": "Regla: comprobar que no esté vacío"
+                    },
+                    {
+                      "id": "c",
+                      "code": "IA: resumir en 3 viñetas verificables"
+                    },
+                    {
+                      "id": "d",
+                      "code": "Humano: aprobar antes de publicar"
+                    }
+                  ],
+                  "correctOrder": [
+                    "a",
+                    "b",
+                    "c",
+                    "d"
+                  ]
+                },
+                {
+                  "id": "ag5-flu-e2",
+                  "type": "multiple_choice",
+                  "prompt": "¿Cómo sabes si tu automatización realmente te ahorra trabajo?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Medir en casos reales te confirma si funciona o si te genera más revisiones.",
+                  "solution": "La pruebas con 10 casos reales (incluidos errores) y mides cuánto tiempo ahorra",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "La pruebas con 10 casos reales (incluidos errores) y mides cuánto tiempo ahorra"
+                    },
+                    {
+                      "id": "b",
+                      "text": "La activas sin probarla nunca"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Le preguntas a la IA si le gustó el diseño"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                },
+                {
+                  "id": "ag5-flu-e3",
+                  "type": "fill_blank",
+                  "prompt": "Completa la regla para envíos externos automáticos.",
+                  "difficulty": 1,
+                  "xp": 12,
+                  "hint": "Mirar y aprobar antes de enviar.",
+                  "explanation": "Especialmente en los primeros meses de un flujo nuevo.",
+                  "solution": "Antes de que un flujo envíe mensajes a clientes reales, añade una pausa de revisión humana.",
+                  "template": "Antes de que un flujo envíe mensajes a clientes reales, añade una pausa de ___ humana.",
+                  "blanks": [
+                    {
+                      "accepted": [
+                        "revisión",
+                        "revision",
+                        "confirmación",
+                        "confirmacion",
+                        "aprobación"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "ag5-flu-e4",
+                  "type": "multiple_choice",
+                  "prompt": "Si un flujo falla 3 veces seguidas en el mismo tipo de mensaje, ¿qué haces?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Los errores reales son la mejor pista para mejorar el flujo.",
+                  "solution": "Ajustar el paso o regla que falló y volver a probar esos casos",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Ajustar el paso o regla que falló y volver a probar esos casos"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Ignorarlo para siempre"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Quitar todas las validaciones"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                },
+                {
+                  "id": "ag5-flu-e5",
+                  "type": "multiple_choice",
+                  "prompt": "¿Cuál es el mayor superpoder de unir reglas simples + IA?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Tú diseñas el sistema y decides dónde importa tu criterio.",
+                  "solution": "Velocidad y orden automático manteniendo precisión y control",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Velocidad y orden automático manteniendo precisión y control"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Eliminar por completo el criterio humano"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Evitar comprobar datos importantes"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                }
+              ],
+              "level": 5
+            }
+          ]
+        },
+        {
+          "id": "ag6",
+          "index": 6,
+          "title": "Privacidad, sesgos y verificación",
+          "description": "Cuida tus datos, detecta prejuicios en respuestas de IA y comprueba deepfakes o citas falsas.",
+          "icon": "shield",
+          "isProject": false,
+          "isTemplate": false,
+          "lessons": [
+            {
+              "id": "ag6-privacidad",
+              "title": "Privacidad y datos sensibles",
+              "description": "Qué nunca debes pegar en un chat público y cómo anonimizar ejemplos reales.",
+              "xp": 56,
+              "exercises": [
+                {
+                  "id": "ag6-pri-e1",
+                  "type": "multiple_choice",
+                  "prompt": "Necesitas mejorar un correo para un cliente real llamado Carlos Pérez con su teléfono y RFC. ¿Qué haces antes de pegarlo?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Anonimizar lleva 5 segundos y protege la privacidad de tus clientes y la tuya.",
+                  "solution": "Reemplazas nombre, teléfono y RFC por datos ficticios como «Cliente A»",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Reemplazas nombre, teléfono y RFC por datos ficticios como «Cliente A»"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Pegas todos los datos privados porque el chat es rápido"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Pegas también su contraseña"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                },
+                {
+                  "id": "ag6-pri-e2",
+                  "type": "find_error",
+                  "prompt": "¿Qué riesgo grave tiene este mensaje enviado a un chat público?",
+                  "difficulty": 2,
+                  "xp": 12,
+                  "explanation": "Claves, tokens y contraseñas deben quedarse fuera de cualquier chat de IA.",
+                  "solution": "Incluye una clave privada de acceso que nunca debe compartirse",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Incluye una clave privada de acceso que nunca debe compartirse"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Pide ayuda para resumir un texto"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Está escrito en español"
+                    }
+                  ],
+                  "correctChoiceId": "a",
+                  "starterCode": "Hola IA, revisa por qué falla mi cuenta usando mi clave sk-live-987654321."
+                },
+                {
+                  "id": "ag6-pri-e3",
+                  "type": "fill_blank",
+                  "prompt": "Completa la técnica para pedir ayuda sin exponer datos reales.",
+                  "difficulty": 1,
+                  "xp": 12,
+                  "hint": "Cambiar datos reales por genéricos.",
+                  "explanation": "Usar «Persona A» o «Empresa X» mantiene la utilidad del ejemplo sin exponer a nadie.",
+                  "solution": "Antes de pegar un caso real, anonimiza nombres, teléfonos y documentos.",
+                  "template": "Antes de pegar un caso real, ___ nombres, teléfonos y documentos.",
+                  "blanks": [
+                    {
+                      "accepted": [
+                        "anonimiza",
+                        "oculta",
+                        "borra",
+                        "quita",
+                        "reemplaza"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "ag6-pri-e4",
+                  "type": "matching",
+                  "prompt": "Clasifica cada dato según puedas pegarlo o no en un chat público.",
+                  "difficulty": 2,
+                  "xp": 12,
+                  "explanation": "Distinguir datos públicos, internos y secretos evita filtraciones.",
+                  "solution": "{\"l1\": \"r1\", \"l2\": \"r2\", \"l3\": \"r3\"}",
+                  "left": [
+                    {
+                      "id": "l1",
+                      "text": "Un borrador genérico sin nombres reales"
+                    },
+                    {
+                      "id": "l2",
+                      "text": "Historial médico con nombre y DNI"
+                    },
+                    {
+                      "id": "l3",
+                      "text": "Tu contraseña o clave bancaria"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "r1",
+                      "text": "Seguro de compartir"
+                    },
+                    {
+                      "id": "r2",
+                      "text": "Prohibido sin anonimizar y autorización"
+                    },
+                    {
+                      "id": "r3",
+                      "text": "Nunca compartir"
+                    }
+                  ],
+                  "pairs": {
+                    "l1": "r1",
+                    "l2": "r2",
+                    "l3": "r3"
+                  }
+                },
+                {
+                  "id": "ag6-pri-e5",
+                  "type": "multiple_choice",
+                  "prompt": "¿Qué conviene revisar en la configuración de tu herramienta de IA si trabajas con documentos de empresa?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Las cuentas empresariales suelen desactivar el entrenamiento con tus datos por defecto.",
+                  "solution": "Si el proveedor usa tus conversaciones para entrenar futuros modelos o tiene modo privado",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Si el proveedor usa tus conversaciones para entrenar futuros modelos o tiene modo privado"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Solo el tamaño de la letra"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Únicamente el color del ícono"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                }
+              ],
+              "level": 1
+            },
+            {
+              "id": "ag6-sesgos",
+              "title": "Sesgos en datos y respuestas",
+              "description": "Por qué una IA puede reproducir estereotipos y cómo pedir criterios objetivos.",
+              "xp": 54,
+              "exercises": [
+                {
+                  "id": "ag6-ses-e1",
+                  "type": "multiple_choice",
+                  "prompt": "¿De dónde salen los sesgos o prejuicios en las respuestas de una IA?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Si los textos históricos repiten un estereotipo, el modelo puede imitarlo si no se corrige.",
+                  "solution": "De los patrones y desequilibrios presentes en los millones de textos humanos con que aprendió",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "De los patrones y desequilibrios presentes en los millones de textos humanos con que aprendió"
+                    },
+                    {
+                      "id": "b",
+                      "text": "De un error del monitor"
+                    },
+                    {
+                      "id": "c",
+                      "text": "La IA no puede tener sesgos nunca"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                },
+                {
+                  "id": "ag6-ses-e2",
+                  "type": "multiple_choice",
+                  "prompt": "¿Por qué es mala idea dejar que una IA decida sola a quién contratar o aprobar?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "En selección, créditos o evaluaciones escolares, la decisión final debe ser humana y auditable.",
+                  "solution": "Puede discriminar de forma oculta y las decisiones sobre personas exigen criterio humano transparente",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Puede discriminar de forma oculta y las decisiones sobre personas exigen criterio humano transparente"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Porque siempre elige al primero alfabéticamente"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Porque no sabe leer archivos"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                },
+                {
+                  "id": "ag6-ses-e3",
+                  "type": "fill_blank",
+                  "prompt": "Completa qué ayuda a reducir respuestas sesgadas.",
+                  "difficulty": 1,
+                  "xp": 12,
+                  "hint": "Reglas claras para evaluar a todos igual.",
+                  "explanation": "Criterios claros como experiencia verificable evitan corazonadas subjetivas.",
+                  "solution": "En lugar de pedir «elige al mejor candidato», define criterios objetivos y medibles.",
+                  "template": "En lugar de pedir «elige al mejor candidato», define ___ objetivos y medibles.",
+                  "blanks": [
+                    {
+                      "accepted": [
+                        "criterios",
+                        "requisitos",
+                        "puntos",
+                        "reglas"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "ag6-ses-e4",
+                  "type": "matching",
+                  "prompt": "Une cada situación con una práctica justa.",
+                  "difficulty": 2,
+                  "xp": 12,
+                  "explanation": "La tecnología apoya; la responsabilidad ética es siempre de las personas.",
+                  "solution": "{\"l1\": \"r1\", \"l2\": \"r2\", \"l3\": \"r3\"}",
+                  "left": [
+                    {
+                      "id": "l1",
+                      "text": "Evaluar 20 solicitudes"
+                    },
+                    {
+                      "id": "l2",
+                      "text": "Generar imágenes de profesiones"
+                    },
+                    {
+                      "id": "l3",
+                      "text": "Calificar un ensayo"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "r1",
+                      "text": "Usar rúbrica objetiva y revisar tú cada descarte"
+                    },
+                    {
+                      "id": "r2",
+                      "text": "Pedir diversidad realista en tus descripciones"
+                    },
+                    {
+                      "id": "r3",
+                      "text": "Usar la IA solo como apoyo; la nota final la pones tú"
+                    }
+                  ],
+                  "pairs": {
+                    "l1": "r1",
+                    "l2": "r2",
+                    "l3": "r3"
+                  }
+                },
+                {
+                  "id": "ag6-ses-e5",
+                  "type": "multiple_choice",
+                  "prompt": "Si notas que una respuesta repite un estereotipo injusto, ¿qué puedes hacer?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Tu criterio detecta lo que el modelo pasa por alto.",
+                  "solution": "Señalarlo, pedir un enfoque neutral basado en hechos y no publicarlo tal cual",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Señalarlo, pedir un enfoque neutral basado en hechos y no publicarlo tal cual"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Publicarlo sin leer porque lo dijo la máquina"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Repetir el mismo pedido 10 veces"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                }
+              ],
+              "level": 2
+            },
+            {
+              "id": "ag6-deepfakes",
+              "title": "Deepfakes y señales de engaño",
+              "description": "Cómo protegerte de audios, imágenes y mensajes sintéticos usados para estafas.",
+              "xp": 54,
+              "exercises": [
+                {
+                  "id": "ag6-df-e1",
+                  "type": "multiple_choice",
+                  "prompt": "Recibes un audio de voz idéntica a la de tu jefe pidiendo transferir dinero urgente en 5 minutos sin llamar. ¿Qué haces?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Clonar una voz tarda segundos hoy. Urgencia extrema + dinero = verificación por otro canal siempre.",
+                  "solution": "Cuelgas y verificas llamando directamente a su número oficial o por otro canal",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Cuelgas y verificas llamando directamente a su número oficial o por otro canal"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Transfieres rápido porque la voz suena idéntica"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Le respondes pidiendo el código por el mismo chat sospechoso"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                },
+                {
+                  "id": "ag6-df-e2",
+                  "type": "matching",
+                  "prompt": "Relaciona cada señal de alerta con su posible truco.",
+                  "difficulty": 2,
+                  "xp": 12,
+                  "explanation": "Frenar 30 segundos y comprobar la fuente desactiva casi cualquier engaño.",
+                  "solution": "{\"l1\": \"r1\", \"l2\": \"r2\", \"l3\": \"r3\"}",
+                  "left": [
+                    {
+                      "id": "l1",
+                      "text": "Urgencia extrema + secreto + dinero"
+                    },
+                    {
+                      "id": "l2",
+                      "text": "Manos con dedos raros o texto ilegible de fondo"
+                    },
+                    {
+                      "id": "l3",
+                      "text": "Noticia impactante sin fuente ni fecha"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "r1",
+                      "text": "Posible estafa con voz o video clonado"
+                    },
+                    {
+                      "id": "r2",
+                      "text": "Posible imagen generada o editada con IA"
+                    },
+                    {
+                      "id": "r3",
+                      "text": "Posible desinformación sintética"
+                    }
+                  ],
+                  "pairs": {
+                    "l1": "r1",
+                    "l2": "r2",
+                    "l3": "r3"
+                  }
+                },
+                {
+                  "id": "ag6-df-e3",
+                  "type": "fill_blank",
+                  "prompt": "Completa la regla ante pedidos urgentes por audio o video.",
+                  "difficulty": 1,
+                  "xp": 12,
+                  "hint": "Otra vía de comunicación.",
+                  "explanation": "Si te escriben por WhatsApp o correo raro, llama al número real que ya conoces.",
+                  "solution": "Ante un pedido urgente de dinero o claves, verifica siempre por otro canal.",
+                  "template": "Ante un pedido urgente de dinero o claves, verifica siempre por otro ___.",
+                  "blanks": [
+                    {
+                      "accepted": [
+                        "canal",
+                        "medio",
+                        "teléfono",
+                        "telefono"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "ag6-df-e4",
+                  "type": "multiple_choice",
+                  "prompt": "Una foto viral muestra algo increíble. ¿Cuál es la forma más fiable de comprobarla?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "No amplifiques contenido dudoso sin confirmar su origen.",
+                  "solution": "Buscarla en medios confiables o ver si existe la fuente original",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Buscarla en medios confiables o ver si existe la fuente original"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Preguntarle a la gente en comentarios si parece real"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Compartirla rápido antes de que la borren"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                },
+                {
+                  "id": "ag6-df-e5",
+                  "type": "multiple_choice",
+                  "prompt": "¿Cuál es el mayor indicador de que un mensaje intenta manipularte?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "La prisa artificial busca apagar tu sentido crítico.",
+                  "solution": "Presión emocional para que actúes ya mismo sin verificar",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Presión emocional para que actúes ya mismo sin verificar"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Que tenga buena ortografía"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Que esté escrito en dos párrafos"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                }
+              ],
+              "level": 3
+            },
+            {
+              "id": "ag6-citas",
+              "title": "Verificar citas y enlaces",
+              "description": "Cómo comprobar referencias académicas, leyes y estadísticas que genera una IA.",
+              "xp": 62,
+              "exercises": [
+                {
+                  "id": "ag6-cit-e1",
+                  "type": "multiple_choice",
+                  "prompt": "Una IA te entrega 3 artículos con autores reales y enlaces web para tu tarea. ¿Qué debes hacer?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Los modelos mezclan nombres reales con títulos inventados con frecuencia.",
+                  "solution": "Abrir cada enlace y comprobar que el título y autor existen de verdad",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Abrir cada enlace y comprobar que el título y autor existen de verdad"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Copiar la bibliografía directo porque tiene formato APA perfecto"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Cambiar el año por si acaso"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                },
+                {
+                  "id": "ag6-cit-e2",
+                  "type": "ai_interpret",
+                  "prompt": "Detecta el fallo en esta respuesta con supuestas fuentes.",
+                  "difficulty": 2,
+                  "xp": 16,
+                  "explanation": "Leíste la respuesta como revisor: qué afirma, qué no estaba en el pedido y qué no puedes publicar.",
+                  "solution": "Los LLMs suelen inventar títulos plausibles y enlaces rotos si no buscan en la web real",
+                  "starterCode": "Pedido: Dame un estudio real sobre sueño y memoria.\nRespuesta de la IA:\nEstudio: «Sleep and Recall 2024», Dra. M. López.\nEnlace: https://ejemplo-inexistente.org/estudio-999\n",
+                  "aiLabel": "Respuesta hecha por IA",
+                  "aiQuestions": [
+                    {
+                      "prompt": "¿Por qué NO puedes citar esto sin verificar?",
+                      "choices": [
+                        {
+                          "id": "a",
+                          "text": "Los LLMs suelen inventar títulos plausibles y enlaces rotos si no buscan en la web real"
+                        },
+                        {
+                          "id": "b",
+                          "text": "Porque el título está en inglés"
+                        },
+                        {
+                          "id": "c",
+                          "text": "Porque es de 2024"
+                        },
+                        {
+                          "id": "d",
+                          "text": "Sí se puede citar directo sin abrir el enlace"
+                        }
+                      ],
+                      "correctChoiceId": "a",
+                      "explanation": "Si no abres el enlace y confirmas el estudio, arriesgas presentar una cita falsa.",
+                      "focusLines": [
+                        3,
+                        4
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "ag6-cit-e3",
+                  "type": "fill_blank",
+                  "prompt": "Completa la regla básica antes de citar un enlace de IA.",
+                  "difficulty": 1,
+                  "xp": 12,
+                  "hint": "Hacer clic para ver si existe.",
+                  "explanation": "Un clic de 3 segundos evita vergüenzas académicas o laborales.",
+                  "solution": "Nunca incluyas un enlace generado por IA sin abrirlo primero.",
+                  "template": "Nunca incluyas un enlace generado por IA sin ___ primero.",
+                  "blanks": [
+                    {
+                      "accepted": [
+                        "abrirlo",
+                        "comprobarlo",
+                        "verificarlo",
+                        "revisarlo"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "ag6-cit-e4",
+                  "type": "multiple_choice",
+                  "prompt": "Si usaste IA para ordenar o mejorar la redacción de un trabajo, ¿qué es lo más honesto?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Transparencia + revisión humana te da lo mejor de ambos mundos.",
+                  "solution": "Aclararlo según las reglas de tu escuela o equipo y responsabilizarte del contenido",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Aclararlo según las reglas de tu escuela o equipo y responsabilizarte del contenido"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Decir que la IA lo inventó todo para no corregir errores"
+                    },
+                    {
+                      "id": "c",
+                      "text": "No leer el texto final antes de entregarlo"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                },
+                {
+                  "id": "ag6-cit-e5",
+                  "type": "reorder",
+                  "prompt": "Ordena la verificación exprés de un dato generado por IA.",
+                  "difficulty": 2,
+                  "xp": 14,
+                  "explanation": "Cuatro pasos simples para no equivocarte en lo importante.",
+                  "solution": "Detecta cifras, leyes o citas clave\nBusca o abre la fuente primaria oficial\nCorrige o elimina lo que no tenga respaldo\nPublica con seguridad",
+                  "blocks": [
+                    {
+                      "id": "a",
+                      "code": "Detecta cifras, leyes o citas clave"
+                    },
+                    {
+                      "id": "b",
+                      "code": "Busca o abre la fuente primaria oficial"
+                    },
+                    {
+                      "id": "c",
+                      "code": "Corrige o elimina lo que no tenga respaldo"
+                    },
+                    {
+                      "id": "d",
+                      "code": "Publica con seguridad"
+                    }
+                  ],
+                  "correctOrder": [
+                    "a",
+                    "b",
+                    "c",
+                    "d"
+                  ]
+                }
+              ],
+              "level": 4
+            },
+            {
+              "id": "ag6-criterio",
+              "title": "Tu criterio profesional con IA",
+              "description": "Integra todo lo aprendido para usar la IA con seguridad, creatividad y criterio propio.",
+              "xp": 58,
+              "exercises": [
+                {
+                  "id": "ag6-cri-e1",
+                  "type": "matching",
+                  "prompt": "Conecta cada herramienta mental con el problema que resuelve.",
+                  "difficulty": 2,
+                  "xp": 12,
+                  "explanation": "Ya conoces el mapa completo de la IA moderna sin necesitar código.",
+                  "solution": "{\"l1\": \"r1\", \"l2\": \"r2\", \"l3\": \"r3\"}",
+                  "left": [
+                    {
+                      "id": "l1",
+                      "text": "Bajar la temperatura + pegar fuente"
+                    },
+                    {
+                      "id": "l2",
+                      "text": "Permisos mínimos + confirmación humana"
+                    },
+                    {
+                      "id": "l3",
+                      "text": "Anonimizar + comprobar enlaces"
+                    }
+                  ],
+                  "right": [
+                    {
+                      "id": "r1",
+                      "text": "Reduce alucinaciones en resúmenes"
+                    },
+                    {
+                      "id": "r2",
+                      "text": "Hace seguros a los agentes"
+                    },
+                    {
+                      "id": "r3",
+                      "text": "Protege privacidad y veracidad"
+                    }
+                  ],
+                  "pairs": {
+                    "l1": "r1",
+                    "l2": "r2",
+                    "l3": "r3"
+                  }
+                },
+                {
+                  "id": "ag6-cri-e2",
+                  "type": "token_order",
+                  "prompt": "Arma la fórmula completa de un buen uso de IA.",
+                  "difficulty": 2,
+                  "xp": 14,
+                  "explanation": "Esas cuatro piezas resumen toda la ruta de IA desde 0.",
+                  "solution": "Prompt claro + fuente real + permisos mínimos + revisión humana.",
+                  "blocks": [
+                    {
+                      "id": "a",
+                      "code": "Prompt claro + "
+                    },
+                    {
+                      "id": "b",
+                      "code": "fuente real + "
+                    },
+                    {
+                      "id": "c",
+                      "code": "permisos mínimos + "
+                    },
+                    {
+                      "id": "d",
+                      "code": "revisión humana."
+                    }
+                  ],
+                  "correctOrder": [
+                    "a",
+                    "b",
+                    "c",
+                    "d"
+                  ]
+                },
+                {
+                  "id": "ag6-cri-e3",
+                  "type": "fill_blank",
+                  "prompt": "Completa quién mantiene el control al trabajar con IA.",
+                  "difficulty": 1,
+                  "xp": 12,
+                  "hint": "Tu capacidad de decidir qué está bien.",
+                  "explanation": "Usar IA bien te hace más capaz, nunca dependiente a ciegas.",
+                  "solution": "La IA acelera el borrador y la búsqueda, pero el criterio final siempre es tuyo.",
+                  "template": "La IA acelera el borrador y la búsqueda, pero el ___ final siempre es tuyo.",
+                  "blanks": [
+                    {
+                      "accepted": [
+                        "criterio",
+                        "control",
+                        "juicio",
+                        "voto"
+                      ]
+                    }
+                  ]
+                },
+                {
+                  "id": "ag6-cri-e4",
+                  "type": "multiple_choice",
+                  "prompt": "Cuando cambias una instrucción importante en tu flujo de IA, ¿qué es lo más recomendable?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Volver a probar tras cada cambio evita sorpresas en el mundo real.",
+                  "solution": "Probarlo otra vez con casos reales antes de usarlo con datos importantes",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Probarlo otra vez con casos reales antes de usarlo con datos importantes"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Asumir que mejoró todo sin probarlo"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Subir la temperatura al máximo siempre"
+                    }
+                  ],
+                  "correctChoiceId": "a"
+                },
+                {
+                  "id": "ag6-cri-e5",
+                  "type": "multiple_choice",
+                  "prompt": "¡Felicidades! ¿Qué dominas ahora al terminar los 6 módulos de IA desde 0?",
+                  "difficulty": 1,
+                  "xp": 10,
+                  "explanation": "Completaste todo el recorrido práctico de Inteligencia Artificial desde cero.",
+                  "solution": "Cómo piensa un LLM, prompts, agentes, multimodalidad, automatización y verificación",
+                  "choices": [
+                    {
+                      "id": "a",
+                      "text": "Cómo piensa un LLM, prompts, agentes, multimodalidad, automatización y verificación"
+                    },
+                    {
+                      "id": "b",
+                      "text": "Solo memorizaste definiciones sin ejemplos reales"
+                    },
+                    {
+                      "id": "c",
+                      "text": "Solo aprendiste a abrir un chat"
                     }
                   ],
                   "correctChoiceId": "a"
