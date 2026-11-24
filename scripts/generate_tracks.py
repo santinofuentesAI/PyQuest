@@ -2709,6 +2709,26 @@ def agentes_course() -> dict:
         ],
     )
 
+    units = [ag1, ag2, ag3, ag4, ag5, ag6]
+    for u_idx, unit_obj in enumerate(units):
+        for l_idx, lesson_obj in enumerate(unit_obj["lessons"]):
+            exs = lesson_obj["exercises"]
+            mc_items = [e for e in exs if e["type"] == "multiple_choice"]
+            interactive = [e for e in exs if e["type"] != "multiple_choice"]
+            if interactive:
+                rot = (u_idx * 5 + l_idx) % len(interactive)
+                interactive = interactive[rot:] + interactive[:rot]
+            ordered: list[dict] = []
+            start_with_mc = (u_idx + l_idx) % 4 == 2 and bool(mc_items)
+            if start_with_mc:
+                ordered.append(mc_items.pop(0))
+            while interactive or mc_items:
+                if interactive:
+                    ordered.append(interactive.pop(0))
+                if mc_items:
+                    ordered.append(mc_items.pop(0))
+            lesson_obj["exercises"] = ordered
+
     return {
         "courseId": "agentes-ia",
         "sections": [
@@ -2719,7 +2739,7 @@ def agentes_course() -> dict:
                 "subtitle": "Cómo funciona una IA, prompts, agentes, multimodalidad, flujos y verificación",
                 "color": "#7c3aed",
                 "accent": "#c4b5fd",
-                "units": [ag1, ag2, ag3, ag4, ag5, ag6],
+                "units": units,
             }
         ],
     }

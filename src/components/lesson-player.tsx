@@ -207,35 +207,18 @@ export function LessonPlayer({
         <span className="quest-kicker text-right">Nivel {lessonLevel(lesson)} · {LEVEL_LABELS[lessonLevel(lesson)]}</span>
       </div>
       <div className="mt-5 flex items-center gap-3"><Pybot mood="thinking" size="sm" /><div><p className="quest-kicker">Aprende con Pybot</p><h1 className="font-heading text-2xl font-extrabold leading-tight sm:text-3xl">{lesson.title}</h1></div></div>
-      <div className="mt-5 flex gap-1.5" role="group" aria-label="Progreso de la explicación">{slides.map((item, index) => <div key={item.label} className={cn("h-1.5 flex-1 rounded-full transition-colors", index <= introStep ? "bg-primary" : "bg-primary/15")} aria-label={`${item.label}: ${index < introStep ? "visto" : index === introStep ? "actual" : "pendiente"}`} />)}</div>
-      <p className="mt-3 text-xs font-bold text-muted-foreground">{introStep + 1} de {slides.length} · {slide.label}</p>
-      <div key={introStep} className="quest-enter mt-5 flex-1 rounded-[1.75rem] border bg-card p-5 shadow-sm sm:p-7" aria-live="polite">
-        {slide.kind === "text" && <div className="space-y-5"><p className="quest-kicker">{slide.kicker}</p><h2 className="mt-2 font-heading text-2xl font-extrabold">{slide.title}</h2><p className="mt-3 text-base leading-relaxed">{slide.body}</p></div>}
-        {slide.kind === "ai_summary" && (
+      {slides.length > 1 && (
+        <>
+          <div className="mt-5 flex gap-1.5" role="group" aria-label="Progreso de la explicación">{slides.map((item, index) => <div key={item.label} className={cn("h-1.5 flex-1 rounded-full transition-colors", index <= introStep ? "bg-primary" : "bg-primary/15")} aria-label={`${item.label}: ${index < introStep ? "visto" : index === introStep ? "actual" : "pendiente"}`} />)}</div>
+          <p className="mt-3 text-xs font-bold text-muted-foreground">{introStep + 1} de {slides.length} · {slide.label}</p>
+        </>
+      )}
+      <div key={introStep} className="quest-enter mt-4 flex-1 rounded-[1.75rem] border bg-card p-5 shadow-sm sm:p-6" aria-live="polite">
+        {slide.kind === "text" && (
           <div className="space-y-4">
-            <div>
-              <p className="quest-kicker">{slide.kicker}</p>
-              <h2 className="mt-1 font-heading text-xl font-extrabold sm:text-2xl">{slide.title}</h2>
-              <p className="mt-2.5 text-sm leading-relaxed text-foreground sm:text-base">{slide.body}</p>
-            </div>
-            {slide.realWorld ? (
-              <div className="rounded-2xl border bg-muted/40 p-3.5">
-                <p className="text-[11px] font-extrabold tracking-wider text-primary uppercase">En la vida real</p>
-                <p className="mt-1 text-xs leading-relaxed text-muted-foreground sm:text-sm">{slide.realWorld}</p>
-              </div>
-            ) : null}
-            {slide.keyPoints && slide.keyPoints.length > 0 ? (
-              <ul className="space-y-2">
-                {slide.keyPoints.map((point, idx) => (
-                  <li key={point} className="flex items-start gap-2.5 text-xs leading-relaxed text-foreground sm:text-sm">
-                    <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary/12 text-[11px] font-extrabold text-primary">
-                      {idx + 1}
-                    </span>
-                    <span>{point}</span>
-                  </li>
-                ))}
-              </ul>
-            ) : null}
+            <p className="quest-kicker">{slide.kicker}</p>
+            <h2 className="font-heading text-xl font-extrabold sm:text-2xl">{slide.title}</h2>
+            <p className="text-sm leading-relaxed sm:text-base">{slide.body}</p>
             {slide.caution ? (
               <p className="rounded-xl border border-amber-500/30 bg-amber-500/8 px-3 py-2 text-xs leading-relaxed text-amber-900 dark:text-amber-200">
                 <strong>Ojo:</strong> {slide.caution}
@@ -243,18 +226,30 @@ export function LessonPlayer({
             ) : null}
           </div>
         )}
-        {slide.kind === "ai_sim" && (
-          <div className="space-y-4">
+        {slide.kind === "ai_intro" && (
+          <div className="space-y-3.5">
             <div>
-              <p className="quest-kicker">{slide.kicker}</p>
-              <h2 className="mt-1 font-heading text-xl font-extrabold sm:text-2xl">{slide.title}</h2>
-              <p className="mt-1.5 text-sm leading-relaxed text-muted-foreground">{slide.body}</p>
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <p className="quest-kicker">{slide.kicker}</p>
+                <span className="text-[11px] font-bold text-muted-foreground">{total} retos · +{lesson.xp} XP</span>
+              </div>
+              <p className="mt-1.5 text-sm leading-relaxed text-foreground">{slide.body}</p>
             </div>
+            {slide.realWorld ? (
+              <p className="rounded-xl border bg-muted/40 px-3 py-2 text-xs leading-relaxed text-muted-foreground">
+                <strong className="text-primary">En la vida real:</strong> {slide.realWorld}
+              </p>
+            ) : null}
             {aiLabForLesson(lesson.id) ? <AiLabScene id={aiLabForLesson(lesson.id)!} /> : null}
+            {slide.caution ? (
+              <p className="rounded-xl border border-amber-500/30 bg-amber-500/8 px-3 py-1.5 text-xs leading-relaxed text-amber-900 dark:text-amber-200">
+                <strong>Ojo:</strong> {slide.caution}
+              </p>
+            ) : null}
           </div>
         )}
-        {slide.kind === "code" && <div>{agentScene(lesson.id) ? <div className="mb-6"><AgentTerminal lessonId={lesson.id} /></div> : null}<p className="quest-kicker">{slide.kicker}</p><h2 className="mt-2 font-heading text-2xl font-extrabold">{slide.title}</h2><p className="mt-3 text-sm leading-relaxed text-muted-foreground">{slide.body}</p>{guide ? <><pre className="mt-5 overflow-x-auto rounded-2xl bg-[#171628] p-4 text-sm leading-6 text-[#c7fff0]" aria-label={ctx?.courseId === "agentes-ia" ? "Ejemplo" : "Ejemplo de Python"}><code>{guide.code}</code></pre><Button variant="outline" className="mt-4 min-h-11 rounded-xl" onClick={() => setShowExampleOutput((v) => !v)} aria-expanded={showExampleOutput}>{showExampleOutput ? "Ocultar resultado" : "Ver resultado"}<Play className="size-4" /></Button>{showExampleOutput && <div className="mt-4 rounded-2xl border border-primary/25 bg-primary/5 p-4"><p className="text-xs font-extrabold uppercase tracking-wider text-primary">{ctx?.courseId === "agentes-ia" ? "Lectura" : "Salida"}</p><pre className="mt-2 whitespace-pre-wrap font-mono text-sm">{guide.output}</pre><p className="mt-4 text-sm leading-relaxed">{guide.explanation}</p></div>}</> : null}</div>}
-        {slide.kind === "practice" && <div className="space-y-5"><p className="quest-kicker">{slide.kicker}</p><h2 className="mt-2 font-heading text-2xl font-extrabold">{slide.title}</h2><p className="mt-3 text-base leading-relaxed">{lesson.description}</p><p className="text-sm leading-relaxed text-muted-foreground">{slide.body}</p><div className="flex flex-wrap gap-4 text-xs font-bold text-muted-foreground"><span className="flex items-center gap-1"><Target className="size-4 text-primary" />{total} retos</span><span className="flex items-center gap-1"><Clock className="size-4 text-primary" />5–10 min</span><span className="flex items-center gap-1"><Star className="size-4 text-amber-500" />Hasta {lesson.xp} XP</span></div></div>}
+        {slide.kind === "code" && <div>{agentScene(lesson.id) ? <div className="mb-5"><AgentTerminal lessonId={lesson.id} /></div> : null}<p className="quest-kicker">{slide.kicker}</p><h2 className="mt-1 font-heading text-xl font-extrabold sm:text-2xl">{slide.title}</h2><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{slide.body}</p>{guide ? <><pre className="mt-4 overflow-x-auto rounded-2xl bg-[#171628] p-4 text-sm leading-6 text-[#c7fff0]" aria-label={ctx?.courseId === "agentes-ia" ? "Ejemplo" : "Ejemplo de Python"}><code>{guide.code}</code></pre><Button variant="outline" className="mt-3 min-h-11 rounded-xl" onClick={() => setShowExampleOutput((v) => !v)} aria-expanded={showExampleOutput}>{showExampleOutput ? "Ocultar resultado" : "Ver resultado"}<Play className="size-4" /></Button>{showExampleOutput && <div className="mt-3 rounded-2xl border border-primary/25 bg-primary/5 p-4"><p className="text-xs font-extrabold uppercase tracking-wider text-primary">{ctx?.courseId === "agentes-ia" ? "Lectura" : "Salida"}</p><pre className="mt-2 whitespace-pre-wrap font-mono text-sm">{guide.output}</pre><p className="mt-3 text-sm leading-relaxed">{guide.explanation}</p></div>}</> : null}</div>}
+        {slide.kind === "practice" && <div className="space-y-4"><p className="quest-kicker">{slide.kicker}</p><h2 className="mt-1 font-heading text-xl font-extrabold sm:text-2xl">{slide.title}</h2><p className="mt-2 text-sm leading-relaxed sm:text-base">{slide.body}</p><div className="flex flex-wrap gap-4 text-xs font-bold text-muted-foreground"><span className="flex items-center gap-1"><Target className="size-4 text-primary" />{total} retos</span><span className="flex items-center gap-1"><Clock className="size-4 text-primary" />5–10 min</span><span className="flex items-center gap-1"><Star className="size-4 text-amber-500" />Hasta {lesson.xp} XP</span></div></div>}
       </div>
       <div className="sticky bottom-0 mt-4 flex gap-2 bg-background/95 py-2 backdrop-blur-sm">
         {introStep > 0 && <Button variant="outline" className="h-12 rounded-xl" onClick={() => move(introStep - 1)}><ArrowLeft className="size-4" />Atrás</Button>}

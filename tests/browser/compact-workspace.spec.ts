@@ -49,7 +49,6 @@ test("resume opens the next unfinished class without expanding the course map", 
   const resume = page.getByRole("link", { name: "Retomar clase" });
   await expect(resume).toHaveAttribute("href", "/lesson/u1-l2");
   await resume.click();
-  await page.getByRole("button", { name: "Continuar", exact: true }).click();
   await expect(page.getByRole("button", { name: "Empezar clase", exact: true })).toBeVisible();
 });
 
@@ -140,11 +139,11 @@ for (const width of [390, 1440]) {
     await page.screenshot({ path: `test-results/welcome-step3-ai-${width}.png`, fullPage: true, animations: "disabled" });
     await page.getByRole("button", { name: /Empezar mi primera clase gratis/ }).click();
     await expect(page).toHaveURL(/\/lesson\/ag1-llm$/);
-    await expect(page.getByText("En la vida real", { exact: true })).toBeVisible();
-    await page.getByRole("button", { name: "Continuar", exact: true }).click();
+    await expect(page.getByText(/En la vida real:/)).toBeVisible();
     await expect(page.getByText(/Simulador · Predicción de palabra/)).toBeVisible();
     await page.getByRole("button", { name: /Elegir la más probable/ }).click();
     await expect(page.locator("main")).toContainText("azul");
+    await expect(page.getByRole("button", { name: "Empezar clase", exact: true })).toBeVisible();
   });
 }
 
