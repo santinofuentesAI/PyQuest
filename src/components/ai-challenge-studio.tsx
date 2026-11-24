@@ -70,7 +70,7 @@ const PIPELINE_NODES: Record<AiMissionId, [string, string, string, string]> = {
   "ai-deepfake-shield": ["Audio vocal", "Detector", "Canal oficial", "Fondos"],
 };
 
-function MissionRunner({
+export function AiMissionRunner({
   mission,
   completed,
   onNext,
@@ -1163,89 +1163,80 @@ function MissionRunner({
 
 export function AiChallengeStudio() {
   const progress = useProgress();
-  const [activeId, setActiveId] = useState<AiMissionId>(AI_PROJECTS[0].id);
-
   const doneIds = new Set(progress.aiProjectsCompleted ?? []);
   const pct = Math.round((doneIds.size / AI_PROJECTS.length) * 100);
-  const activeIdx = AI_PROJECTS.findIndex((m) => m.id === activeId);
-  const activeMission = AI_PROJECTS[activeIdx] ?? AI_PROJECTS[0];
-  const nextMission = AI_PROJECTS[(activeIdx + 1) % AI_PROJECTS.length];
 
   return (
     <div className={pageWrap}>
-      <div className="flex flex-wrap items-end justify-between gap-3">
-        <div>
-          <p className="text-xs font-extrabold uppercase tracking-wider text-primary">
-            Centro de pruebas · Problemas reales de IA
-          </p>
-          <h1 className="font-heading mt-0.5 text-2xl font-extrabold tracking-tight sm:text-3xl">Retos IA</h1>
+      <section className="rounded-3xl border bg-card p-6 shadow-xs sm:p-7">
+        <div className="flex flex-wrap items-start justify-between gap-4">
+          <div>
+            <p className="text-xs font-extrabold uppercase tracking-wider text-primary">
+              Encargos simulados · Sin código
+            </p>
+            <h1 className="font-heading mt-1 text-3xl font-extrabold tracking-tight sm:text-4xl">Retos IA</h1>
+            <p className="mt-2 max-w-2xl text-base leading-relaxed text-muted-foreground">
+              Elige un encargo real de un cliente. Entrarás a su oficina con una intro animada y tendrás tu propio módulo dedicado para resolver el problema con lo que sabes.
+            </p>
+          </div>
+          <span className="rounded-full bg-primary/12 px-4 py-1.5 text-sm font-extrabold text-primary tabular-nums">
+            {doneIds.size}/{AI_PROJECTS.length} entregados
+          </span>
         </div>
-        <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-extrabold text-primary tabular-nums">
-          {doneIds.size}/{AI_PROJECTS.length} misiones resueltas
-        </span>
-      </div>
 
-      <div className="mt-3 h-2 w-full overflow-hidden rounded-full bg-muted">
-        <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${pct}%` }} />
-      </div>
+        <div className="mt-5 h-2.5 w-full overflow-hidden rounded-full bg-muted">
+          <div className="h-full rounded-full bg-primary transition-all duration-300" style={{ width: `${pct}%` }} />
+        </div>
+      </section>
 
-      {/* Horizontal compact mission selector — jump into any live mission in 1 click */}
-      <div
-        className="mt-4 grid grid-cols-2 gap-2 sm:grid-cols-3"
-        role="tablist"
-        aria-label="Misiones de Retos IA"
-      >
+      <ul className="mt-6 grid gap-4 sm:grid-cols-2">
         {AI_PROJECTS.map((mission, idx) => {
-          const selected = mission.id === activeId;
           const done = doneIds.has(mission.id);
           const Icon = MISSION_ICON[mission.id];
           return (
-            <button
-              key={mission.id}
-              type="button"
-              onClick={() => setActiveId(mission.id)}
-              aria-pressed={selected}
-              className={cn(
-                "flex items-center gap-2.5 rounded-2xl border-2 p-2.5 text-left transition active:scale-[0.985]",
-                selected
-                  ? "border-primary bg-primary/8 shadow-xs"
-                  : "border-border bg-card hover:border-primary/40"
-              )}
-            >
-              <span
-                className={cn(
-                  "flex size-8 shrink-0 items-center justify-center rounded-xl text-xs font-extrabold",
-                  done
-                    ? "bg-emerald-500/15 text-emerald-700 dark:text-emerald-300"
-                    : selected
-                      ? "bg-primary text-primary-foreground"
-                      : "bg-muted text-muted-foreground"
-                )}
+            <li key={mission.id} className="flex">
+              <Link
+                href={`/projects/${mission.id}`}
+                className="group flex flex-1 flex-col rounded-3xl border-2 border-border bg-card p-6 text-left shadow-xs transition duration-200 hover:-translate-y-0.5 hover:border-primary/60 hover:shadow-md active:scale-[0.985]"
               >
-                {done ? <Check className="size-4" /> : <Icon className="size-4" />}
-              </span>
-              <div className="min-w-0 flex-1">
-                <p className="truncate text-[11px] font-extrabold leading-tight">
-                  {idx + 1}. {mission.title}
+                <div className="flex items-start justify-between gap-3">
+                  <span className="flex size-12 shrink-0 items-center justify-center rounded-2xl bg-primary/12 text-primary">
+                    <Icon className="size-6" />
+                  </span>
+                  <div className="flex flex-wrap items-center justify-end gap-2">
+                    <span className="rounded-full bg-muted px-3 py-1 text-xs font-bold text-foreground/80">
+                      {mission.client}
+                    </span>
+                    {done ? (
+                      <span className="inline-flex items-center gap-1 rounded-full bg-emerald-500/15 px-3 py-1 text-xs font-extrabold text-emerald-700 dark:text-emerald-300">
+                        <Check className="size-3.5" />
+                        Entregado
+                      </span>
+                    ) : (
+                      <span className="rounded-full bg-primary/10 px-3 py-1 text-xs font-extrabold text-primary">
+                        +30 XP
+                      </span>
+                    )}
+                  </div>
+                </div>
+
+                <p className="mt-4 text-xs font-extrabold uppercase tracking-wider text-muted-foreground">
+                  Encargo {idx + 1} · {mission.difficulty} · {mission.duration}
                 </p>
-                <p className="truncate text-[10px] text-muted-foreground">{mission.client}</p>
-              </div>
-            </button>
+                <h2 className="font-heading mt-1 text-xl font-extrabold tracking-tight">{mission.title}</h2>
+                <p className="mt-2 flex-1 text-sm leading-relaxed text-muted-foreground">{mission.summary}</p>
+
+                <div className="mt-5 flex items-center justify-between border-t pt-4 text-sm font-extrabold text-primary">
+                  <span>{done ? "Volver a entrar al encargo" : "Entrar al encargo"}</span>
+                  <span className="flex size-8 items-center justify-center rounded-full bg-primary/10 transition-transform group-hover:translate-x-0.5">
+                    <ArrowRight className="size-4" />
+                  </span>
+                </div>
+              </Link>
+            </li>
           );
         })}
-      </div>
-
-      <div className="mt-4">
-        <MissionRunner
-          key={activeMission.id}
-          mission={activeMission}
-          completed={doneIds.has(activeMission.id)}
-          onNext={() => setActiveId(nextMission.id)}
-          onComplete={(artifact) =>
-            progress.completeAiProject(activeMission.id, activeMission.title, activeMission.summary, artifact)
-          }
-        />
-      </div>
+      </ul>
     </div>
   );
 }

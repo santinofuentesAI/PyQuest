@@ -34,6 +34,10 @@ export type AiMissionMeta = {
   goal: string;
 };
 
+export function getAiProject(id: string): AiMissionMeta | undefined {
+  return AI_PROJECTS.find((item) => item.id === id);
+}
+
 export const AI_PROJECTS: AiMissionMeta[] = [
   {
     id: "ai-creative-prompt",
