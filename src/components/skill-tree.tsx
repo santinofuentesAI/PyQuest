@@ -7,15 +7,12 @@ import {
   BookOpen,
   Check,
   ChevronDown,
-  Code2,
   Compass,
   GraduationCap,
   Lock,
   Play,
   RotateCcw,
   Server,
-  Sparkles,
-  Table2,
   Terminal,
 } from "lucide-react";
 import { getSectionForUnit, sectionsForCourse, unitsForCourse } from "@/lib/curriculum";
@@ -29,49 +26,7 @@ import { DailySpark } from "@/components/daily-spark";
 import { UnitIcon } from "@/components/unit-icon";
 import { Button, buttonVariants } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
-import type { CourseId, UniversityTrack } from "@/lib/types";
-
-const COURSE_SWITCH_OPTIONS: {
-  id: CourseId;
-  title: string;
-  subtitle: string;
-  badge: string;
-  accentBg: string;
-  icon: typeof Sparkles;
-}[] = [
-  {
-    id: "agentes-ia",
-    title: "IA desde 0",
-    subtitle: "Simuladores, prompts y encargos sin código",
-    badge: "Sin código",
-    accentBg: "bg-violet-600 text-white",
-    icon: Sparkles,
-  },
-  {
-    id: "python-ia",
-    title: "Python desde 0",
-    subtitle: "53 temas con código real en el navegador",
-    badge: "Código real",
-    accentBg: "bg-emerald-600 text-white",
-    icon: Code2,
-  },
-  {
-    id: "python-datos",
-    title: "Análisis de datos",
-    subtitle: "Tablas, limpieza, CSV y gráficos con criterio",
-    badge: "Datos",
-    accentBg: "bg-teal-600 text-white",
-    icon: Table2,
-  },
-  {
-    id: "universidad",
-    title: "Modo Universidad",
-    subtitle: "Rutas institucionales para TI o Programación",
-    badge: "Demo",
-    accentBg: "bg-indigo-600 text-white",
-    icon: GraduationCap,
-  },
-];
+import type { UniversityTrack } from "@/lib/types";
 
 const UNIVERSITY_DEMO_MODULES: Record<
   UniversityTrack,
@@ -114,7 +69,6 @@ const UNIVERSITY_DEMO_MODULES: Record<
 export function SkillTree({ highlight }: { highlight?: string }) {
   const progress = useProgress();
   const [routeOpen, setRouteOpen] = useState(false);
-  const [coursePickerOpen, setCoursePickerOpen] = useState(false);
   const [uniEditorOpen, setUniEditorOpen] = useState(false);
   const [uniDraftName, setUniDraftName] = useState(progress.universityName ?? "");
   const [uniDraftTrack, setUniDraftTrack] = useState<UniversityTrack>(progress.universityTrack ?? "programacion");
@@ -151,37 +105,16 @@ export function SkillTree({ highlight }: { highlight?: string }) {
     routeToggle.current?.focus();
   }
 
-  const activeCourseOption = COURSE_SWITCH_OPTIONS.find((o) => o.id === courseId) ?? COURSE_SWITCH_OPTIONS[0];
-  const ActiveCourseIcon = activeCourseOption.icon;
   const activeUniTrack: UniversityTrack = progress.universityTrack ?? "programacion";
   const activeUniName = progress.universityName || "Tu universidad";
   const demoModules = UNIVERSITY_DEMO_MODULES[activeUniTrack];
 
   return (
     <div className="mx-auto w-full max-w-5xl px-4 pt-4 pb-28 sm:px-6 sm:pt-6">
-      <div className="mb-3 flex items-center justify-between gap-2">
-        <div className="flex min-w-0 items-center gap-2">
-          <button
-            type="button"
-            aria-expanded={coursePickerOpen}
-            aria-controls="course-switcher-panel"
-            onClick={() => setCoursePickerOpen((open) => !open)}
-            className="inline-flex h-10 max-w-full items-center gap-2 rounded-2xl border-2 border-primary/25 bg-card px-2.5 text-left shadow-xs transition hover:border-primary/60 active:scale-[0.985] sm:h-11 sm:px-3.5"
-          >
-            <span className={cn("flex size-7 shrink-0 items-center justify-center rounded-lg", activeCourseOption.accentBg)}>
-              <ActiveCourseIcon className="size-4" />
-            </span>
-            <span className="min-w-0">
-              <span className="block text-[10px] font-extrabold uppercase tracking-wider text-primary leading-none">
-                Cambiar curso
-              </span>
-              <span className="mt-0.5 block truncate text-xs font-extrabold text-foreground sm:text-sm">
-                {activeCourseOption.title}
-              </span>
-            </span>
-            <ChevronDown className={cn("size-4 shrink-0 text-primary transition-transform", coursePickerOpen && "rotate-180")} />
-          </button>
-          <h1 className="sr-only sm:not-sr-only sm:text-2xl sm:font-extrabold sm:tracking-tight">Aprender</h1>
+      <div className="mb-3 flex items-center justify-between gap-3">
+        <div className="min-w-0">
+          <h1 className="text-2xl font-extrabold tracking-tight sm:text-3xl">Aprender</h1>
+          <p className="mt-0.5 truncate text-xs text-muted-foreground">{course.title}</p>
         </div>
 
         <div className="flex shrink-0 items-center gap-1.5 sm:gap-2">
@@ -197,69 +130,6 @@ export function SkillTree({ highlight }: { highlight?: string }) {
           ) : null}
         </div>
       </div>
-
-      {/* Visual 4-option Course Switcher panel */}
-      {coursePickerOpen && (
-        <div
-          id="course-switcher-panel"
-          className="quest-enter mb-4 rounded-3xl border-2 border-primary/20 bg-card p-4 shadow-md"
-        >
-          <div className="flex items-center justify-between gap-2">
-            <p className="text-xs font-extrabold uppercase tracking-wider text-primary">
-              Elige tu curso o modo (4 opciones)
-            </p>
-            <button
-              type="button"
-              onClick={() => setCoursePickerOpen(false)}
-              className="text-xs font-bold text-muted-foreground hover:text-foreground"
-            >
-              Cerrar
-            </button>
-          </div>
-          <div className="mt-3 grid gap-2.5 sm:grid-cols-2" aria-label="Cambiar curso">
-            {COURSE_SWITCH_OPTIONS.map((opt) => {
-              const Icon = opt.icon;
-              const selected = opt.id === courseId;
-              return (
-                <button
-                  key={opt.id}
-                  type="button"
-                  aria-pressed={selected}
-                  onClick={() => {
-                    if (opt.id === "universidad" && !progress.universityName) {
-                      progress.setActiveCourse("universidad");
-                      setUniEditorOpen(true);
-                    } else {
-                      progress.setActiveCourse(opt.id);
-                    }
-                    setChosenSection(null);
-                    setCoursePickerOpen(false);
-                  }}
-                  className={cn(
-                    "flex items-start gap-3 rounded-2xl border-2 p-3.5 text-left transition active:scale-[0.99]",
-                    selected
-                      ? "border-primary bg-primary/8 shadow-xs"
-                      : "border-border bg-background hover:border-primary/45"
-                  )}
-                >
-                  <span className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", opt.accentBg)}>
-                    <Icon className="size-5" />
-                  </span>
-                  <div className="min-w-0 flex-1">
-                    <div className="flex items-center justify-between gap-2">
-                      <p className="text-sm font-extrabold">{opt.title}</p>
-                      <span className="rounded-full bg-muted px-2 py-0.5 text-[10px] font-extrabold text-muted-foreground">
-                        {selected ? "Activo" : opt.badge}
-                      </span>
-                    </div>
-                    <p className="mt-0.5 text-xs leading-snug text-muted-foreground">{opt.subtitle}</p>
-                  </div>
-                </button>
-              );
-            })}
-          </div>
-        </div>
-      )}
 
       {uniMode ? (
         <section className="quest-enter space-y-5" aria-labelledby="route-heading">

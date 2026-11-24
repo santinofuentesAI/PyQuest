@@ -1,22 +1,85 @@
 "use client";
 
 import Link from "next/link";
-import { usePathname } from "next/navigation";
-import { Gem, Heart, Star } from "lucide-react";
+import { usePathname, useRouter } from "next/navigation";
+import { Check, ChevronDown, Code2, Gem, GraduationCap, Heart, Sparkles, Star, Table2 } from "lucide-react";
 import { Pybot } from "@/components/pybot";
 import { useProgress } from "@/lib/progress-store";
-import { isAiCourse } from "@/lib/courses";
 import { HEART_REGEN_MS, MAX_HEARTS, heartSlotLabel, levelFromXp, msUntilNextHeart } from "@/lib/gamification";
 import { isImmersivePath } from "@/lib/chrome";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@/components/ui/tooltip";
 import { cn } from "@/lib/utils";
+import type { CourseId } from "@/lib/types";
+
+const TOPBAR_COURSES: {
+  id: CourseId;
+  title: string;
+  subtitle: string;
+  badge: string;
+  accentBg: string;
+  icon: typeof Sparkles;
+}[] = [
+  {
+    id: "agentes-ia",
+    title: "IA desde 0",
+    subtitle: "Simuladores, prompts y encargos sin código",
+    badge: "Sin código",
+    accentBg: "bg-violet-600 text-white",
+    icon: Sparkles,
+  },
+  {
+    id: "python-ia",
+    title: "Python desde 0",
+    subtitle: "53 temas con código real en el navegador",
+    badge: "Código real",
+    accentBg: "bg-emerald-600 text-white",
+    icon: Code2,
+  },
+  {
+    id: "python-datos",
+    title: "Análisis de datos",
+    subtitle: "Tablas, limpieza, CSV y gráficos",
+    badge: "Datos",
+    accentBg: "bg-teal-600 text-white",
+    icon: Table2,
+  },
+  {
+    id: "universidad",
+    title: "Modo Universidad",
+    subtitle: "TI o Programación · Demo institucional",
+    badge: "Demo",
+    accentBg: "bg-indigo-600 text-white",
+    icon: GraduationCap,
+  },
+];
 
 export function TopBar() {
   const progress = useProgress();
   const pathname = usePathname();
+  const router = useRouter();
   const hide = isImmersivePath(pathname);
   const [now, setNow] = useState(0);
+  const [courseMenuOpen, setCourseMenuOpen] = useState(false);
+  const menuRef = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (!courseMenuOpen) return;
+    function onPointerDown(e: MouseEvent) {
+      if (menuRef.current && !menuRef.current.contains(e.target as Node)) {
+        setCourseMenuOpen(false);
+      }
+    }
+    function onKeyDown(e: KeyboardEvent) {
+      if (e.key === "Escape") setCourseMenuOpen(false);
+    }
+    window.addEventListener("mousedown", onPointerDown);
+    window.addEventListener("keydown", onKeyDown);
+    return () => {
+      window.removeEventListener("mousedown", onPointerDown);
+      window.removeEventListener("keydown", onKeyDown);
+    };
+  }, [courseMenuOpen]);
 
   useEffect(() => {
     if (hide) return;
@@ -33,7 +96,8 @@ export function TopBar() {
   const until = msUntilNextHeart({ ...progress, heartsUpdatedAt: progress.heartsUpdatedAt }, now);
   const pct = Math.min(100, Math.round((lvl.into / Math.max(1, lvl.needed)) * 100));
   const isLanding = pathname === "/";
-  const aiMode = isAiCourse(progress.activeCourseId);
+  const activeCourse = TOPBAR_COURSES.find((c) => c.id === progress.activeCourseId) ?? TOPBAR_COURSES[1];
+  const ActiveIcon = activeCourse.icon;
 
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/90 backdrop-blur-md">
@@ -46,33 +110,71 @@ export function TopBar() {
             </span>
           </Link>
           {!isLanding && (
-            <div
-              className="inline-flex items-center rounded-full border bg-muted/70 p-0.5 text-[11px] font-bold"
-              role="group"
-              aria-label="Cambiar entre IA y Python"
-            >
+            <div ref={menuRef} className="relative">
               <button
                 type="button"
-                aria-pressed={aiMode}
-                onClick={() => progress.setActiveCourse("agentes-ia")}
-                className={cn(
-                  "rounded-full px-2.5 py-1 transition",
-                  aiMode ? "bg-primary text-primary-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
-                )}
+                aria-expanded={courseMenuOpen}
+                aria-haspopup="menu"
+                onClick={() => setCourseMenuOpen((v) => !v)}
+                className="inline-flex h-9 items-center gap-1.5 rounded-xl border border-primary/25 bg-card px-2.5 text-xs font-extrabold text-foreground shadow-xs transition hover:border-primary/60 active:scale-[0.98]"
               >
-                IA
+                <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-md", activeCourse.accentBg)}>
+                  <ActiveIcon className="size-3" />
+                </span>
+                <span className="max-w-[7.5rem] truncate sm:max-w-none">Cambiar curso</span>
+                <ChevronDown className={cn("size-3.5 shrink-0 text-primary transition-transform", courseMenuOpen && "rotate-180")} />
               </button>
-              <button
-                type="button"
-                aria-pressed={!aiMode}
-                onClick={() => progress.setActiveCourse("python-ia")}
-                className={cn(
-                  "rounded-full px-2.5 py-1 transition",
-                  !aiMode ? "bg-primary text-primary-foreground shadow-xs" : "text-muted-foreground hover:text-foreground"
-                )}
-              >
-                Python
-              </button>
+
+              {courseMenuOpen && (
+                <div
+                  role="menu"
+                  aria-label="Cambiar curso"
+                  className="quest-enter absolute left-0 top-full z-50 mt-2 w-[min(20rem,calc(100vw-1.5rem))] rounded-2xl border bg-card p-2 shadow-xl"
+                >
+                  <p className="px-2.5 py-1.5 text-[11px] font-extrabold uppercase tracking-wider text-primary">
+                    Elige tu curso
+                  </p>
+                  <div className="space-y-1">
+                    {TOPBAR_COURSES.map((opt) => {
+                      const Icon = opt.icon;
+                      const selected = opt.id === progress.activeCourseId;
+                      return (
+                        <button
+                          key={opt.id}
+                          type="button"
+                          role="menuitemradio"
+                          aria-checked={selected}
+                          onClick={() => {
+                            progress.setActiveCourse(opt.id);
+                            setCourseMenuOpen(false);
+                            if (opt.id === "universidad" && pathname !== "/learn") {
+                              router.push("/learn");
+                            }
+                          }}
+                          className={cn(
+                            "flex w-full items-center gap-3 rounded-xl px-2.5 py-2 text-left transition",
+                            selected ? "bg-primary/10 text-foreground" : "hover:bg-muted/60"
+                          )}
+                        >
+                          <span className={cn("flex size-9 shrink-0 items-center justify-center rounded-xl", opt.accentBg)}>
+                            <Icon className="size-4" />
+                          </span>
+                          <div className="min-w-0 flex-1">
+                            <div className="flex items-center gap-1.5">
+                              <p className="truncate text-xs font-extrabold">{opt.title}</p>
+                              <span className="rounded-full bg-muted px-1.5 py-0.5 text-[10px] font-bold text-muted-foreground">
+                                {opt.badge}
+                              </span>
+                            </div>
+                            <p className="truncate text-[11px] text-muted-foreground">{opt.subtitle}</p>
+                          </div>
+                          {selected ? <Check className="size-4 shrink-0 text-primary" /> : null}
+                        </button>
+                      );
+                    })}
+                  </div>
+                </div>
+              )}
             </div>
           )}
         </div>

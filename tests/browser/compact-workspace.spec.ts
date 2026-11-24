@@ -229,6 +229,6 @@ test("University mode onboarding shows 2 locked demo modules and top-left course
   await expect(page.locator("#route-heading")).toHaveText("TEC · TI");
   await expect(page.getByText("Bloqueado · Demo")).toHaveCount(2);
   await page.getByRole("button", { name: /Cambiar curso/ }).click();
-  await page.getByRole("button", { name: /IA desde 0/ }).click();
+  await page.getByRole("menuitemradio", { name: /IA desde 0/ }).click();
   await expect(page.locator("#route-heading")).toHaveText("IA desde 0");
 });
