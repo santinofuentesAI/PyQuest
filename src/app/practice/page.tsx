@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { UnitIcon } from "@/components/unit-icon";
 import { Pybot } from "@/components/pybot";
 import { useProgress } from "@/lib/progress-store";
-import { isAiCourse } from "@/lib/courses";
+import { isAiCourse, isUniversityCourse } from "@/lib/courses";
 import {
   buildPracticeLesson,
   poolForUnits,
@@ -92,6 +92,35 @@ export default function PracticePage() {
 
   if (!progress.hydrated) {
     return <p className="px-6 py-16 text-sm text-muted-foreground">Cargando tu práctica…</p>;
+  }
+
+  if (isUniversityCourse(progress.activeCourseId)) {
+    return (
+      <div className="mx-auto max-w-md px-6 py-16 pb-24 text-center">
+        <Pybot size="lg" mood="thinking" className="mx-auto" />
+        <h1 className="font-heading mt-4 text-2xl font-extrabold">Práctica universitaria (Demo)</h1>
+        <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+          La práctica evaluada para <strong>{progress.universityName || "tu universidad"}</strong> ({progress.universityTrack === "ti" ? "TI" : "Programación"}) se desbloquea al activar los módulos de tu cátedra.
+        </p>
+        <div className="mt-6 flex flex-col gap-2 sm:flex-row sm:justify-center">
+          <Button
+            type="button"
+            className="quest-button h-11 rounded-xl px-5 font-bold"
+            onClick={() => progress.setActiveCourse("agentes-ia")}
+          >
+            Practicar IA desde 0
+          </Button>
+          <Button
+            type="button"
+            variant="outline"
+            className="h-11 rounded-xl px-5 font-bold"
+            onClick={() => progress.setActiveCourse("python-ia")}
+          >
+            Practicar Python
+          </Button>
+        </div>
+      </div>
+    );
   }
 
   if (session) {

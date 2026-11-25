@@ -27,13 +27,19 @@ const siteUrl = process.env.VERCEL_PROJECT_PRODUCTION_URL
 
 export const metadata: Metadata = {
   metadataBase: new URL(siteUrl),
-  title: "PyQuest — Python, datos y agentes de IA",
+  title: "PyQuest — Aprende IA y Python desde 0",
   description:
-    "Cursos interactivos de Python para IA, análisis de datos y agentes (MCP, skills, harness). Primeros módulos gratis, pago único por curso, laboratorio en el navegador.",
+    "Aprende Inteligencia Artificial desde 0 (sin código) o Python desde 0 con simuladores en vivo, Rayos X de Prompts, encargos reales y laboratorio en tu navegador.",
   applicationName: "PyQuest",
+  appleWebApp: {
+    capable: true,
+    statusBarStyle: "default",
+    title: "PyQuest",
+  },
   openGraph: {
-    title: "PyQuest — Python, datos y agentes de IA",
-    description: "Elige un camino. Los primeros módulos son gratis. Python corre en tu pestaña.",
+    title: "PyQuest — Aprende IA y Python desde 0",
+    description:
+      "Elige IA desde 0 o Python desde 0. Clases interactivas de 5 minutos, simuladores en vivo y encargos tipo oficina sin instalar nada.",
     locale: "es_ES",
     type: "website",
   },

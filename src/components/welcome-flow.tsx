@@ -674,7 +674,14 @@ export function ReturningHome() {
             <Pybot size="sm" mood="wave" className="shrink-0" />
             <div>
               <p className="text-xs font-extrabold uppercase tracking-wider text-primary">
-                Ruta activa · {aiMode ? "IA desde 0" : progress.activeCourseId === "python-datos" ? "Análisis de datos" : "Python desde 0"}
+                Ruta activa ·{" "}
+                {aiMode
+                  ? "IA desde 0"
+                  : progress.activeCourseId === "python-datos"
+                    ? "Análisis de datos"
+                    : progress.activeCourseId === "universidad"
+                      ? `Modo Universidad (${progress.universityName || "Demo"})`
+                      : "Python desde 0"}
               </p>
               <h1 className="font-heading mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
                 ¡Hola de nuevo, {progress.displayName}!

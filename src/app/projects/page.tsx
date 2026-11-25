@@ -1,9 +1,9 @@
 "use client";
 
 import Link from "next/link";
-import { Check, Lock, Play, Wallet } from "lucide-react";
+import { Check, GraduationCap, Lock, Play, Wallet } from "lucide-react";
 import { SECTIONS } from "@/lib/curriculum";
-import { isAiCourse } from "@/lib/courses";
+import { isAiCourse, isUniversityCourse } from "@/lib/courses";
 import {
   isJobUnlocked,
   JOB_PROJECTS,
@@ -24,6 +24,38 @@ export default function ProjectsPage() {
 
   if (isAiCourse(progress.activeCourseId)) {
     return <AiChallengeStudio />;
+  }
+
+  if (isUniversityCourse(progress.activeCourseId)) {
+    return (
+      <div className={pageWrap}>
+        <section className="rounded-3xl border-2 border-indigo-500/25 bg-card p-6 text-center shadow-xs sm:p-8">
+          <span className="mx-auto flex size-14 items-center justify-center rounded-2xl bg-indigo-600/12 text-indigo-600 dark:text-indigo-300">
+            <GraduationCap className="size-7" />
+          </span>
+          <h1 className="font-heading mt-4 text-2xl font-extrabold sm:text-3xl">Proyectos de cátedra (Demo)</h1>
+          <p className="mx-auto mt-2 max-w-lg text-sm leading-relaxed text-muted-foreground">
+            Los proyectos evaluados de <strong>{progress.universityName || "Modo Universidad"}</strong> ({progress.universityTrack === "ti" ? "TI" : "Programación"}) se activan con tu código de universidad. Mientras tanto puedes probar nuestros encargos libres:
+          </p>
+          <div className="mt-6 flex flex-wrap justify-center gap-3">
+            <button
+              type="button"
+              onClick={() => progress.setActiveCourse("agentes-ia")}
+              className={cn(buttonVariants({ size: "lg" }), "quest-button h-11 rounded-xl px-5 text-sm font-bold")}
+            >
+              Probar Retos IA
+            </button>
+            <button
+              type="button"
+              onClick={() => progress.setActiveCourse("python-ia")}
+              className={cn(buttonVariants({ size: "lg", variant: "outline" }), "h-11 rounded-xl px-5 text-sm font-bold")}
+            >
+              Probar Encargos Python
+            </button>
+          </div>
+        </section>
+      </div>
+    );
   }
 
   const career = progress.jobUsd ?? 0;

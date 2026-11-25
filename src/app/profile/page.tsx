@@ -29,10 +29,12 @@ export default function ProfilePage() {
   const currentPalette = p.palette ?? DEFAULT_PALETTE;
   const activeCourseLabel =
     p.activeCourseId === "python-datos"
-      ? "Python para análisis de datos"
+      ? "Análisis de datos"
       : p.activeCourseId === "agentes-ia"
         ? "IA desde 0"
-        : "Python desde 0";
+        : p.activeCourseId === "universidad"
+          ? `Modo Universidad · ${p.universityName || "Demo"} (${p.universityTrack === "ti" ? "TI" : "Programación"})`
+          : "Python desde 0";
 
   useEffect(() => {
     const load = () => setVoices(spanishVoices());
