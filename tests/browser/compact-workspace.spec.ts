@@ -168,6 +168,17 @@ test("AI track isolates every main section from Python and runs LLM simulators",
   await page.getByRole("button", { name: "Transformar a Prompt Pro" }).click();
   await expect(page.getByText("Nivel Pro", { exact: true })).toBeVisible();
   await expect(page.locator("main")).not.toContainText(/script\.py|NumPy|Pandas|Python/);
+  await page.getByRole("tab", { name: "MCP" }).click();
+  await expect(page.getByText(/el «USB-C» que conecta una IA/)).toBeVisible();
+  await page.getByRole("button", { name: /Resources \(Datos\)/ }).click();
+  await page.getByRole("button", { name: /Tools \(Acciones\)/ }).click();
+  await expect(page.getByText(/Flujo MCP completo/)).toBeVisible();
+  await page.getByRole("tab", { name: "Inyección" }).click();
+  await page.getByRole("switch", { name: "Separar instrucciones del sistema" }).click();
+  await page.getByRole("switch", { name: "Bloquear fuga de claves" }).click();
+  await page.getByRole("switch", { name: "Exigir pausa humana" }).click();
+  await page.getByRole("button", { name: /Probar ataque/ }).click();
+  await expect(page.getByText(/Ataque bloqueado/)).toBeVisible();
   await page.getByRole("tab", { name: "Temperatura" }).click();
   await expect(page.getByRole("slider", { name: "Temperatura" })).toBeVisible();
   await page.screenshot({ path: "test-results/ai-taller-390.png", fullPage: true, animations: "disabled" });

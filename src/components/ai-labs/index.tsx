@@ -1,8 +1,30 @@
 "use client";
 
 import { useState } from "react";
-import { Bot, Brain, Flame, Image as ImageIcon, Layers, MessageSquare, ScanSearch, Sparkles, Workflow } from "lucide-react";
+import {
+  Bot,
+  Braces,
+  Brain,
+  ClipboardCheck,
+  Compass,
+  FileSearch,
+  Flame,
+  Image as ImageIcon,
+  Layers,
+  MessageSquare,
+  Plug,
+  ScanSearch,
+  Shield,
+  Sparkles,
+  Workflow,
+} from "lucide-react";
 import { PromptXRay } from "./prompt-xray";
+import { StructuredOutputSim } from "./structured-output-sim";
+import { RagChunkingSim } from "./rag-chunking-sim";
+import { McpSim } from "./mcp-sim";
+import { PromptInjectionSim } from "./prompt-injection-sim";
+import { EvalsSim } from "./evals-sim";
+import { ArchitectureSim } from "./architecture-sim";
 import { NextTokenSim } from "./next-token-sim";
 import { TokenizerSim } from "./tokenizer-sim";
 import { TemperatureSim } from "./temperature-sim";
@@ -16,6 +38,12 @@ import { cn } from "@/lib/utils";
 
 export type AiLabId =
   | "prompt-xray"
+  | "structured-output"
+  | "rag-chunking"
+  | "mcp"
+  | "prompt-injection"
+  | "evals"
+  | "architecture"
   | "next-token"
   | "tokenizer"
   | "temperature"
@@ -42,6 +70,18 @@ export function AiLabScene({ id }: { id: AiLabId }) {
   switch (id) {
     case "prompt-xray":
       return <PromptXRay />;
+    case "structured-output":
+      return <StructuredOutputSim />;
+    case "rag-chunking":
+      return <RagChunkingSim />;
+    case "mcp":
+      return <McpSim />;
+    case "prompt-injection":
+      return <PromptInjectionSim />;
+    case "evals":
+      return <EvalsSim />;
+    case "architecture":
+      return <ArchitectureSim />;
     case "next-token":
       return <NextTokenSim />;
     case "tokenizer":
@@ -63,6 +103,12 @@ export function AiLabScene({ id }: { id: AiLabId }) {
 
 const LAB_TABS: { id: AiLabId; label: string; icon: typeof Sparkles; summary: string }[] = [
   { id: "prompt-xray", label: "Rayos X", icon: ScanSearch, summary: "Escribe cualquier prompt y analízalo en vivo con puntaje, privacidad y mejora en 1 clic." },
+  { id: "structured-output", label: "JSON Limpio", icon: Braces, summary: "Compara texto libre vs salidas estructuradas listas para automatizaciones reales." },
+  { id: "rag-chunking", label: "RAG y PDFs", icon: FileSearch, summary: "Corta un documento en fragmentos y mira cómo afecta lo que encuentra la IA." },
+  { id: "mcp", label: "MCP", icon: Plug, summary: "Enchufa Tools, Resources y Prompts para entender el «USB-C de la IA»." },
+  { id: "prompt-injection", label: "Inyección", icon: Shield, summary: "Defiende tu asistente de un correo trampa activando escudos reales." },
+  { id: "evals", label: "Evals", icon: ClipboardCheck, summary: "Corre una batería de 5 casos reales (normal, vacío, trampa, privacidad, ambiguo)." },
+  { id: "architecture", label: "¿Prompt o RAG?", icon: Compass, summary: "Decide en 15 segundos cuándo usar Prompt, RAG o Fine-Tuning." },
   { id: "next-token", label: "Probabilidad", icon: Sparkles, summary: "Mira cómo un LLM predice la siguiente palabra paso a paso." },
   { id: "tokenizer", label: "Tokens", icon: Layers, summary: "Escribe una frase y ve cómo se parte en piezas." },
   { id: "temperature", label: "Temperatura", icon: Flame, summary: "Mueve el control para pasar de respuestas exactas a creativas." },
