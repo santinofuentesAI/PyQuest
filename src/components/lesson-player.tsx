@@ -4,11 +4,12 @@ import { useState, useEffect, useRef, useSyncExternalStore } from "react";
 import { useRouter } from "next/navigation";
 import confetti from "canvas-confetti";
 import { motion, AnimatePresence, useReducedMotion } from "framer-motion";
-import { ArrowLeft, ArrowRight, Clock, Flame, Gem, Heart, X, Check, Star, Target, Play } from "lucide-react";
+import { ArrowLeft, ArrowRight, BookOpen, Clock, Flame, Gem, Heart, X, Check, Star, Target, Play } from "lucide-react";
 import type { Exercise, Lesson } from "@/lib/types";
 import { checkExercise, type UserAnswer } from "@/lib/validators";
 import { AgentTerminal, agentScene } from "@/components/agent-terminal";
 import { AiLessonIntro } from "@/components/ai-lesson-intro";
+import { ConceptSvg } from "@/components/concept-svg";
 import { ExerciseView, Hint } from "@/components/exercise-view";
 import { Button } from "@/components/ui/button";
 import { useProgress } from "@/lib/progress-store";
@@ -219,6 +220,7 @@ export function LessonPlayer({
             <p className="quest-kicker">{slide.kicker}</p>
             <h2 className="font-heading text-xl font-extrabold sm:text-2xl">{slide.title}</h2>
             <p className="text-sm leading-relaxed sm:text-base">{slide.body}</p>
+            {ctx?.unit.id ? <ConceptSvg unitId={ctx.unit.id} /> : null}
             {slide.caution ? (
               <p className="rounded-xl border border-amber-500/30 bg-amber-500/8 px-3 py-2 text-xs leading-relaxed text-amber-900 dark:text-amber-200">
                 <strong>Ojo:</strong> {slide.caution}
@@ -239,7 +241,26 @@ export function LessonPlayer({
           />
         )}
         {slide.kind === "code" && <div>{agentScene(lesson.id) ? <div className="mb-5"><AgentTerminal lessonId={lesson.id} /></div> : null}<p className="quest-kicker">{slide.kicker}</p><h2 className="mt-1 font-heading text-xl font-extrabold sm:text-2xl">{slide.title}</h2><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{slide.body}</p>{guide ? <><pre className="mt-4 overflow-x-auto rounded-2xl bg-[#171628] p-4 text-sm leading-6 text-[#c7fff0]" aria-label={ctx?.courseId === "agentes-ia" ? "Ejemplo" : "Ejemplo de Python"}><code>{guide.code}</code></pre><Button variant="outline" className="mt-3 min-h-11 rounded-xl" onClick={() => setShowExampleOutput((v) => !v)} aria-expanded={showExampleOutput}>{showExampleOutput ? "Ocultar resultado" : "Ver resultado"}<Play className="size-4" /></Button>{showExampleOutput && <div className="mt-3 rounded-2xl border border-primary/25 bg-primary/5 p-4"><p className="text-xs font-extrabold uppercase tracking-wider text-primary">{ctx?.courseId === "agentes-ia" ? "Lectura" : "Salida"}</p><pre className="mt-2 whitespace-pre-wrap font-mono text-sm">{guide.output}</pre><p className="mt-3 text-sm leading-relaxed">{guide.explanation}</p></div>}</> : null}</div>}
-        {slide.kind === "practice" && <div className="space-y-4"><p className="quest-kicker">{slide.kicker}</p><h2 className="mt-1 font-heading text-xl font-extrabold sm:text-2xl">{slide.title}</h2><p className="mt-2 text-sm leading-relaxed sm:text-base">{slide.body}</p><div className="flex flex-wrap gap-4 text-xs font-bold text-muted-foreground"><span className="flex items-center gap-1"><Target className="size-4 text-primary" />{total} retos</span><span className="flex items-center gap-1"><Clock className="size-4 text-primary" />5–10 min</span><span className="flex items-center gap-1"><Star className="size-4 text-amber-500" />Hasta {lesson.xp} XP</span></div></div>}
+        {slide.kind === "practice" && (
+          <div className="space-y-4">
+            <p className="quest-kicker">{slide.kicker}</p>
+            <h2 className="mt-1 font-heading text-xl font-extrabold sm:text-2xl">{slide.title}</h2>
+            <p className="mt-2 text-sm leading-relaxed sm:text-base">{slide.body}</p>
+            {guide ? (
+              <div className="space-y-3 rounded-2xl border bg-muted/35 p-3.5">
+                <p className="text-xs leading-relaxed text-foreground">
+                  <strong className="text-primary">Recuerda:</strong> {guide.concept}
+                </p>
+                {ctx?.unit.id ? <ConceptSvg unitId={ctx.unit.id} /> : null}
+              </div>
+            ) : null}
+            <div className="flex flex-wrap gap-4 text-xs font-bold text-muted-foreground">
+              <span className="flex items-center gap-1"><Target className="size-4 text-primary" />{total} retos</span>
+              <span className="flex items-center gap-1"><Clock className="size-4 text-primary" />5–10 min</span>
+              <span className="flex items-center gap-1"><Star className="size-4 text-amber-500" />Hasta {lesson.xp} XP</span>
+            </div>
+          </div>
+        )}
       </div>
       <div className="sticky bottom-0 mt-4 flex gap-2 bg-background/95 py-2 backdrop-blur-sm">
         {introStep > 0 && <Button variant="outline" className="h-12 rounded-xl" onClick={() => move(introStep - 1)}><ArrowLeft className="size-4" />Atrás</Button>}
@@ -382,7 +403,29 @@ export function LessonPlayer({
           heartsEmpty && "opacity-40"
         )}
       >
-        <div key={exercise.id + "-guide"} className="quest-enter mb-4 flex items-center gap-3"><Pybot size="sm" mood={busy ? "thinking" : combo >= 2 ? "happy" : "encourage"} /><div><p className="quest-kicker">{exerciseGuide(exercise).label}</p><p className="mt-1 text-xs leading-relaxed text-muted-foreground">{i > 0 && i === Math.floor(total / 2) ? "¡Ya vas por la mitad! " : ""}{exerciseGuide(exercise).tip}</p></div></div>
+        <div key={exercise.id + "-guide"} className="quest-enter mb-3 flex items-center gap-3"><Pybot size="sm" mood={busy ? "thinking" : combo >= 2 ? "happy" : "encourage"} /><div><p className="quest-kicker">{exerciseGuide(exercise).label}</p><p className="mt-1 text-xs leading-relaxed text-muted-foreground">{i > 0 && i === Math.floor(total / 2) ? "¡Ya vas por la mitad! " : ""}{exerciseGuide(exercise).tip}</p></div></div>
+        {guide ? (
+          <details className="mb-3 rounded-2xl border bg-muted/30">
+            <summary className="flex min-h-10 cursor-pointer items-center gap-2 px-3.5 py-2 text-xs font-extrabold text-primary">
+              <BookOpen className="size-3.5 shrink-0" />
+              Ver mini-teoría y diagrama animado
+            </summary>
+            <div className="space-y-2.5 border-t px-3.5 py-3 text-xs leading-relaxed">
+              <p className="text-foreground">{guide.concept}</p>
+              {ctx?.unit.id ? <ConceptSvg unitId={ctx.unit.id} /> : null}
+              {ctx?.courseId !== "agentes-ia" && guide.code ? (
+                <pre className="overflow-x-auto rounded-xl bg-[#171628] p-3 font-mono text-[11px] leading-relaxed text-[#c7fff0]">
+                  <code>{guide.code}</code>
+                </pre>
+              ) : null}
+              {guide.caution ? (
+                <p className="rounded-xl border border-amber-500/30 bg-amber-500/8 px-3 py-1.5 text-[11px] text-amber-900 dark:text-amber-200">
+                  <strong>Ojo:</strong> {guide.caution}
+                </p>
+              ) : null}
+            </div>
+          </details>
+        ) : null}
         {(exercise.type === "code" || exercise.type === "data") ? <PythonStatus className="mb-3" /> : null}
         <motion.fieldset
           key={exercise.id}
