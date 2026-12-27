@@ -397,6 +397,11 @@ export const AI_LESSON_CONCEPTS: Record<string, AiLessonConcept[]> = {
       meaning: "Cuando la IA inventa un dato falso pero lo redacta con total seguridad.",
       example: "Inventar una fecha histórica que suena real pero nunca ocurrió.",
     },
+    {
+      term: "Contexto",
+      meaning: "El texto previo de la conversación que la IA tiene presente para decidir la siguiente palabra.",
+      example: "Si hablas de cocina, «banco» o «sal» se interpretan según ese contexto.",
+    },
   ],
   "ag1-tokens": [
     {
