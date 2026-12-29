@@ -286,6 +286,18 @@ export function ConceptSvg({
                         ? "AUTOMATIZACIÓN INTELIGENTE"
                         : "FILTRO DE SEGURIDAD Y VERIFICACIÓN"}
             </text>
+            <motion.line
+              x1="49"
+              y1="61"
+              x2="313"
+              y2="61"
+              stroke="#34d399"
+              strokeWidth="2.5"
+              strokeDasharray="6 6"
+              opacity="0.55"
+              animate={reduce ? undefined : { strokeDashoffset: [0, -24] }}
+              transition={{ duration: 1.1, repeat: Infinity, ease: "linear" }}
+            />
             {(kind === "llm_flow"
               ? ["Prompt", "Tokens", "Probabilidad", "Respuesta"]
               : kind === "prompt_parts"

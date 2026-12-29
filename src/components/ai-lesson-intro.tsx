@@ -5,6 +5,7 @@ import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { BookOpen, Check, Lightbulb } from "lucide-react";
 import { AiInteractiveSvg } from "@/components/ai-interactive-svg";
 import { AiLabScene, aiLabForLesson } from "@/components/ai-labs";
+import { PybotWorkstation } from "@/components/pybot-workstation";
 import type { AiLessonConcept } from "@/lib/ai-lesson-briefs";
 import { cn } from "@/lib/utils";
 
@@ -47,6 +48,7 @@ export function AiLessonIntro({
 
   return (
     <div className="space-y-4">
+      <PybotWorkstation variant="ai" />
       <div>
         <div className="flex flex-wrap items-center justify-between gap-2">
           <p className="quest-kicker">{kicker}</p>

@@ -4,6 +4,7 @@ import { useState } from "react";
 import { motion, useReducedMotion } from "framer-motion";
 import { CheckCircle2, Play, RotateCcw, Sparkles } from "lucide-react";
 import { ConceptSvg } from "@/components/concept-svg";
+import { PybotWorkstation } from "@/components/pybot-workstation";
 import { Button } from "@/components/ui/button";
 import type { LessonGuide } from "@/lib/lesson-guides";
 import { cn } from "@/lib/utils";
@@ -644,6 +645,7 @@ export function PythonInteractiveIntro({
 
   return (
     <div className="space-y-4">
+      <PybotWorkstation variant={unitId.startsWith("da") ? "data" : "python"} />
       <div className="flex flex-wrap items-center justify-between gap-2">
         <p className="quest-kicker">Aprende tocando</p>
         <span className="text-xs font-bold text-muted-foreground">
