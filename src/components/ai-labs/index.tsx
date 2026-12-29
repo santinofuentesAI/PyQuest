@@ -12,12 +12,14 @@ import {
   Image as ImageIcon,
   Layers,
   MessageSquare,
+  PenTool,
   Plug,
   ScanSearch,
   Shield,
   Sparkles,
   Workflow,
 } from "lucide-react";
+import { MlInteractiveLab } from "./ml-interactive-lab";
 import { PromptXRay } from "./prompt-xray";
 import { StructuredOutputSim } from "./structured-output-sim";
 import { RagChunkingSim } from "./rag-chunking-sim";
@@ -37,6 +39,7 @@ import { Pybot } from "@/components/pybot";
 import { cn } from "@/lib/utils";
 
 export type AiLabId =
+  | "ml-live"
   | "prompt-xray"
   | "structured-output"
   | "rag-chunking"
@@ -68,6 +71,8 @@ export function aiLabForLesson(lessonId: string): AiLabId | null {
 
 export function AiLabScene({ id }: { id: AiLabId }) {
   switch (id) {
+    case "ml-live":
+      return <MlInteractiveLab />;
     case "prompt-xray":
       return <PromptXRay />;
     case "structured-output":
@@ -102,6 +107,7 @@ export function AiLabScene({ id }: { id: AiLabId }) {
 }
 
 const LAB_TABS: { id: AiLabId; label: string; icon: typeof Sparkles; summary: string }[] = [
+  { id: "ml-live", label: "ML en vivo", icon: PenTool, summary: "Dibuja números, entrena un modelo en vivo y clasifica tarjetas de IA vs reglas exactas." },
   { id: "prompt-xray", label: "Rayos X", icon: ScanSearch, summary: "Escribe cualquier prompt y analízalo en vivo con puntaje, privacidad y mejora en 1 clic." },
   { id: "structured-output", label: "JSON Limpio", icon: Braces, summary: "Compara texto libre vs salidas estructuradas listas para automatizaciones reales." },
   { id: "rag-chunking", label: "RAG y PDFs", icon: FileSearch, summary: "Corta un documento en fragmentos y mira cómo afecta lo que encuentra la IA." },
