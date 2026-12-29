@@ -3,6 +3,7 @@
 import { useState } from "react";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { BookOpen, Check, Lightbulb } from "lucide-react";
+import { AiInteractiveSvg } from "@/components/ai-interactive-svg";
 import { AiLabScene, aiLabForLesson } from "@/components/ai-labs";
 import type { AiLessonConcept } from "@/lib/ai-lesson-briefs";
 import { cn } from "@/lib/utils";
@@ -55,6 +56,8 @@ export function AiLessonIntro({
         </div>
         <p className="mt-1.5 text-sm leading-relaxed text-foreground">{body}</p>
       </div>
+
+      <AiInteractiveSvg lessonId={lessonId} />
 
       {realWorld ? (
         <p className="rounded-2xl border bg-muted/40 px-3.5 py-2.5 text-xs leading-relaxed text-muted-foreground">
