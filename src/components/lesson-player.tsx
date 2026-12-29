@@ -10,6 +10,7 @@ import { checkExercise, type UserAnswer } from "@/lib/validators";
 import { AgentTerminal, agentScene } from "@/components/agent-terminal";
 import { AiLessonIntro } from "@/components/ai-lesson-intro";
 import { ConceptSvg } from "@/components/concept-svg";
+import { PythonInteractiveIntro } from "@/components/python-interactive-intro";
 import { ExerciseView, Hint } from "@/components/exercise-view";
 import { Button } from "@/components/ui/button";
 import { useProgress } from "@/lib/progress-store";
@@ -242,24 +243,34 @@ export function LessonPlayer({
         )}
         {slide.kind === "code" && <div>{agentScene(lesson.id) ? <div className="mb-5"><AgentTerminal lessonId={lesson.id} /></div> : null}<p className="quest-kicker">{slide.kicker}</p><h2 className="mt-1 font-heading text-xl font-extrabold sm:text-2xl">{slide.title}</h2><p className="mt-2 text-sm leading-relaxed text-muted-foreground">{slide.body}</p>{guide ? <><pre className="mt-4 overflow-x-auto rounded-2xl bg-[#171628] p-4 text-sm leading-6 text-[#c7fff0]" aria-label={ctx?.courseId === "agentes-ia" ? "Ejemplo" : "Ejemplo de Python"}><code>{guide.code}</code></pre><Button variant="outline" className="mt-3 min-h-11 rounded-xl" onClick={() => setShowExampleOutput((v) => !v)} aria-expanded={showExampleOutput}>{showExampleOutput ? "Ocultar resultado" : "Ver resultado"}<Play className="size-4" /></Button>{showExampleOutput && <div className="mt-3 rounded-2xl border border-primary/25 bg-primary/5 p-4"><p className="text-xs font-extrabold uppercase tracking-wider text-primary">{ctx?.courseId === "agentes-ia" ? "Lectura" : "Salida"}</p><pre className="mt-2 whitespace-pre-wrap font-mono text-sm">{guide.output}</pre><p className="mt-3 text-sm leading-relaxed">{guide.explanation}</p></div>}</> : null}</div>}
         {slide.kind === "practice" && (
-          <div className="space-y-4">
-            <p className="quest-kicker">{slide.kicker}</p>
-            <h2 className="mt-1 font-heading text-xl font-extrabold sm:text-2xl">{slide.title}</h2>
-            <p className="mt-2 text-sm leading-relaxed sm:text-base">{slide.body}</p>
-            {guide ? (
-              <div className="space-y-3 rounded-2xl border bg-muted/35 p-3.5">
-                <p className="text-xs leading-relaxed text-foreground">
-                  <strong className="text-primary">Recuerda:</strong> {guide.concept}
-                </p>
-                {ctx?.unit.id ? <ConceptSvg unitId={ctx.unit.id} /> : null}
+          ctx?.courseId !== "agentes-ia" && ctx?.unit.id ? (
+            <PythonInteractiveIntro
+              unitId={ctx.unit.id}
+              guide={guide}
+              description={slide.body}
+              total={total}
+              xp={lesson.xp}
+            />
+          ) : (
+            <div className="space-y-4">
+              <p className="quest-kicker">{slide.kicker}</p>
+              <h2 className="mt-1 font-heading text-xl font-extrabold sm:text-2xl">{slide.title}</h2>
+              <p className="mt-2 text-sm leading-relaxed sm:text-base">{slide.body}</p>
+              {guide ? (
+                <div className="space-y-3 rounded-2xl border bg-muted/35 p-3.5">
+                  <p className="text-xs leading-relaxed text-foreground">
+                    <strong className="text-primary">Recuerda:</strong> {guide.concept}
+                  </p>
+                  {ctx?.unit.id ? <ConceptSvg unitId={ctx.unit.id} /> : null}
+                </div>
+              ) : null}
+              <div className="flex flex-wrap gap-4 text-xs font-bold text-muted-foreground">
+                <span className="flex items-center gap-1"><Target className="size-4 text-primary" />{total} retos</span>
+                <span className="flex items-center gap-1"><Clock className="size-4 text-primary" />5–10 min</span>
+                <span className="flex items-center gap-1"><Star className="size-4 text-amber-500" />Hasta {lesson.xp} XP</span>
               </div>
-            ) : null}
-            <div className="flex flex-wrap gap-4 text-xs font-bold text-muted-foreground">
-              <span className="flex items-center gap-1"><Target className="size-4 text-primary" />{total} retos</span>
-              <span className="flex items-center gap-1"><Clock className="size-4 text-primary" />5–10 min</span>
-              <span className="flex items-center gap-1"><Star className="size-4 text-amber-500" />Hasta {lesson.xp} XP</span>
             </div>
-          </div>
+          )
         )}
       </div>
       <div className="sticky bottom-0 mt-4 flex gap-2 bg-background/95 py-2 backdrop-blur-sm">
@@ -284,7 +295,44 @@ export function LessonPlayer({
             {correctCount}/{total} correctas al primer intento
             {review ? " · +1 corazón · fuerza restaurada" : ""}
           </p>
-          <div className="quest-reward grid grid-cols-3 gap-2"><div className="rounded-2xl border bg-card p-4"><Star className="mx-auto mb-2 size-5 text-amber-500" /><p className="text-lg font-extrabold">+{rewards.xp}</p><p className="text-[10px] font-bold text-muted-foreground">XP GANADOS</p></div><div className="rounded-2xl border bg-card p-4"><Gem className="mx-auto mb-2 size-5 text-cyan-600" /><p className="text-lg font-extrabold">+{rewards.gems}</p><p className="text-[10px] font-bold text-muted-foreground">GEMAS</p></div><div className="rounded-2xl border bg-card p-4"><Check className="mx-auto mb-2 size-5 text-emerald-600" /><p className="text-lg font-extrabold">{total}/{total}</p><p className="text-[10px] font-bold text-muted-foreground">RETOS RESUELTOS</p></div></div>
+          <div className="quest-reward grid grid-cols-3 gap-2">
+            <div className="rounded-2xl border bg-card p-4">
+              <Check className="mx-auto mb-2 size-5 text-emerald-600" />
+              <p className="text-lg font-extrabold tabular-nums">{total}</p>
+              <p className="text-[10px] font-bold text-muted-foreground">RETOS</p>
+            </div>
+            <div className="rounded-2xl border bg-card p-4">
+              <Star className="mx-auto mb-2 size-5 text-amber-500" />
+              <p className="text-lg font-extrabold tabular-nums">+{rewards.xp}</p>
+              <p className="text-[10px] font-bold text-muted-foreground">XP GANADOS</p>
+            </div>
+            <div className="rounded-2xl border bg-card p-4">
+              <Target className="mx-auto mb-2 size-5 text-primary" />
+              <p className="text-lg font-extrabold tabular-nums">
+                {total > 0 ? Math.round((correctCount / total) * 100) : 100}%
+              </p>
+              <p className="text-[10px] font-bold text-muted-foreground">PRECISIÓN</p>
+            </div>
+          </div>
+
+          <div className="rounded-2xl border bg-card p-4 text-left">
+            <div className="flex items-center justify-between text-xs font-extrabold">
+              <span>Meta diaria</span>
+              <span className="text-primary tabular-nums">{Math.min(100, progress.weeklyXp)}/100 XP</span>
+            </div>
+            <div className="mt-2 h-2.5 w-full overflow-hidden rounded-full bg-muted">
+              <motion.div
+                className="h-full rounded-full bg-primary"
+                initial={{ width: 0 }}
+                animate={{ width: `${Math.min(100, Math.round((progress.weeklyXp / 100) * 100))}%` }}
+                transition={{ duration: 0.45, ease: "easeOut" }}
+              />
+            </div>
+            <p className="mt-1.5 flex items-center justify-between text-[11px] text-muted-foreground">
+              <span className="inline-flex items-center gap-1"><Gem className="size-3.5 text-cyan-600" />+{rewards.gems} gemas ganadas</span>
+              <span>{progress.weeklyXp >= 100 ? "¡Meta cumplida!" : "Sigue así"}</span>
+            </p>
+          </div>
           <PybotCoach title="Lo que acabas de practicar" mood="happy" className="text-left">{lesson.description || "Comprobar una idea, corregirla y resolverla por tu cuenta."}</PybotCoach>
           {newBadges.length > 0 && (
             <p className="rounded-2xl bg-violet-100 px-4 py-2 text-sm font-semibold text-violet-900 dark:bg-violet-950 dark:text-violet-100">

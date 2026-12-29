@@ -56,16 +56,53 @@ export type AiLabId =
   | "multimodal"
   | "workflow";
 
+const LESSON_LAB_MAP: Record<string, AiLabId> = {
+  // Module 1: How AI works
+  "ag1-llm": "next-token",
+  "ag1-tokens": "tokenizer",
+  "ag1-temperatura": "temperature",
+  "ag1-contexto": "context-window",
+  "ag1-criterio": "ml-live",
+  // Module 2: Prompts & grounding
+  "ag2-rol": "prompt-xray",
+  "ag2-ejemplos": "prompt-builder",
+  "ag2-evidencia": "rag-chunking",
+  "ag2-iterar": "prompt-xray",
+  "ag2-practica": "structured-output",
+  // Module 3: Agents & architecture
+  "ag3-bucle": "agent-loop",
+  "ag3-herramientas": "mcp",
+  "ag3-permisos": "prompt-injection",
+  "ag3-evals": "evals",
+  "ag3-proyecto": "architecture",
+  // Module 4: Multimodal
+  "ag4-vision": "ml-live",
+  "ag4-documentos": "rag-chunking",
+  "ag4-voz": "multimodal",
+  "ag4-limites": "multimodal",
+  "ag4-taller": "structured-output",
+  // Module 5: Automations & workflows
+  "ag5-disparadores": "workflow",
+  "ag5-pasos": "structured-output",
+  "ag5-reglas": "ml-live",
+  "ag5-errores": "evals",
+  "ag5-flujo": "mcp",
+  // Module 6: Privacy, security & verification
+  "ag6-privacidad": "prompt-xray",
+  "ag6-sesgos": "evals",
+  "ag6-deepfakes": "prompt-injection",
+  "ag6-citas": "rag-chunking",
+  "ag6-criterio": "architecture",
+};
+
 export function aiLabForLesson(lessonId: string): AiLabId | null {
-  if (lessonId === "ag1-llm") return "next-token";
-  if (lessonId === "ag1-tokens") return "tokenizer";
-  if (lessonId === "ag1-temperatura") return "temperature";
-  if (lessonId === "ag1-contexto" || lessonId === "ag1-criterio") return "context-window";
-  if (lessonId.startsWith("ag2-")) return "prompt-builder";
+  if (LESSON_LAB_MAP[lessonId]) return LESSON_LAB_MAP[lessonId];
+  if (lessonId.startsWith("ag1-")) return "next-token";
+  if (lessonId.startsWith("ag2-")) return "prompt-xray";
   if (lessonId.startsWith("ag3-")) return "agent-loop";
   if (lessonId.startsWith("ag4-")) return "multimodal";
   if (lessonId.startsWith("ag5-")) return "workflow";
-  if (lessonId.startsWith("ag6-")) return "context-window";
+  if (lessonId.startsWith("ag6-")) return "prompt-injection";
   return null;
 }
 
